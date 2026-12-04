@@ -1,0 +1,14 @@
+{
+  "entry": [
+    "src/main.tsx",
+    "src/sandbox/typescript-worker.ts",
+    "scripts/render-pages.tsx",
+    "vite.config.ts"
+  ],
+  "supportEntry": [
+    "playwright.config.ts",
+    "scripts/serve-built.mjs",
+    "tests/**/*.test.ts",
+    "tests/browser/**/*.spec.ts"
+  ]
+}

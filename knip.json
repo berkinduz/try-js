@@ -1,0 +1,21 @@
+{
+  "entry": [
+    "src/main.tsx!",
+    "src/sandbox/typescript-worker.ts!",
+    "scripts/render-pages.tsx!",
+    "scripts/prerender-meta.mjs!",
+    "vite.config.ts!",
+    "scripts/serve-built.mjs",
+    "scripts/verify-embed.mjs",
+    "scripts/verify-seo.mjs",
+    "tests/**/*.test.ts",
+    "tests/browser/**/*.spec.ts"
+  ],
+  "project": [
+    "src/**/*.{ts,tsx}!",
+    "scripts/**/*.{ts,tsx,mjs}",
+    "tests/**/*.ts",
+    "vite.config.ts!",
+    "playwright.config.ts"
+  ]
+}
