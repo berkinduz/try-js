@@ -33,22 +33,5 @@ export default defineConfig({
     manifest: true,
     target: "es2020",
     outDir: "dist",
-    rollupOptions: {
-      output: {
-        manualChunks: {
-          codemirror: [
-            "@codemirror/state",
-            "@codemirror/view",
-            "@codemirror/language",
-            "@codemirror/lang-javascript",
-            "@codemirror/autocomplete",
-            "@codemirror/commands",
-            "@codemirror/search",
-            "@codemirror/lint",
-          ],
-          sucrase: ["sucrase"],
-        },
-      },
-    },
   },
 });

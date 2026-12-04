@@ -1,8 +1,6 @@
 import { Compartment, EditorState } from "@codemirror/state";
 import type { Extension } from "@codemirror/state";
 import { javascript } from "@codemirror/lang-javascript";
-import { html } from "@codemirror/lang-html";
-import { css } from "@codemirror/lang-css";
 import {
   autocompletion,
   acceptCompletion,
@@ -40,20 +38,20 @@ import type { Language } from "../../utils/playground";
 import type { SyntaxThemeId, UiTheme } from "../../data/themes";
 import { getEditorTheme } from "./themes";
 import { getCompletionSources } from "./completions";
-import type { CompletionMode } from "./completions";
 import { tsCompletionSource } from "../../sandbox/ts-completions";
 import { tsHoverTooltip } from "./hover";
 import { importQuickFixLinter } from "./import-quick-fixes";
 import { optionalVim } from "./vim";
 import { formatLanguage, formattingExtensions } from "./formatting";
 
-/** All language modes the editor can handle. */
-export type EditorLanguage = Language | "html" | "css" | "jsx";
+type ScriptLanguage = Language | "jsx";
+type MarkupLanguage = { language: "html" | "css"; syntax: Extension; label?: string };
+export type EditorDialect = ScriptLanguage | MarkupLanguage;
 
 export const languageCompartment = new Compartment();
 export const themeCompartment = new Compartment();
 
-const EDITOR_LABELS: Record<EditorLanguage, string> = {
+const EDITOR_LABELS: Record<ScriptLanguage | MarkupLanguage["language"], string> = {
   javascript: "JavaScript code editor",
   typescript: "TypeScript code editor",
   html: "HTML code editor",
@@ -61,22 +59,22 @@ const EDITOR_LABELS: Record<EditorLanguage, string> = {
   jsx: "App.jsx code editor",
 };
 
-export function getLanguageExtension(lang: EditorLanguage, label = EDITOR_LABELS[lang]): Extension {
+export function getLanguageExtension(dialect: EditorDialect): Extension {
+  const language = typeof dialect === "string" ? dialect : dialect.language;
+  const label = (typeof dialect === "object" ? dialect.label : undefined) ?? EDITOR_LABELS[language];
   const languageAttributes = [
-    formatLanguage.of(lang),
+    formatLanguage.of(language),
     EditorView.contentAttributes.of({ "aria-label": label }),
   ];
-  if (lang === "html") return [...languageAttributes, html()];
-  if (lang === "css") return [...languageAttributes, css()];
-  const completionMode = getCompletionMode(lang)!;
-  const sources = [...getCompletionSources(completionMode),
-    (context: Parameters<typeof tsCompletionSource>[0]) => tsCompletionSource(context, lang === "jsx"),
+  if (typeof dialect === "object") return [...languageAttributes, dialect.syntax];
+  const sources = [...getCompletionSources(dialect),
+    (context: Parameters<typeof tsCompletionSource>[0]) => tsCompletionSource(context, dialect === "jsx"),
   ];
   return [
     ...languageAttributes,
-    javascript({ typescript: lang === "typescript", jsx: lang === "jsx" }),
+    javascript({ typescript: dialect === "typescript", jsx: dialect === "jsx" }),
     ...sources.map((source) => EditorState.languageData.of(() => [{ autocomplete: source }])),
-    tsHoverTooltip(lang === "jsx"), importQuickFixLinter, lintGutter(),
+    tsHoverTooltip(dialect === "jsx"), importQuickFixLinter, lintGutter(),
   ];
 }
 
@@ -84,29 +82,20 @@ export function getThemeExtension(uiTheme: UiTheme, syntaxThemeId: SyntaxThemeId
   return getEditorTheme(uiTheme, syntaxThemeId);
 }
 
-/** Map editor language to completion mode. */
-function getCompletionMode(lang: EditorLanguage): CompletionMode | null {
-  if (lang === "javascript") return "javascript";
-  if (lang === "typescript") return "typescript";
-  if (lang === "jsx") return "jsx";
-  return null; // HTML/CSS use their own built-in completions
-}
-
 export function createExtensions(
-  lang: EditorLanguage,
+  dialect: EditorDialect,
   uiTheme: UiTheme,
   syntaxThemeId: SyntaxThemeId,
   onChange: (code: string) => void,
   onSelectionChange?: (update: ViewUpdate) => void,
   onUserEdit?: (before: string, after: string) => void,
-  label?: string,
 ): Extension[] {
   return [
     ...formattingExtensions,
     // Vim must precede the normal keymaps; disabled mode adds no downloaded code.
     ...optionalVim(),
     // Language
-    languageCompartment.of(getLanguageExtension(lang, label)),
+    languageCompartment.of(getLanguageExtension(dialect)),
     // Theme (UI + syntax)
     themeCompartment.of(getThemeExtension(uiTheme, syntaxThemeId)),
     // Core

@@ -1,4 +1,4 @@
-import { hasImports, rewriteImports } from "./transpiler.ts";
+import { hasImports, rewriteImports } from "./module-imports.ts";
 
 export function buildWebDocument(html: string, css: string, code: string, generation: number, consoleBootstrap: string): string {
   const bootstrap = consoleBootstrap.replace(/__TRYJS_GENERATION__/g, String(generation)).replace(/<\/script/gi, "<\\/script");

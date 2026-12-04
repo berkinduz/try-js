@@ -2,6 +2,7 @@ import { useRef, useEffect, useState } from "preact/hooks";
 import { batch } from "@preact/signals";
 import { EditorView } from "@codemirror/view";
 import { EditorState } from "@codemirror/state";
+import { css } from "@codemirror/lang-css";
 import {
   createExtensions,
   themeCompartment,
@@ -13,7 +14,7 @@ import { trackFirstMeaningfulEdit } from "../../utils/analytics";
 import { FormatButton } from "../Editor/FormatButton";
 import "./ReactEditor.css";
 
-const CSS_EDITOR_LABEL = "App.css code editor";
+const cssLanguage = { language: "css", syntax: css(), label: "App.css code editor" } as const;
 
 export function ReactEditor() {
   const jsxContainerRef = useRef<HTMLDivElement>(null);
@@ -67,13 +68,12 @@ export function ReactEditor() {
       state: EditorState.create({
         doc: reactCss.value,
         extensions: createExtensions(
-          "css",
+          cssLanguage,
           theme.value,
           syntaxTheme.value,
           (newCode) => setReactCss(newCode),
           undefined,
           (before, after) => trackFirstMeaningfulEdit("react", before, after),
-          CSS_EDITOR_LABEL,
         ),
       }),
       parent: cssContainerRef.current,
@@ -103,8 +103,8 @@ export function ReactEditor() {
     if (view && view.state.doc.toString() !== currentCss) {
       view.setState(EditorState.create({
         doc: currentCss,
-        extensions: createExtensions("css", theme.value, syntaxTheme.value, setReactCss, undefined,
-          (before, after) => trackFirstMeaningfulEdit("react", before, after), CSS_EDITOR_LABEL),
+        extensions: createExtensions(cssLanguage, theme.value, syntaxTheme.value, setReactCss, undefined,
+          (before, after) => trackFirstMeaningfulEdit("react", before, after)),
       }));
     }
   }, [currentCss]);

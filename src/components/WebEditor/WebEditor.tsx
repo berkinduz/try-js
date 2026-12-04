@@ -1,12 +1,14 @@
 import { useRef, useEffect, useState } from "preact/hooks";
 import { EditorView } from "@codemirror/view";
 import { EditorState } from "@codemirror/state";
+import { html } from "@codemirror/lang-html";
+import { css } from "@codemirror/lang-css";
 import {
   createExtensions,
   themeCompartment,
   getThemeExtension,
 } from "../Editor/extensions";
-import type { EditorLanguage } from "../Editor/extensions";
+import type { EditorDialect } from "../Editor/extensions";
 import {
   theme,
   syntaxTheme,
@@ -23,9 +25,9 @@ import { trackFirstMeaningfulEdit } from "../../utils/analytics";
 import { FormatButton } from "../Editor/FormatButton";
 import "./WebEditor.css";
 
-const TAB_LANGUAGE_MAP: Record<WebTab, EditorLanguage> = {
-  html: "html",
-  css: "css",
+const TAB_LANGUAGE_MAP: Record<WebTab, EditorDialect> = {
+  html: { language: "html", syntax: html() },
+  css: { language: "css", syntax: css() },
   js: "javascript",
 };
 
