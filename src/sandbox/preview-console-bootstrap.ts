@@ -1,4 +1,5 @@
 import { PREVIEW_CONSOLE_FORMATTER } from "./preview-console-formatter.ts";
+import { PREVIEW_SCHEME_MESSAGE } from "./preview-document.ts";
 
 export type PreviewSurface = "web" | "react";
 
@@ -50,6 +51,13 @@ ${PREVIEW_CONSOLE_FORMATTER}
   };
   window.addEventListener("unhandledrejection", function(event) {
     reportError("Unhandled rejection: " + String(event.reason), event.reason, "runtime", undefined, undefined, undefined, "unhandledrejection");
+  });
+  window.addEventListener("message", function(event) {
+    var data = event.data;
+    if (event.source !== parent || !data || data.type !== "${PREVIEW_SCHEME_MESSAGE}" ||
+        (data.scheme !== "light" && data.scheme !== "dark")) return;
+    var preference = document.querySelector("meta[data-tryjs-preview-scheme]");
+    if (preference && preference.content !== data.scheme) preference.content = data.scheme;
   });
   function reportSuccess() {
     setTimeout(function() {

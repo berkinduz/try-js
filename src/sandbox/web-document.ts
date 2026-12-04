@@ -1,13 +1,14 @@
+import type { UiTheme } from "../data/themes.ts";
 import { locateSyntaxError } from "./execution-source.ts";
 import { hasImports, rewriteImportsWithMapping } from "./module-imports.ts";
-import { beforeRewrites, namedScriptPosition, positionAt, type PreviewDocument } from "./preview-document.ts";
+import { beforeRewrites, namedScriptPosition, positionAt, previewSchemeMeta, type PreviewDocument } from "./preview-document.ts";
 import { sourceOffset, type SourcePosition } from "./source-location.ts";
 
 export function buildWebDocument(html: string, css: string, code: string, generation: number, consoleBootstrap: string): string {
   return prepareWebPreview(html, css, code, generation, consoleBootstrap).html;
 }
 
-export function prepareWebPreview(html: string, css: string, code: string, generation: number, consoleBootstrap: string): PreviewDocument {
+export function prepareWebPreview(html: string, css: string, code: string, generation: number, consoleBootstrap: string, scheme: UiTheme = "light"): PreviewDocument {
   const bootstrap = consoleBootstrap.replace(/__TRYJS_GENERATION__/g, String(generation)).replace(/<\/script/gi, "<\\/script");
   const isModule = hasImports(code);
   const rewritten = isModule ? rewriteImportsWithMapping(code) : { code, changes: [] };
@@ -18,7 +19,7 @@ export function prepareWebPreview(html: string, css: string, code: string, gener
     return `<\\${match.slice(1)}`;
   });
   const safeCss = css.replace(/<\/style/gi, "<\\/style");
-  const prefix = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>${safeCss}</style><script>${bootstrap}</script></head><body>${html}<script${isModule ? ' type="module"' : ""}>`;
+  const prefix = `<!doctype html><html><head><meta charset="utf-8">${previewSchemeMeta(scheme)}<meta name="viewport" content="width=device-width, initial-scale=1"><style>${safeCss}</style><script>${bootstrap}</script></head><body>${html}<script${isModule ? ' type="module"' : ""}>`;
   const normalizedPrefix = prefix.replace(/\r\n?/g, "\n");
   const start = positionAt(normalizedPrefix, normalizedPrefix.length);
   const filename = `tryjs-web-${generation}.js`;

@@ -1,9 +1,16 @@
+import type { UiTheme } from "../data/themes.ts";
 import type { ExecutionError } from "./execution-source.ts";
 import type { SourcePosition } from "./source-location.ts";
 
 export interface PreviewDocument {
   html: string;
   locate(error: ExecutionError, category: "syntax" | "runtime"): SourcePosition | undefined | Promise<SourcePosition | undefined>;
+}
+
+export const PREVIEW_SCHEME_MESSAGE = "tryjs-preview-color-scheme";
+
+export function previewSchemeMeta(scheme: UiTheme): string {
+  return `<meta name="color-scheme" content="${scheme}" data-tryjs-preview-scheme>`;
 }
 
 export function positionAt(code: string, offset: number): SourcePosition {

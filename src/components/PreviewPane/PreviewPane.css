@@ -18,16 +18,39 @@
 
 .preview-pane__activity {
   margin-inline-start: auto;
+  min-width: 0;
+  overflow: hidden;
   color: var(--text-secondary);
   font-size: var(--text-sm);
   text-align: end;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.preview-pane__theme {
+  flex: none;
+  gap: var(--space-0-5);
+  padding-inline: var(--space-1);
+  color: var(--text-muted);
+}
+
+.preview-pane__theme svg {
+  box-sizing: content-box;
+  padding: var(--space-0-5);
+  border-radius: var(--radius-sm);
+}
+
+.preview-pane__theme[aria-checked="false"] .preview-pane__theme-light,
+.preview-pane__theme[aria-checked="true"] .preview-pane__theme-dark {
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
 }
 
 .preview-pane__iframe {
   flex: 1;
   width: 100%;
   border: 0;
-  background: var(--preview-canvas);
+  background: Canvas;
   min-height: 0;
 }
 

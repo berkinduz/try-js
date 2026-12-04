@@ -1,8 +1,9 @@
 import { TraceMap, originalPositionFor } from "@jridgewell/trace-mapping";
+import type { UiTheme } from "../data/themes.ts";
 import { REACT_VERSION, rewriteImportsWithMapping, type ImportRewrite } from "./module-imports.ts";
 import { transpileJsx } from "./transpiler.ts";
 import { resolveReactImportsWithMapping } from "./react-loader.ts";
-import { beforeRewrites, namedScriptPosition, positionAt, type PreviewDocument } from "./preview-document.ts";
+import { beforeRewrites, namedScriptPosition, positionAt, previewSchemeMeta, type PreviewDocument } from "./preview-document.ts";
 import { sourceOffset, type SourcePosition } from "./source-location.ts";
 
 const REACT_RUNTIME_TIMEOUT = 8000;
@@ -34,13 +35,13 @@ export function buildReactDocument(code: string, css: string, generation: number
 }
 
 /** Keep user source inside a module, so static imports and default exports retain normal ESM semantics. */
-export function prepareReactPreview(code: string, css: string, generation: number, consoleBootstrap: string): PreviewDocument | Promise<PreviewDocument> {
+export function prepareReactPreview(code: string, css: string, generation: number, consoleBootstrap: string, scheme: UiTheme = "light"): PreviewDocument | Promise<PreviewDocument> {
   const bootstrap = consoleBootstrap.replace(/__TRYJS_GENERATION__/g, String(generation)).replace(/<\/script/gi, "<\\/script");
   const renderError = (error: unknown, category: "syntax" | "runtime" = "runtime", position?: SourcePosition): PreviewDocument => {
     const message = error instanceof Error ? error.message : String(error);
     const safeMessage = JSON.stringify(message).replace(/</g, "\\u003c");
     return {
-      html: `<!doctype html><html><head><meta charset="utf-8"><style>${previewNoticeStyles}</style><script>${bootstrap}</script></head><body><pre id="error" role="alert" class="tryjs-preview-notice tryjs-preview-error"></pre><script>document.getElementById("error").textContent=${safeMessage};window.__tryjsReportPreviewError(new Error(${safeMessage}), "${category}");</script></body></html>`,
+      html: `<!doctype html><html><head><meta charset="utf-8">${previewSchemeMeta(scheme)}<style>${previewNoticeStyles}</style><script>${bootstrap}</script></head><body><pre id="error" role="alert" class="tryjs-preview-notice tryjs-preview-error"></pre><script>document.getElementById("error").textContent=${safeMessage};window.__tryjsReportPreviewError(new Error(${safeMessage}), "${category}");</script></body></html>`,
       locate: () => position,
     };
   };
@@ -53,7 +54,7 @@ export function prepareReactPreview(code: string, css: string, generation: numbe
     const filename = `tryjs-react-${generation}.jsx`;
     const tracer = compiled.sourceMap ? new TraceMap({ ...compiled.sourceMap, version: 3 }) : null;
     const render = (source: { code: string; changes: ImportRewrite[] }): PreviewDocument => ({
-      html: renderReactDocument(`${source.code}\n//# sourceURL=${filename}`, css, generation, bootstrap),
+      html: renderReactDocument(`${source.code}\n//# sourceURL=${filename}`, css, generation, bootstrap, scheme),
       locate: (error) => namedScriptPosition(error, filename, (position) => {
         if (!tracer) return;
         const offset = sourceOffset(source.code, position);
@@ -71,7 +72,7 @@ export function prepareReactPreview(code: string, css: string, generation: numbe
   }
 }
 
-function renderReactDocument(code: string, css: string, generation: number, bootstrap: string): string {
+function renderReactDocument(code: string, css: string, generation: number, bootstrap: string, scheme: UiTheme): string {
   const source = JSON.stringify(code).replace(/</g, "\\u003c");
   const safeCss = css.replace(/<\/style/gi, "<\\/style");
   const react = `https://esm.sh/react@${REACT_VERSION}`;
@@ -83,7 +84,7 @@ function renderReactDocument(code: string, css: string, generation: number, boot
     "react-dom/client": `${reactDom}/client?external=react`,
     "react-dom/": `${reactDom}/`,
   } });
-  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>${previewNoticeStyles}${safeCss}</style><script>${bootstrap}</script><script type="importmap">${imports}</script></head><body><div id="root"><p role="status" class="tryjs-preview-notice">Loading preview…</p></div><script type="module">
+  return `<!doctype html><html><head><meta charset="utf-8">${previewSchemeMeta(scheme)}<meta name="viewport" content="width=device-width, initial-scale=1"><style>${previewNoticeStyles}${safeCss}</style><script>${bootstrap}</script><script type="importmap">${imports}</script></head><body><div id="root"><p role="status" class="tryjs-preview-notice">Loading preview…</p></div><script type="module">
 async function loadReactRuntime() {
   let timeout;
   try {

@@ -1,5 +1,6 @@
 import { signal } from "@preact/signals";
 import { useCallback } from "preact/hooks";
+import type { UiTheme } from "../../data/themes";
 import { buildPreviewConsoleBootstrap } from "../../sandbox/preview-console-bootstrap";
 import { prepareWebPreview } from "../../sandbox/web-document";
 import type { SourceLocation } from "../../sandbox/source-location";
@@ -21,7 +22,7 @@ export function WebPreview() {
   const css = webCss.value;
   const source = previewSources.web.value;
   const buildDocument = useCallback(
-    (generation: number) => prepareWebPreview(html, css, source.code, generation, consoleBootstrap),
+    (generation: number, scheme: UiTheme) => prepareWebPreview(html, css, source.code, generation, consoleBootstrap, scheme),
     [html, css, source],
   );
 

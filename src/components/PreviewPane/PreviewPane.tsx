@@ -1,10 +1,12 @@
 import type { Signal } from "@preact/signals";
 import { useCallback, useEffect, useId, useRef, useState } from "preact/hooks";
+import type { UiTheme } from "../../data/themes";
 import type { PreviewSurface } from "../../sandbox/preview-console-bootstrap";
-import type { PreviewDocument } from "../../sandbox/preview-document";
+import { PREVIEW_SCHEME_MESSAGE, type PreviewDocument } from "../../sandbox/preview-document";
 import { readPreviewMessage } from "../../sandbox/preview-messages";
 import { sourceLocation, type SourceLocation, type SourcePosition, type SourceSnapshot } from "../../sandbox/source-location";
 import type { OutputEntry } from "../../state/console";
+import { theme } from "../../state/editor";
 import { previewRunStatus } from "../../state/preview-console";
 import { embedMode } from "../../state/ui";
 import { autoRunDelay, clearConsoleOnRun } from "../../state/settings";
@@ -20,7 +22,7 @@ interface PreviewPaneProps {
   consoleOpen: Signal<boolean>;
   source: SourceSnapshot;
   onNavigate: (location: SourceLocation) => void;
-  buildDocument: (generation: number) => PreviewDocument | Promise<PreviewDocument>;
+  buildDocument: (generation: number, scheme: UiTheme) => PreviewDocument | Promise<PreviewDocument>;
 }
 
 const DEFAULT_CONSOLE_HEIGHT = 35;
@@ -38,6 +40,11 @@ export function PreviewPane({ surface, empty, output, consoleOpen, source, onNav
   const [finished, setFinished] = useState(false);
   const [consoleHeight, setConsoleHeight] = useState(DEFAULT_CONSOLE_HEIGHT);
   const [resizing, setResizing] = useState(false);
+  const [previewTheme, setPreviewTheme] = useState<UiTheme | null>(null);
+  const interfaceTheme = theme.value;
+  const scheme = previewTheme ?? interfaceTheme;
+  const schemeRef = useRef(scheme);
+  schemeRef.current = scheme;
   const bodyRef = useRef<HTMLDivElement>(null);
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const generationRef = useRef(0);
@@ -49,6 +56,13 @@ export function PreviewPane({ surface, empty, output, consoleOpen, source, onNav
   const headingId = useId();
   const entries = output.value;
   const isOpen = consoleOpen.value;
+
+  const syncScheme = useCallback(() => {
+    // An opaque srcdoc frame has no targetable origin. It validates the parent sender.
+    iframeRef.current?.contentWindow?.postMessage({ type: PREVIEW_SCHEME_MESSAGE, scheme: schemeRef.current }, "*");
+  }, []);
+
+  useEffect(syncScheme, [scheme, syncScheme]);
 
   const finishRun = useCallback(() => {
     const started = startedAt.current;
@@ -129,7 +143,7 @@ export function PreviewPane({ surface, empty, output, consoleOpen, source, onNav
         iframe.srcdoc = preview.html;
         setPreparing(false);
       };
-      const result = buildDocument(generation);
+      const result = buildDocument(generation, schemeRef.current);
       if (result instanceof Promise) {
         setPreparing(true);
         void result.then(showDocument);
@@ -187,6 +201,23 @@ export function PreviewPane({ surface, empty, output, consoleOpen, source, onNav
           Preview
         </h2>
         <span class="preview-pane__activity" role="status">{preparing ? "Preparing preview…" : "Updates as you edit"}</span>
+        <button type="button" class="ui-button ui-button--quiet preview-pane__theme"
+          role="switch" aria-label="Dark preview" aria-checked={scheme === "dark"}
+          title={scheme === "dark" ? "Use light preview" : "Use dark preview"}
+          onClick={() => {
+            const next = scheme === "dark" ? "light" : "dark";
+            setPreviewTheme(next === interfaceTheme ? null : next);
+          }}>
+          <svg class="preview-pane__theme-light" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3.5" />
+            <path d="M12 4v2m0 12v2m8-8h-2M6 12H4m13.7-5.7-1.4 1.4m-8.6 8.6-1.4 1.4m0-11.4 1.4 1.4m8.6 8.6 1.4 1.4" />
+          </svg>
+          <svg class="preview-pane__theme-dark" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19.4 15.1A7.8 7.8 0 0 1 8.9 4.6a7.8 7.8 0 1 0 10.5 10.5Z" />
+          </svg>
+        </button>
       </div>
       <div class={`preview-pane__body${resizing ? " preview-pane__body--resizing" : ""}`} ref={bodyRef}>
         {empty && <div class="preview-pane__empty">
@@ -198,7 +229,11 @@ export function PreviewPane({ surface, empty, output, consoleOpen, source, onNav
           class="preview-pane__iframe"
           hidden={empty}
           sandbox="allow-scripts allow-forms"
-          onLoad={finishRun}
+          style={{ colorScheme: scheme }}
+          onLoad={() => {
+            syncScheme();
+            finishRun();
+          }}
           title={surface === "react" ? "React preview" : "Web preview"}
         />
         {isOpen && <div
