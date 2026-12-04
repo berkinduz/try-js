@@ -548,7 +548,7 @@ const reactRecipes = [
     seoDescription: "See useEffect cleanup in a live React example. Start a timer, unmount its component, and confirm that clearInterval stops the counter.",
     tags: ["React", "Hooks", "Timers"],
     goal: "build",
-    longDescription: "A React effect connects a component to something outside rendering, such as a timer or browser event. Return a cleanup function to release that resource when React replaces the effect or removes the component.",
+    longDescription: "Return a cleanup function from useEffect to release a resource when React removes the component or runs the effect again. This example pairs setInterval with clearInterval so the timer stops as soon as the child unmounts.",
     howItWorks: [
       { heading: "Start the timer from an effect", body: "Mounting Timer starts an interval. Its callback uses a functional state update so it increments the latest count without capturing a stale value." },
       { heading: "Cancel the matching interval", body: "The cleanup closes over the interval ID for that effect. Clicking Stop timer removes Timer from the tree, triggering cleanup while leaving the last count visible in its parent." },
@@ -594,7 +594,7 @@ export default function App() {
     seoDescription: "Run a React useReducer example that adds, removes, and resets cart items. Follow each dispatched action to the reducer and inspect the next state.",
     tags: ["React", "Hooks", "State"],
     goal: "build",
-    longDescription: "When several actions update the same state, a reducer lets you express their rules in one function. In this small cart example, the reducer decides what an add, remove, or reset action means for the current item count.",
+    longDescription: "Call useReducer(reducer, initialState) to get the current state and a dispatch function for sending actions. The cart reducer handles add, remove, and reset actions for one item count.",
     howItWorks: [
       { heading: "Dispatch actions from event handlers", body: "Each button sends an object with a type. The event handler names what happened and the reducer handles the update." },
       { heading: "Return the next state", body: "The reducer calculates a count based on the action. Removing stops at zero and resetting returns to the initial count." },
@@ -609,6 +609,18 @@ export default function App() {
     expectedResult: "The output starts at Items: 0. Two adds produce Items: 2, a remove produces Items: 1, and reset returns it to zero.",
     code: `import { useReducer } from "react";
 
+export default function App() {
+  const [count, dispatch] = useReducer(cartReducer, 0);
+
+  return <main>
+    <h1>Cart actions</h1>
+    <p><output>Items: {count}</output></p>
+    <button onClick={() => dispatch({ type: "add" })}>Add item</button>
+    <button onClick={() => dispatch({ type: "remove" })}>Remove item</button>
+    <button onClick={() => dispatch({ type: "reset" })}>Reset cart</button>
+  </main>;
+}
+
 function cartReducer(count, action) {
   switch (action.type) {
     case "add":
@@ -620,18 +632,6 @@ function cartReducer(count, action) {
     default:
       return count;
   }
-}
-
-export default function App() {
-  const [count, dispatch] = useReducer(cartReducer, 0);
-
-  return <main>
-    <h1>Cart actions</h1>
-    <p><output>Items: {count}</output></p>
-    <button onClick={() => dispatch({ type: "add" })}>Add item</button>
-    <button onClick={() => dispatch({ type: "remove" })}>Remove item</button>
-    <button onClick={() => dispatch({ type: "reset" })}>Reset cart</button>
-  </main>;
 }`,
   }),
   reactRecipe({
@@ -642,7 +642,7 @@ export default function App() {
     seoDescription: "Build a React custom hook with useState. Reuse useToggle for two sections and verify that each hook call keeps its own state.",
     tags: ["React", "Hooks", "State"],
     goal: "build",
-    longDescription: "A custom hook bundles reusable stateful logic into a function whose name starts with use. In this example, useToggle combines a boolean state value and a flip function, and two separate calls control different sections.",
+    longDescription: "Write a function whose name starts with use and call React hooks inside it to share stateful logic between components. Here, useToggle combines useState with an updater and provides an independent state value on each call.",
     howItWorks: [
       { heading: "Wrap one state value and its updater", body: "useToggle calls useState with an initial boolean and returns the current value with a function that flips it." },
       { heading: "Call the hook once per independent control", body: "The notes and details calls each get their own React state slot. The shared function describes the logic both calls use." },
@@ -683,7 +683,7 @@ export default function App() {
     seoDescription: "Use a controlled React input with value, onChange, and useState. Type to update a live greeting and clear the field with a state update.",
     tags: ["React", "Forms", "State"],
     goal: "build",
-    longDescription: "A controlled input takes its displayed value from React state. Its change handler updates that state as the user types, so the same value can drive a preview, a form error, or a reset button.",
+    longDescription: "Control a React text input by passing its state as value and updating the state in onChange. Reading from that same state keeps a live preview or a reset button in sync with the input.",
     howItWorks: [
       { heading: "Connect value and onChange", body: "The input renders name and copies each new input value into state. The greeting uses the same name value." },
       { heading: "Clear the state to reset the input", body: "The clear button sets name to an empty string. The next render clears the field and returns the greeting to its prompt." },
@@ -725,10 +725,10 @@ const webRecipes = [
     tags: ["Browser APIs", "Storage", "Preferences"],
     goal: "build",
     environment: "Browser · Storage API",
-    longDescription: "On a regular web page, localStorage can retain string preferences across reloads for the same origin. TryJS runs preview code in an isolated frame, where the browser may block persistent storage. The example visibly switches to temporary, in-memory storage so you can still try saving, reading, and removing a setting.",
+    longDescription: "Save a string with localStorage.setItem(key, value), read it with localStorage.getItem(key), and remove it with localStorage.removeItem(key). TryJS runs the preview in an isolated browser frame. If persistent storage is blocked there, the sample shows a labeled in-memory fallback.",
     howItWorks: [
-      { heading: "Probe the storage backend", body: "Access localStorage and try a write and removal. If the browser denies access, a Map provides the same three operations for the lifetime of this preview." },
-      { heading: "Save one named preference", body: "The save button calls setItem with a dedicated key. Refreshing the status calls getItem, and the clear button calls removeItem for that key alone." },
+      { heading: "Save one named preference", body: "The first three functions use localStorage by default. They call setItem, getItem, and removeItem for one dedicated key." },
+      { heading: "Provide a fallback for restricted frames", body: "The preview checks whether the browser allows storage. If access is denied, it passes a Map-based fallback into the same three functions for the lifetime of the preview." },
     ],
     commonMistakes: ["Assuming storage is available everywhere, including frames with restricted origins.", "Using clear() to remove one preference. It can remove other settings for the same origin.", "Saving an object directly without serializing it to a string."],
     whenToUse: "Use localStorage for small, non-sensitive preferences on a normal web page. Make the page usable when storage is disabled or a write fails.",
@@ -751,6 +751,18 @@ const webRecipes = [
   <p><output id="result"></output></p>
 </main>`,
     js: `const key = "tryjs-example-theme";
+
+function saveTheme(value, storage = window.localStorage) {
+  storage.setItem(key, value);
+}
+
+function readTheme(storage = window.localStorage) {
+  return storage.getItem(key);
+}
+
+function clearTheme(storage = window.localStorage) {
+  storage.removeItem(key);
+}
 
 function chooseStorage() {
   try {
@@ -777,13 +789,13 @@ const result = document.querySelector("#result");
 document.querySelector("#backend").textContent = "Preview storage: " + label + ".";
 
 function showSavedTheme() {
-  const saved = storage.getItem(key);
+  const saved = readTheme(storage);
   result.textContent = saved === null ? "No saved theme." : "Saved theme: " + saved;
 }
 
 document.querySelector("#save").onclick = () => {
   try {
-    storage.setItem(key, theme.value);
+    saveTheme(theme.value, storage);
     showSavedTheme();
   } catch {
     result.textContent = "Could not save the theme.";
@@ -791,7 +803,7 @@ document.querySelector("#save").onclick = () => {
 };
 
 document.querySelector("#clear").onclick = () => {
-  storage.removeItem(key);
+  clearTheme(storage);
   showSavedTheme();
 };
 
@@ -806,9 +818,9 @@ showSavedTheme();`,
     tags: ["CSS", "Layout", "Grid"],
     goal: "build",
     environment: "Browser · CSS Grid",
-    longDescription: "A grid container divides space into columns and rows. This example gives a list of three cards two equal columns. The browser automatically positions the first two cards in the first row and places the third card in the next row.",
+    longDescription: "Set display: grid and grid-template-columns: 1fr 1fr to arrange direct children in two equal columns. The third card wraps into the second row. A track with an explicit zero minimum can be useful when content needs to wrap in a narrow column.",
     howItWorks: [
-      { heading: "Define two equal tracks", body: "repeat(2, minmax(0, 1fr)) creates two flexible columns. The zero minimum lets a column shrink even when its contents would otherwise demand more space." },
+      { heading: "Define two equal tracks", body: "Each 1fr track takes one share of the available space, so 1fr 1fr makes two equal columns when the content fits. For tight layouts, minmax(0, 1fr) lets a track shrink below its automatic minimum." },
       { heading: "Space the cards with gap", body: "gap defines the space between neighboring rows and columns. The container controls track spacing, so the cards need no positioning rules." },
     ],
     commonMistakes: ["Applying grid-template-columns without setting display: grid on the same container.", "Expecting grandchild elements to become grid items. Automatic placement applies to direct children."],
@@ -817,7 +829,7 @@ showSavedTheme();`,
       { question: "How can I switch to one column on a narrow page?", answer: "Set grid-template-columns to 1fr in a media query or container query. Use a breakpoint that leaves enough room for the card content." },
       { question: "What does fr mean in a grid template?", answer: "It is a fraction of the available track space after accounting for gaps and fixed sizes." },
     ],
-    tryThis: "Change repeat(2, ...) to repeat(3, ...) in the CSS tab. The third card moves into the first row, and the readout reports three tracks.",
+    tryThis: "Change the column list to 1fr 1fr 1fr to move the third card into the first row. Try repeat(3, minmax(0, 1fr)) if you add longer text and want to keep the tracks equal.",
     expectedResult: "Notes and Schedule sit alongside each other. Tasks starts the next row, and the track readout shows Grid columns: 2.",
     html: `<main>
   <h1>Project cards</h1>
@@ -828,7 +840,12 @@ showSavedTheme();`,
     <article class="card">Tasks</article>
   </div>
 </main>`,
-    css: `* { box-sizing: border-box; }
+    css: `.cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+* { box-sizing: border-box; }
 body {
   margin: 0;
   padding: 20px;
@@ -837,11 +854,6 @@ body {
   background: #f5f7fb;
 }
 h1 { margin: 0; font-size: 1.25rem; }
-.cards {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
 .card {
   min-width: 0;
   padding: 16px;
@@ -863,7 +875,7 @@ document.querySelector("#tracks").textContent = "Grid columns: " + tracks.length
     tags: ["CSS", "Layout", "Flexbox"],
     goal: "build",
     environment: "Browser · CSS Flexbox",
-    longDescription: "Flexbox aligns direct children along two axes. With the default row direction, justify-content controls their horizontal position, and align-items controls their vertical position. Giving the parent a minimum height makes both alignments visible.",
+    longDescription: "Center an element in both directions by setting display: flex, justify-content: center, and align-items: center on its parent. A minimum height creates room for vertical centering, and the flex direction determines which property controls each axis.",
     howItWorks: [
       { heading: "Create the flex context on the parent", body: "Set display: flex on the stage. Its minimum height gives the card vertical space in which to move." },
       { heading: "Center along both axes", body: "Set justify-content and align-items to center. Change one property at a time to see how it affects the card." },
@@ -883,16 +895,7 @@ document.querySelector("#tracks").textContent = "Grid columns: " + tracks.length
   </div>
   <p id="axes"></p>
 </main>`,
-    css: `* { box-sizing: border-box; }
-body {
-  margin: 0;
-  padding: 20px;
-  font: 16px/1.5 system-ui, sans-serif;
-  color: #182238;
-  background: #f5f7fb;
-}
-h1 { margin: 0 0 12px; font-size: 1.25rem; }
-.stage {
+    css: `.stage {
   display: flex;
   justify-content: center;
   align-items: center;
@@ -901,6 +904,15 @@ h1 { margin: 0 0 12px; font-size: 1.25rem; }
   border: 1px dashed #7790b2;
   border-radius: 8px;
 }
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 20px;
+  font: 16px/1.5 system-ui, sans-serif;
+  color: #182238;
+  background: #f5f7fb;
+}
+h1 { margin: 0 0 12px; font-size: 1.25rem; }
 .card {
   padding: 12px 16px;
   border-radius: 6px;

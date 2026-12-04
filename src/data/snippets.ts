@@ -685,7 +685,7 @@ const throttled = throttle(log("throttled:"), 300);
         seoDescription: "Learn how to deep clone objects in JavaScript with structuredClone, JSON.parse/stringify, and manual recursion. Trade-offs and when to use each.",
         keywords: ["deep clone", "deep copy", "structuredClone", "javascript", "clone object"],
         longDescription:
-          "Deep cloning means creating a copy of an object where nested objects and arrays are also new, independent instances — not shared references. JavaScript has three common approaches: the built-in structuredClone() (modern, handles most cases), JSON.parse(JSON.stringify(obj)) (quick but lossy), and manual recursion (full control, tedious). Picking the right one depends on what your data contains.",
+          "Use structuredClone(value) to deep-copy supported JavaScript objects and arrays, including their nested data. This example compares the result with a JSON round trip and object spread so you can see exactly what each method preserves.",
         howItWorks: [
           {
             heading: "structuredClone() — the modern default",
@@ -711,7 +711,7 @@ const throttled = throttle(log("throttled:"), 300);
           "Ignoring cyclic references — JSON throws, structuredClone handles them, spread doesn't go deep enough to care.",
         ],
         whenToUse:
-          "Reach for structuredClone first — it handles almost everything and has no dependencies. Fall back to JSON only for strictly-JSON data when you need the ~2x speedup. Use a library or hand-rolled recursion only when you need to preserve class instances or apply custom transformations.",
+          "Use structuredClone for a snapshot of supported data such as plain objects, arrays, Maps, or Dates. A JSON round trip is appropriate for data you plan to serialize as JSON. For class instances, use an explicit copy method or a library that supports your class's state and behavior.",
         faq: [
           {
             question: "What is the best way to deep clone an object in JavaScript?",

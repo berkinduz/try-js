@@ -14,16 +14,16 @@ const javascriptExamples: Guide[] = [
     language: "javascript",
     tags: ["Arrays", "Objects", "Sorting"],
     goal: "solve",
-    longDescription: "Sorting an array of products starts with deciding which property determines the order. This example sorts by numeric price and prints both the sorted and original names, so you can see which array changed.",
+    longDescription: "Sort objects by a numeric property with a comparator such as (a, b) => a.price - b.price. Sorting a shallow copy keeps the original order available, as the two printed lists show.",
     howItWorks: [
       { heading: "Compare the prices", body: "Subtract b.price from a.price. A negative result places a before b, while zero keeps the two products in their original relative order." },
-      { heading: "Keep the input array", body: "toSorted() returns a new array. Both arrays still contain references to the same product objects." },
+      { heading: "Keep the input order", body: "sort() changes the array it runs on. Spreading products first lets you sort a new array. Both arrays still contain references to the same product objects." },
     ],
     commonMistakes: ["Omitting the comparator makes JavaScript sort by string conversion.", "Calling sort() directly changes the input array."],
     whenToUse: "Use this pattern for ordered table rows, ranked search results, or price filters when another part of the program still needs the input order.",
     faq: [
       { question: "How do I sort objects by a string property?", answer: "Call a.name.localeCompare(b.name) in the comparator. Pass an explicit locale when the interface has a defined language." },
-      { question: "How do I sort from highest price to lowest?", answer: "Return b.price - a.price from the comparator." },
+      { question: "How do I sort from highest price to lowest?", answer: "Return b.price - a.price from the comparator. You can also pass that comparator to toSorted() to make a sorted copy directly in modern browsers." },
     ],
     tryThis: "Reverse the subtraction in the comparator, then add a product with the same price as Pen to see how ties are handled.",
     expectedResult: "The first line prints Notebook, Pen, Backpack in ascending price order. The second prints the original order, Backpack, Pen, Notebook.",
@@ -33,43 +33,46 @@ const javascriptExamples: Guide[] = [
   { name: "Notebook", price: 5 },
 ];
 
-const byPrice = products.toSorted((a, b) => a.price - b.price);
+const byPrice = [...products].sort((a, b) => a.price - b.price);
 console.log(byPrice.map(product => product.name).join(", "));
 console.log(products.map(product => product.name).join(", "));`,
   },
   {
     slug: "remove-duplicates-from-array",
     title: "Remove duplicate values from an array",
-    description: "Deduplicate strings case-insensitively while keeping their first spelling.",
-    seoTitle: "Remove Duplicate Strings from a JavaScript Array",
-    seoDescription: "Remove repeated strings from a JavaScript array while honoring the first spelling. Use a Set to find case-insensitive matches and preserve order.",
+    description: "Remove exact duplicates with a Set, then try case-insensitive matching.",
+    seoTitle: "Remove Duplicates from a JavaScript Array with Set",
+    seoDescription: "Remove duplicate values from a JavaScript array with Set and keep their first-seen order. Try a case-insensitive version for labels with mixed capitalization.",
     language: "javascript",
     tags: ["Arrays", "Set", "Data"],
     goal: "solve",
-    longDescription: "Practical deduplication often needs a rule for deciding when two values represent the same thing. This example treats red and RED as the same label, but keeps the first spelling intact so the result can still be displayed to the user.",
+    longDescription: "Use [...new Set(array)] to remove duplicate strings or numbers from a JavaScript array in first-seen order. To treat red and RED as the same label, use lowercase lookup keys and keep the first original spelling.",
     howItWorks: [
-      { heading: "Make a case-insensitive key", body: "Filter visits the labels from left to right. For each label, use its lowercase spelling as a lookup key in the Set." },
-      { heading: "Keep the original label", body: "When the key is new, record it and keep the current item. A later match is discarded even if the capitalization differs." },
+      { heading: "Turn a Set back into an array", body: "A Set keeps one entry for each distinct value in insertion order. The spread operator reads those unique values into a new array." },
+      { heading: "Compare labels without case", body: "In the second version, filter keeps the first label for each lowercase key in a Set. The result uses the original spelling of that label." },
     ],
-    commonMistakes: ["Expecting a Set of the original values to treat red and RED as the same string.", "Returning the normalized keys when you still need the spelling the user entered."],
-    whenToUse: "Use this for unique tags or labels when case is unimportant for identification and the displayed order should follow the original data.",
+    commonMistakes: ["Expecting a plain Set to treat red and RED as the same string.", "Using Set alone to deduplicate distinct objects with matching fields. Compare a stable key such as an ID instead."],
+    whenToUse: "Use a Set directly for repeated values such as selected IDs. Use the filter variant for labels when you want to ignore case and keep the first spelling.",
     faq: [
-      { question: "What if I want case-sensitive deduplication?", answer: "Use the original label as the key, or create a Set from the values directly and spread it back into an array." },
-      { question: "Can I ignore extra spaces too?", answer: "Call trim() before changing case if leading and trailing whitespace should not affect a match." },
+      { question: "Does a Set keep the original array order?", answer: "Yes. Each distinct value appears where it was first encountered. The original array stays intact." },
+      { question: "Can I ignore extra spaces too?", answer: "Call trim() before changing case if leading and trailing whitespace should be ignored for matching." },
     ],
-    tryThis: "Move RED before red and rerun. The first spelling now appears in uppercase while the total stays the same.",
-    expectedResult: "The console prints red, blue, green. The uppercase RED and the repeated blue are removed.",
-    code: `const colors = ["red", "blue", "RED", "green", "blue"];
-const seen = new Set();
+    tryThis: "Add another exact duplicate to colors. Then move red before RED in labels and check which spelling remains.",
+    expectedResult: "The exact-match example prints red, blue, green. The case-insensitive example prints Ignoring case: RED, Blue, green.",
+    code: `const colors = ["red", "blue", "red", "green", "blue"];
+const uniqueColors = [...new Set(colors)];
+console.log(uniqueColors.join(", "));
 
-const uniqueColors = colors.filter(color => {
-  const key = color.toLowerCase();
+const labels = ["RED", "Blue", "red", "blue", "green"];
+const seen = new Set();
+const uniqueLabels = labels.filter(label => {
+  const key = label.toLowerCase();
   if (seen.has(key)) return false;
   seen.add(key);
   return true;
 });
 
-console.log(uniqueColors.join(", "));`,
+console.log("Ignoring case:", uniqueLabels.join(", "));`,
   },
   {
     slug: "format-date",
@@ -80,7 +83,7 @@ console.log(uniqueColors.join(", "));`,
     language: "javascript",
     tags: ["Dates", "Intl", "Formatting"],
     goal: "solve",
-    longDescription: "A timestamp represents an instant. To show it to a reader, choose a locale and decide what time zone's calendar day they should see. This example uses a fixed timestamp and UTC to keep the result consistent.",
+    longDescription: "Use Intl.DateTimeFormat(locale, options).format(date) to format a JavaScript date. Set the locale for the reader and choose an explicit time zone when the displayed day must remain the same across devices.",
     howItWorks: [
       { heading: "Construct the date from an ISO timestamp", body: "The trailing Z identifies a UTC timestamp, so parsing it yields the same instant regardless of the browser's local time zone." },
       { heading: "Choose the format", body: "The formatter uses US English with a spelled-out month. Its UTC option ensures the calendar day stays fixed across browsers in different time zones." },
@@ -112,7 +115,7 @@ console.log(formatter.format(date));`,
     language: "javascript",
     tags: ["Fetch", "Async", "JSON"],
     goal: "solve",
-    longDescription: "Fetching JSON takes two asynchronous steps. First await the response, then await the parsed body. This example calls the real Fetch API with a data URL containing sample JSON, so it runs without relying on a third-party service.",
+    longDescription: "Await fetch(url), check response.ok, and await response.json() to read JSON from a request. This example uses a data URL with a real Fetch API response, so the code runs independently of a third-party endpoint.",
     howItWorks: [
       { heading: "Check the response status", body: "fetch() returns a Response even for HTTP statuses like 404. Check response.ok before treating the body as a success result." },
       { heading: "Parse the JSON", body: "response.json() reads the body and parses it. Catch failures from both the request and parsing steps in the same try block." },
@@ -120,15 +123,12 @@ console.log(formatter.format(date));`,
     commonMistakes: ["Forgetting to await response.json() and trying to access a property on a Promise.", "Assuming an HTTP error status automatically rejects fetch()."],
     whenToUse: "Use this structure when loading JSON from a same-origin endpoint or a service that explicitly allows requests from your site.",
     faq: [
-      { question: "Why does the demo use a data URL?", answer: "It gives fetch() a small, repeatable response. To request a real API, replace the URL with one you have permission to call." },
+      { question: "Why does the demo use a data URL?", answer: "It gives fetch() a small, repeatable response. To request a real API, replace the data URL with an endpoint that permits cross-origin browser requests." },
       { question: "Can I read the response body twice?", answer: "A response body is normally consumed once. Clone the response before reading it if two consumers genuinely need it." },
     ],
     tryThis: "Replace the product name with Pencil. Then replace the JSON text with invalid JSON to see the error handler run.",
     expectedResult: "The console prints Loaded: Notebook after the data URL has been fetched and its JSON body parsed.",
-    code: `const product = '{"name":"Notebook","price":5}';
-const url = "data:application/json," + encodeURIComponent(product);
-
-async function loadProduct() {
+    code: `async function loadProduct(url) {
   try {
     const response = await fetch(url);
     if (!response.ok) throw new Error("HTTP " + response.status);
@@ -139,7 +139,9 @@ async function loadProduct() {
   }
 }
 
-void loadProduct();`,
+const product = '{"name":"Notebook","price":5}';
+const url = "data:application/json," + encodeURIComponent(product);
+void loadProduct(url);`,
   },
   {
     slug: "deep-compare-objects",
@@ -150,7 +152,7 @@ void loadProduct();`,
     language: "javascript",
     tags: ["Objects", "Arrays", "Comparison"],
     goal: "solve",
-    longDescription: "Two objects can contain the same values and still be different references. This helper checks the data inside acyclic, JSON-like objects. It treats array order as meaningful and accepts object keys in any insertion order.",
+    longDescription: "Deep-compare plain objects by matching their own keys and recursively comparing corresponding values. This helper accepts acyclic JSON-like data and compares array values in order while ignoring the insertion order of object keys.",
     howItWorks: [
       { heading: "Handle values and container types", body: "Object.is checks primitives and identical references. If both values are arrays, compare their lengths and compare each item at the same index." },
       { heading: "Match keys, then values", body: "For plain objects, count their own enumerable string keys, check that every key exists on both sides, and compare the corresponding values recursively." },
@@ -195,9 +197,9 @@ console.log(deepEqual(original, changed));`,
     language: "javascript",
     tags: ["Arrays", "Data", "Transformation"],
     goal: "solve",
-    longDescription: "Arrays from APIs often group values by page, category, or team. flat() joins levels of existing nested arrays. flatMap() first maps each item to a value or list, then flattens one level of results.",
+    longDescription: "Use array.flat() to flatten one level of nested arrays, or array.flatMap(callback) to map each item and flatten the results one level. Pass a depth to flat() when existing arrays are nested more deeply.",
     howItWorks: [
-      { heading: "Set the flattening depth", body: "flat(2) removes up to two levels of nested arrays. Without a depth argument, it removes one." },
+      { heading: "Flatten one level", body: "flat() removes one level of nesting. When the input contains more levels, flat(2) removes up to two." },
       { heading: "Extract values from each team", body: "The flatMap callback returns each team's member names. The method then concatenates those arrays into one list." },
     ],
     commonMistakes: ["Expecting flatMap() to flatten arbitrarily deep nested arrays.", "Using flat() directly on objects when the arrays live inside a property."],
@@ -206,10 +208,10 @@ console.log(deepEqual(original, changed));`,
       { question: "How can flatMap skip an item?", answer: "Return an empty array from the callback for that item." },
       { question: "Does flat change the source array?", answer: "No. It builds a new array and keeps references to object values it copies." },
     ],
-    tryThis: "Change flat(2) to flat() and log the array directly to see the nesting. Then add a third team with no members.",
+    tryThis: "Nest 3 inside another array, then log flat() and flat(2) directly to compare their depths. Try adding a team with no members.",
     expectedResult: "The flattened values are 1, 2, 3, 4. The second line contains the member names Ada, Lin, Sam.",
-    code: `const nested = [1, [2, [3, 4]]];
-console.log(nested.flat(2).join(", "));
+    code: `const nested = [1, [2, 3], 4];
+console.log(nested.flat().join(", "));
 
 const teams = [
   { project: "Website", members: ["Ada", "Lin"] },
@@ -227,7 +229,7 @@ console.log(teams.flatMap(team => team.members).join(", "));`,
     language: "javascript",
     tags: ["Numbers", "Strings", "Validation"],
     goal: "solve",
-    longDescription: "Input values arrive as strings. Use Number() when the whole string must represent a number, and parseInt() when an integer prefix is explicitly part of your input format.",
+    longDescription: "Use Number(text) to convert a numeric string to a JavaScript number. Use parseInt(text, 10) for an integer prefix, or add a blank check and Number.isFinite() when accepting user input.",
     howItWorks: [
       { heading: "Require a complete finite number", body: "Trim the text and reject blank input first, then check the converted value with Number.isFinite(). This rejects invalid text and Infinity." },
       { heading: "Read a decimal integer prefix", body: "parseInt(text, 10) reads an optional sign and base-10 digits until it encounters a different character. It stops at a decimal point." },
@@ -240,7 +242,10 @@ console.log(teams.flatMap(team => team.members).join(", "));`,
     ],
     tryThis: "Try an empty string, Infinity and a negative decimal with readNumber. Then compare Number and parseInt on 42px.",
     expectedResult: "The console prints 42.5, then 42 from the integer prefix of 42px, then Invalid number for the full-string conversion of 42px.",
-    code: `function readNumber(text) {
+    code: `console.log(Number("42.5"));
+console.log(parseInt("42px", 10));
+
+function readNumber(text) {
   const trimmed = text.trim();
   if (trimmed === "") return "Invalid number";
 
@@ -248,8 +253,6 @@ console.log(teams.flatMap(team => team.members).join(", "));`,
   return Number.isFinite(value) ? value : "Invalid number";
 }
 
-console.log(readNumber(" 42.5 "));
-console.log(parseInt("42px", 10));
 console.log(readNumber("42px"));`,
   },
   {
@@ -261,7 +264,7 @@ console.log(readNumber("42px"));`,
     language: "javascript",
     tags: ["Regex", "Forms", "Validation"],
     goal: "solve",
-    longDescription: "A small regular expression can give immediate feedback for obvious mistakes in an email field. This pattern looks for a local part, one at sign, and a domain with a dot. It provides a basic format check designed for a form field.",
+    longDescription: "Use a regular expression with test() to catch obvious format errors in an email address. The sample checks for a local part, one at sign, and a domain with a dot. A verification message can confirm whether the user receives mail.",
     howItWorks: [
       { heading: "Match the full input", body: "The start and end anchors require the expression to cover the whole string. The character classes disallow spaces and extra at signs." },
       { heading: "Handle typing and pasting", body: "trim() removes whitespace around the input before testing. Spaces inside the address still fail the pattern." },
@@ -292,9 +295,9 @@ console.log(looksLikeEmail("ada notes@example.com"));`,
     language: "javascript",
     tags: ["Timers", "Async", "Callbacks"],
     goal: "explore",
-    longDescription: "setTimeout schedules one callback after a delay. setInterval schedules recurring callbacks until you cancel the interval. The demo starts an interval from the one-shot callback and ends it after three ticks.",
+    longDescription: "Use setTimeout(callback, delay) to schedule a callback once and setInterval(callback, delay) to schedule it repeatedly. The demo logs one timeout and then cancels the interval after three ticks.",
     howItWorks: [
-      { heading: "Schedule the one-time callback", body: "The outer setTimeout logs a message and starts the recurring work. The delay is a minimum, so a busy browser may run it later." },
+      { heading: "Schedule the one-time callback", body: "The timeout logs once when the event loop next has time to run it. Even a zero-millisecond delay lets the current script finish first." },
       { heading: "Save the interval ID", body: "The interval callback increments a counter. On the third tick, clearInterval cancels the pending repetition." },
     ],
     commonMistakes: ["Passing the result of a function call instead of passing a callback.", "Leaving an interval running after the associated screen or task has ended."],
@@ -305,15 +308,13 @@ console.log(looksLikeEmail("ada notes@example.com"));`,
     ],
     tryThis: "Change the stop condition to five ticks and increase the interval delay so the updates are easier to follow.",
     expectedResult: "Timeout fired appears first. Interval tick 1, 2, and 3 follow, and then the interval stops.",
-    code: `setTimeout(() => {
-  console.log("Timeout fired");
+    code: `setTimeout(() => console.log("Timeout fired"), 0);
 
-  let count = 0;
-  const interval = setInterval(() => {
-    count++;
-    console.log("Interval tick", count);
-    if (count === 3) clearInterval(interval);
-  }, 30);
+let count = 0;
+const interval = setInterval(() => {
+  count++;
+  console.log("Interval tick", count);
+  if (count === 3) clearInterval(interval);
 }, 30);`,
   },
   {
@@ -325,7 +326,7 @@ console.log(looksLikeEmail("ada notes@example.com"));`,
     language: "javascript",
     tags: ["Promises", "Async", "Errors"],
     goal: "explore",
-    longDescription: "Use Promise.any() when several independent sources can produce an acceptable result. The first fulfillment resolves the combined promise. Rejections matter only if every input rejects.",
+    longDescription: "Await Promise.any(promises) to get the first fulfilled value from several attempts. If every attempt rejects, catch the AggregateError to see all the reasons.",
     howItWorks: [
       { heading: "Start several attempts", body: "The primary source is already rejected. A backup source fulfills and the combined promise returns its value." },
       { heading: "Handle complete failure", body: "The second batch rejects twice. Promise.any() reports an AggregateError whose errors array contains the rejection reasons in input order." },
@@ -336,57 +337,61 @@ console.log(looksLikeEmail("ada notes@example.com"));`,
       { question: "What happens if Promise.any gets an empty array?", answer: "It rejects with an AggregateError that has an empty errors array." },
       { question: "Does Promise.any return results in input order?", answer: "It returns the single first fulfilled value. For an all-rejected batch, the error list follows input order." },
     ],
-    tryThis: "Make the backup reject in the first batch and compare the logged number of failed attempts.",
+    tryThis: "Add a fulfilled source to the second batch and print the returned value. The catch block is skipped as soon as an attempt succeeds.",
     expectedResult: "The console prints Result: Backup, followed by Failed attempts: 2 for the separate batch in which every input rejects.",
-    code: `async function showFirstSuccess(attempts) {
-  try {
-    console.log("Result:", await Promise.any(attempts));
-  } catch (error) {
-    console.log("Failed attempts:", error.errors.length);
-  }
-}
-
-async function run() {
-  await showFirstSuccess([
+    code: `async function run() {
+  const result = await Promise.any([
     Promise.reject(new Error("Primary unavailable")),
     Promise.resolve("Backup"),
   ]);
+  console.log("Result:", result);
 
-  await showFirstSuccess([
-    Promise.reject(new Error("Primary unavailable")),
-    Promise.reject(new Error("Backup unavailable")),
-  ]);
+  try {
+    await Promise.any([
+      Promise.reject(new Error("Primary unavailable")),
+      Promise.reject(new Error("Backup unavailable")),
+    ]);
+  } catch (error) {
+    console.log("Failed attempts:", error.errors.length);
+  }
 }
 
 void run();`,
   },
   {
     slug: "structuredclone-transfer",
-    title: "Transfer an ArrayBuffer with structuredClone",
-    description: "Move binary data to a new owner and see the source buffer detach.",
-    seoTitle: "Transfer an ArrayBuffer with JavaScript structuredClone",
-    seoDescription: "Use the structuredClone transfer option with an ArrayBuffer. Inspect the moved bytes and see why the original buffer can no longer be used.",
+    title: "Deep copy and transfer with structuredClone",
+    description: "Make an independent copy of a nested object, then transfer a buffer.",
+    seoTitle: "JavaScript structuredClone: Deep Copy and Transfer",
+    seoDescription: "Deep copy a nested JavaScript object with structuredClone. Then try the transfer option with an ArrayBuffer and see how it affects the original.",
     language: "javascript",
-    tags: ["ArrayBuffer", "Structured clone", "Binary data"],
+    tags: ["Objects", "Data", "Structured clone", "ArrayBuffer"],
     goal: "explore",
-    longDescription: "structuredClone() normally copies an ArrayBuffer. Its transfer option moves the buffer to the result instead. The source buffer is detached, so the source owner can no longer read or write those bytes.",
+    longDescription: "Use structuredClone(value) to deep-copy supported JavaScript data so changes to nested objects in the copy leave the original intact. When only the receiver needs a buffer, structuredClone also has an option that transfers ownership of its bytes.",
     howItWorks: [
-      { heading: "Keep the buffer in the data being cloned", body: "The cloned object contains the buffer, and the transfer list points to that same buffer. The result now owns the bytes." },
-      { heading: "Read from a new view", body: "The original buffer has a byteLength of zero after transfer. A Uint8Array view over the result still exposes all three values." },
+      { heading: "Deep-copy a nested object", body: "Calling structuredClone with just the input creates a separate object and copies its nested data. Changing the copied theme to dark leaves the original theme set to light." },
+      { heading: "Transfer a buffer when the source can give it up", body: "The second call includes the ArrayBuffer in its transfer list. The original buffer is detached and reports zero bytes, while a view of the result can still read them." },
     ],
-    commonMistakes: ["Using the original buffer after the transfer.", "Adding a typed array view to the transfer list. List its underlying buffer."],
-    whenToUse: "Use transfer when only the receiver needs to keep binary data, for example when handing media data to a worker through a transferable messaging API.",
+    commonMistakes: ["Using a shallow spread when the copy needs independent nested objects.", "Trying to clone functions or DOM nodes, which structuredClone cannot copy.", "Listing a typed array view instead of its underlying buffer for transfer."],
+    whenToUse: "Use a normal structured clone to take an independent snapshot of supported data. Transfer a buffer when the destination should become its only owner.",
     faq: [
-      { question: "What if I want both sides to read the data?", answer: "Leave the ArrayBuffer out of the transfer list to make a copy. Each side then keeps its own buffer." },
-      { question: "Can I transfer any type of JavaScript object?", answer: "Transfer is limited to transferable values. ArrayBuffer is one example, and plain objects cannot be transferred directly as owners of resources." },
+      { question: "What can structuredClone deep-copy?", answer: "It supports common data structures, including nested objects, arrays, Maps, Sets, Dates, and circular references. Custom prototypes are not preserved." },
+      { question: "What if I want both sides to read an ArrayBuffer?", answer: "Leave the buffer out of the transfer list. The result gets its own copy and the original remains readable." },
     ],
-    tryThis: "Remove the transfer option and rerun. The original buffer should retain its byte length while the new view has the same values.",
-    expectedResult: "The console prints Original bytes: 0 and Moved values: 3, 6, 9.",
-    code: `const bytes = new Uint8Array([3, 6, 9]);
-const original = bytes.buffer;
-const moved = structuredClone({ buffer: original }, { transfer: [original] });
+    tryThis: "Change the copied theme and confirm that the original stays light. Then remove the transfer option to keep the original buffer readable.",
+    expectedResult: "The original theme stays light while the copy is dark. The transfer then prints Original bytes: 0 and Moved values: 3, 6, 9.",
+    code: `const original = { settings: { theme: "light" } };
+const copy = structuredClone(original);
+copy.settings.theme = "dark";
 
-console.log("Original bytes:", original.byteLength);
+console.log("Original theme:", original.settings.theme);
+console.log("Copied theme:", copy.settings.theme);
+
+const bytes = new Uint8Array([3, 6, 9]);
+const buffer = bytes.buffer;
+const moved = structuredClone({ buffer }, { transfer: [buffer] });
+
+console.log("Original bytes:", buffer.byteLength);
 console.log("Moved values:", new Uint8Array(moved.buffer).join(", "));`,
   },
   {
@@ -398,7 +403,7 @@ console.log("Moved values:", new Uint8Array(moved.buffer).join(", "));`,
     language: "javascript",
     tags: ["Numbers", "Intl", "Currency"],
     goal: "solve",
-    longDescription: "Intl.NumberFormat can render a monetary amount using a locale's display conventions and the currency's usual fraction digits. A US dollar amount commonly shows cents, while Japanese yen normally has no decimal places.",
+    longDescription: "Format an amount as currency with Intl.NumberFormat(locale, { style: 'currency', currency: code }).format(amount). The same amount appears with cents in US dollars and no decimal places in Japanese yen.",
     howItWorks: [
       { heading: "Set the currency style", body: "Pass style: currency and an ISO currency code like USD or JPY. The locale controls the displayed separators and symbol placement." },
       { heading: "Format the amount for display", body: "The formatter rounds the displayed string to the chosen number of digits. The input number remains unchanged." },
@@ -435,7 +440,7 @@ console.log(yen.format(amount));`,
     language: "javascript",
     tags: ["URLs", "Search", "Query strings"],
     goal: "solve",
-    longDescription: "Search URLs often include one search term and several values for the same filter. URLSearchParams handles decoding and lets you work on those values without manually splitting the query string.",
+    longDescription: "Create URLSearchParams from a query string and call get(name) to read a value. Use getAll() when a parameter can appear more than once, or call set() to change its value.",
     howItWorks: [
       { heading: "Read single and repeated values", body: "get() returns the first value and getAll() returns every value for a key. Query syntax decodes plus signs as spaces." },
       { heading: "Replace the page parameter", body: "set() replaces the value for a key and removes other entries for that key. toString() serializes the full query with the values encoded again." },
@@ -459,16 +464,16 @@ console.log(params.toString());`,
   {
     slug: "array-from",
     title: "Create arrays with Array.from",
-    description: "Generate a number range and convert a Set to an array.",
+    description: "Convert a Set to an array, then generate a number range.",
     seoTitle: "JavaScript Array.from() Range and Iterable Examples",
     seoDescription: "Create an array from a Set or build a number range with Array.from(). See how its mapping callback receives a value and index.",
     language: "javascript",
     tags: ["Arrays", "Iterables", "Set"],
     goal: "solve",
-    longDescription: "Array.from() creates an array from an iterable or an array-like object. With a length and a mapping callback, it can also generate values directly, which is handy for small ranges.",
+    longDescription: "Use Array.from(iterable) to turn an iterable such as a Set into an array. Array.from() also accepts an array-like object and an optional mapping function, which lets you create a range from a length and indexes.",
     howItWorks: [
-      { heading: "Generate values from indexes", body: "The object supplies a length of five. The callback sees each index and adds one to make a range starting at 1." },
       { heading: "Convert an iterable", body: "The Set yields values in insertion order. Array.from() places those values in an array you can index, slice, or map." },
+      { heading: "Generate values from indexes", body: "In the second example, the object supplies a length of five. The callback sees each index and adds one to make a range starting at 1." },
     ],
     commonMistakes: ["Assuming the mapping callback's first argument is the index. The index is the second argument.", "Using Array.from to copy nested objects when you need independent copies."],
     whenToUse: "Use it to build small ranges, create arrays from Sets, or apply array methods to DOM collections such as the result of querySelectorAll.",
@@ -477,12 +482,12 @@ console.log(params.toString());`,
       { question: "What is an array-like object?", answer: "It has a length and may have integer-indexed properties, even when it does not provide its own iterator." },
     ],
     tryThis: "Change the requested length to six and the callback to index * 2. Then add a third character to the Set.",
-    expectedResult: "The generated range is 1, 2, 3, 4, 5. The converted Set prints J, S in insertion order.",
-    code: `const range = Array.from({ length: 5 }, (_, index) => index + 1);
-const initials = Array.from(new Set(["J", "S"]));
+    expectedResult: "The converted Set prints J, S in insertion order. The generated range then prints 1, 2, 3, 4, 5.",
+    code: `const initials = Array.from(new Set(["J", "S"]));
+console.log(initials.join(", "));
 
-console.log(range.join(", "));
-console.log(initials.join(", "));`,
+const range = Array.from({ length: 5 }, (_, index) => index + 1);
+console.log(range.join(", "));`,
   },
   {
     slug: "object-to-query-string",
@@ -493,8 +498,9 @@ console.log(initials.join(", "));`,
     language: "javascript",
     tags: ["URLs", "Objects", "Serialization"],
     goal: "solve",
-    longDescription: "A filter object can contain a single search term, repeated labels, and optional values. This example turns each entry into one or more URL parameters. Arrays become repeated keys so the receiver can retrieve all of them.",
+    longDescription: "Pass a plain object of string values to new URLSearchParams(object).toString() to build an encoded query string. If the values include arrays or missing fields, append each array entry separately and skip missing values.",
     howItWorks: [
+      { heading: "Encode a plain object", body: "URLSearchParams encodes the string keys and values automatically. toString() returns the part that goes after the question mark in a URL." },
       { heading: "Define what missing values mean", body: "The loop skips null and undefined. Other scalar values, including 0 and false, are converted to strings and kept." },
       { heading: "Append values and let the browser encode them", body: "For each item in an array, append one parameter using its original key. URLSearchParams escapes characters like the ampersand inside a search term." },
     ],
@@ -505,8 +511,11 @@ console.log(initials.join(", "));`,
       { question: "How do I serialize nested objects?", answer: "Choose a format agreed on by the receiver, such as named nested parameters or a JSON string inside a single parameter." },
     ],
     tryThis: "Add inStock: false, add more tags, and remove the search term. Check which values remain in the output.",
-    expectedResult: "The console prints q=tea+%26+cake&tag=iced&tag=hot&page=2. The null sort value is omitted.",
-    code: `function toQueryString(filters) {
+    expectedResult: "The simple object produces q=tea+%26+cake&page=2. The second line adds tag=iced and tag=hot as separate entries and omits the null sort value.",
+    code: `const query = new URLSearchParams({ q: "tea & cake", page: "2" });
+console.log(query.toString());
+
+function toQueryString(filters) {
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(filters)) {
     for (const item of Array.isArray(value) ? value : [value]) {
@@ -532,7 +541,7 @@ console.log(toQueryString({
     language: "javascript",
     tags: ["Classes", "Prototypes", "Objects"],
     goal: "explore",
-    longDescription: "JavaScript classes use prototype chains. Instance data such as name belongs on each object, while instance methods defined in a class body usually live on its prototype. A constructor function can set up a similar arrangement explicitly.",
+    longDescription: "Define an instance method in a JavaScript class body to share that method through the class's prototype. A constructor function plus an explicit prototype assignment yields the same basic method lookup.",
     howItWorks: [
       { heading: "Define a shared method in a class", body: "The class constructor assigns the name to the new instance. The greet method lives on ClassGreeter.prototype, where all instances can find it." },
       { heading: "Assign a method to a constructor prototype", body: "The function assigns the same kind of own property. Assigning greet to its prototype lets the new instances find the method through the same lookup mechanism." },
@@ -579,7 +588,7 @@ console.log(Object.getPrototypeOf(lin) === PrototypeGreeter.prototype);`,
     language: "javascript",
     tags: ["Classes", "Objects", "Validation"],
     goal: "explore",
-    longDescription: "Getters and setters let an object run code when a property is read or assigned. Here, a setter checks a new temperature before storing it and a separate getter generates a display label.",
+    longDescription: "Use get and set to run custom code when a JavaScript property is read or assigned. A temperature setter checks its input while the getters provide the value and its display label.",
     howItWorks: [
       { heading: "Validate assignments", body: "Assigning to celsius calls the setter. It checks for a finite number at or above absolute zero before updating the private field." },
       { heading: "Read the current value or its label", body: "The celsius getter returns the number. Accessing label formats it with a unit. Read both through normal property syntax." },
@@ -631,7 +640,7 @@ try {
     language: "javascript",
     tags: ["Symbols", "Objects", "Metadata"],
     goal: "explore",
-    longDescription: "Each call to Symbol() creates a unique primitive. Symbols can serve as object keys when different parts of a program need to attach their own metadata without choosing the same string key.",
+    longDescription: "Call Symbol(description) to create a unique value that can be used as an object key. A symbol property can sit alongside a string property with the same name without overwriting it.",
     howItWorks: [
       { heading: "Create a symbol and retain it", body: "The symbol's description helps identify it when debugging. Keep the symbol itself so you can use it again as a key." },
       { heading: "Store values using different key types", body: "The object has both a string property named status and a symbol property with the description status. Bracket access with the symbol reads only the latter." },
@@ -660,7 +669,7 @@ console.log(statusKey === Symbol("status"));`,
     language: "javascript",
     tags: ["WeakMap", "Objects", "Metadata"],
     goal: "explore",
-    longDescription: "A WeakMap can associate a value with an object without keeping that key alive by itself. This example records visit counts beside two profile objects and checks whether a separate copy has a count.",
+    longDescription: "Create a WeakMap, then call set(object, value) and get(object) to associate data with a specific object. The example uses those operations to count visits without adding fields to the profiles or keeping them alive through the WeakMap.",
     howItWorks: [
       { heading: "Use the object as the key", body: "get(profile) reads the count for that exact object. Missing entries start at zero, and set() records the next count." },
       { heading: "Compare identities", body: "The copied profile has the same name but a distinct identity, so the WeakMap has no visit record for it." },
@@ -672,9 +681,12 @@ console.log(statusKey === Symbol("status"));`,
       { question: "Can I test when a WeakMap entry is collected?", answer: "The timing of garbage collection is up to the runtime. Code should only rely on lookup behavior for keys it still holds." },
     ],
     tryThis: "Call visit for Lin twice more. Then use const sameAda = ada and check whether that alias has a record.",
-    expectedResult: "The console records two visits for Ada and one for Lin. The copied object has no entry, so the final value is false.",
+    expectedResult: "The basic lookup prints First visit: 1. The later counts are two for Ada and one for Lin, and the copied object has no entry.",
     code: `const counts = new WeakMap();
 const ada = { name: "Ada" };
+counts.set(ada, 1);
+console.log("First visit:", counts.get(ada));
+
 const lin = { name: "Lin" };
 
 function visit(profile) {
@@ -683,7 +695,6 @@ function visit(profile) {
 
 visit(ada);
 visit(lin);
-visit(ada);
 
 for (const profile of [ada, lin]) {
   const count = counts.get(profile);
@@ -700,7 +711,7 @@ console.log("Copied object has data:", counts.has({ ...ada }));`,
     language: "javascript",
     tags: ["Functions", "Iterables", "Generators"],
     goal: "explore",
-    longDescription: "A generator pauses at each yield and resumes on demand. That lets a consumer read individual values without making the entire result array in advance. This example uses a small range so you can inspect both ways of consuming it.",
+    longDescription: "Declare function* and use yield to produce one value at a time from a JavaScript generator. Call next() for a single step or iterate to consume the full sequence.",
     howItWorks: [
       { heading: "Pause execution at yield", body: "Call range(3) to create a generator. Each call to next() resumes the loop until it yields the next number or reaches the end." },
       { heading: "Choose how much to consume", body: "Spread reads the first generator to completion. The second generator is independent and only advances as far as the two calls to next()." },
@@ -737,10 +748,10 @@ const typescriptExamples: Guide[] = [
     language: "typescript",
     tags: ["Types", "Enums", "Literal types"],
     goal: "explore",
-    longDescription: "A string literal union describes which strings TypeScript should accept. A normal string enum also gives you named values to use in JavaScript at runtime. This example models the same two statuses both ways.",
+    longDescription: "Use a string literal union such as 'pending' | 'shipped' for a fixed set of TypeScript string values, or a string enum when you also need named members at runtime. Both examples model the same order statuses.",
     howItWorks: [
+      { heading: "Assign a checked string literal", body: "The Status alias accepts pending or shipped. TypeScript checks the assignment and removes the alias when the code runs." },
       { heading: "Read named members from an enum", body: "Use OrderStatus.Shipped to select the string value shipped. Object.values() can read the runtime enum object's values." },
-      { heading: "Pass a checked string literal", body: "The Status alias accepts pending or shipped. TypeScript checks the call, and the alias is erased when the code runs." },
     ],
     commonMistakes: ["Treating a literal union as an object you can enumerate at runtime.", "Expecting TypeScript annotations to validate unchecked data from a server."],
     whenToUse: "Choose a union for a type that mirrors existing string data. Choose a regular enum when named runtime members belong in your public interface.",
@@ -748,25 +759,17 @@ const typescriptExamples: Guide[] = [
       { question: "Can a union come from a runtime array?", answer: "Yes. Declare an array with as const and use typeof values[number] to derive the union of its element types." },
       { question: "Does every enum compile to a runtime object?", answer: "A regular enum does. A const enum can be inlined depending on the compiler and its settings." },
     ],
-    tryThis: "Pass delivered to showUnion and inspect the type diagnostic. Then add delivered to the union and the enum.",
-    expectedResult: "Both status representations print shipped. The enum also prints pending, shipped from its runtime object.",
-    code: `enum OrderStatus {
+    tryThis: "Assign delivered to shipment and inspect the type diagnostic. Then add delivered to the union and the enum.",
+    expectedResult: "The console prints Union: shipped, then Enum: shipped. The runtime enum object also supplies the list pending, shipped.",
+    code: `type Status = "pending" | "shipped";
+const shipment: Status = "shipped";
+console.log("Union:", shipment);
+
+enum OrderStatus {
   Pending = "pending",
   Shipped = "shipped",
 }
-
-type Status = "pending" | "shipped";
-
-function showEnum(status: OrderStatus) {
-  console.log("Enum:", status);
-}
-
-function showUnion(status: Status) {
-  console.log("Union:", status);
-}
-
-showEnum(OrderStatus.Shipped);
-showUnion("shipped");
+console.log("Enum:", OrderStatus.Shipped);
 console.log("Enum values:", Object.values(OrderStatus).join(", "));`,
   },
   {
@@ -778,7 +781,7 @@ console.log("Enum values:", Object.values(OrderStatus).join(", "));`,
     language: "typescript",
     tags: ["Types", "Configuration", "Objects"],
     goal: "solve",
-    longDescription: "The satisfies operator checks that an expression matches a type while retaining the expression's resulting type. The route table in this example keeps its named home and settings keys while checking that every entry has the required shape.",
+    longDescription: "Write value satisfies Type to check that an expression matches a TypeScript type while keeping its inferred shape. In this route table, the check validates every entry and the editor still knows the named route keys.",
     howItWorks: [
       { heading: "Describe an entry", body: "Each Route has a path string and a requiresLogin boolean. Record<string, Route> applies that requirement to every named entry." },
       { heading: "Keep the named keys", body: "satisfies checks the object against the record, while keyof typeof routes still produces home and settings. The reader can use those keys to access known entries." },
@@ -814,7 +817,7 @@ console.log("Settings require a sign-in:", getRoute("settings").requiresLogin);`
     language: "typescript",
     tags: ["Types", "Objects", "Mapped types"],
     goal: "solve",
-    longDescription: "A mapped type creates properties by iterating over a set of keys at compile time. The feature preference keys in this example are reused to define the expected display labels, so both tables stay in sync as features are added.",
+    longDescription: "Use [Key in keyof T] to create one property in a mapped type for each key of T. The example turns preference keys into a required table of display labels.",
     howItWorks: [
       { heading: "Iterate over the input keys", body: "keyof T is the union of the keys of T. The mapped type uses [Key in keyof T] to create one property per key." },
       { heading: "Give each new property a label", body: "All mapped properties are strings. The labels object provides them, and the regular JavaScript code reads each label and its corresponding boolean preference." },
@@ -827,13 +830,13 @@ console.log("Settings require a sign-in:", getRoute("settings").requiresLogin);`
     ],
     tryThis: "Add largerText to Preferences and preferences. Add its label when TypeScript points out the missing entry.",
     expectedResult: "The console prints Dark mode: ON and Compact view: OFF, with both labels drawn from the matching key table.",
-    code: `type Preferences = {
-  darkMode: boolean;
-  compact: boolean;
+    code: `type Labels<T> = {
+  [Key in keyof T]: string;
 };
 
-type Labels<T> = {
-  [Key in keyof T]: string;
+type Preferences = {
+  darkMode: boolean;
+  compact: boolean;
 };
 
 const preferences: Preferences = { darkMode: true, compact: false };

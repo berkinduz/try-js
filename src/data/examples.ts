@@ -65,7 +65,7 @@ const guides: Record<string, LegacyGuide> = {
     "Debounce waits for a pause; throttle limits how often work can run.",
   ],
   "deep-clone": [
-    ["Objects", "Data", "Debugging"],
+    ["Objects", "Data", "Debugging", "Structured clone"],
     "Change the nested score through the spread copy and check the original.",
     "structuredClone preserves the Date and Set. The JSON copy changes them, and the spread copy shares nested objects.",
   ],
