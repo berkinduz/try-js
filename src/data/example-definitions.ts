@@ -525,8 +525,396 @@ document.querySelector("#clear").addEventListener("click", () => {
   }),
 ];
 
+function reactRecipe(content: Omit<Snippet, "language" | "playground" | "environment">): Snippet {
+  return {
+    ...content,
+    language: "javascript",
+    environment: "React " + REACT_VERSION,
+    playground: {
+      mode: "react",
+      language: "javascript",
+      code: content.code,
+      css: uiCss + "button + button { margin-inline-start: 8px; }",
+    },
+  };
+}
+
+const reactRecipes = [
+  reactRecipe({
+    slug: "react-useeffect-cleanup",
+    title: "Clean up a timer with React useEffect",
+    description: "Start an interval when a component mounts and cancel it on unmount.",
+    seoTitle: "React useEffect Cleanup with a Timer Example",
+    seoDescription: "See useEffect cleanup in a live React example. Start a timer, unmount its component, and confirm that clearInterval stops the counter.",
+    tags: ["React", "Hooks", "Timers"],
+    goal: "build",
+    longDescription: "A React effect connects a component to something outside rendering, such as a timer or browser event. Return a cleanup function to release that resource when React replaces the effect or removes the component.",
+    howItWorks: [
+      { heading: "Start the timer from an effect", body: "Mounting Timer starts an interval. Its callback uses a functional state update so it increments the latest count without capturing a stale value." },
+      { heading: "Cancel the matching interval", body: "The cleanup closes over the interval ID for that effect. Clicking Stop timer removes Timer from the tree, triggering cleanup while leaving the last count visible in its parent." },
+    ],
+    commonMistakes: ["Calling clearInterval immediately instead of returning a function that calls it later.", "Starting a timer during render, where React can run the same rendering work more than once."],
+    whenToUse: "Return cleanup for effects that create a timer, subscribe to an event, or connect to an external resource with a corresponding stop operation.",
+    faq: [
+      { question: "When does React run useEffect cleanup?", answer: "React runs it before setting up the effect again with changed dependencies and after removing the component. Development Strict Mode can also run an extra setup and cleanup cycle." },
+      { question: "Why is setTicks in the dependency array?", answer: "Timer receives setTicks as a prop and uses it in the effect. The parent passes the stable setter that React creates for its state." },
+    ],
+    tryThis: "Start the timer and watch the count. Stop it, wait a moment, and start it again to verify that only one interval runs.",
+    expectedResult: "Ticks rise while the timer is visible, stay fixed after Stop timer, and resume from the previous count on the next start.",
+    code: `import { useEffect, useState } from "react";
+
+function Timer({ setTicks }) {
+  useEffect(() => {
+    const interval = setInterval(() => setTicks(ticks => ticks + 1), 200);
+    return () => clearInterval(interval);
+  }, [setTicks]);
+
+  return <p>The timer is running.</p>;
+}
+
+export default function App() {
+  const [running, setRunning] = useState(false);
+  const [ticks, setTicks] = useState(0);
+
+  return <main>
+    <h1>Effect cleanup</h1>
+    <button onClick={() => setRunning(value => !value)}>
+      {running ? "Stop timer" : "Start timer"}
+    </button>
+    {running && <Timer setTicks={setTicks} />}
+    <p><output>Ticks: {ticks}</output></p>
+  </main>;
+}`,
+  }),
+  reactRecipe({
+    slug: "react-usereducer",
+    title: "Manage cart actions with React useReducer",
+    description: "Dispatch add, remove and reset actions through one reducer.",
+    seoTitle: "React useReducer Example with Cart Actions",
+    seoDescription: "Run a React useReducer example that adds, removes, and resets cart items. Follow each dispatched action to the reducer and inspect the next state.",
+    tags: ["React", "Hooks", "State"],
+    goal: "build",
+    longDescription: "When several actions update the same state, a reducer lets you express their rules in one function. In this small cart example, the reducer decides what an add, remove, or reset action means for the current item count.",
+    howItWorks: [
+      { heading: "Dispatch actions from event handlers", body: "Each button sends an object with a type. The event handler names what happened and the reducer handles the update." },
+      { heading: "Return the next state", body: "The reducer calculates a count based on the action. Removing stops at zero and resetting returns to the initial count." },
+    ],
+    commonMistakes: ["Mutating a state object inside a reducer instead of returning the next value.", "Fetching data or otherwise causing side effects in the reducer. Keep transitions pure."],
+    whenToUse: "Use useReducer when related state changes are easier to reason about as named actions, especially when several handlers share the same rules.",
+    faq: [
+      { question: "What is the difference between useState and useReducer?", answer: "Both store local state. useReducer delegates each dispatched action to a reducer, while useState lets the caller provide the next value or updater directly." },
+      { question: "Can an action include data?", answer: "Yes. Add fields such as itemId or quantity to the action object and use them inside the reducer." },
+    ],
+    tryThis: "Add two items, remove one, then reset. Change the add action to add two items per click.",
+    expectedResult: "The output starts at Items: 0. Two adds produce Items: 2, a remove produces Items: 1, and reset returns it to zero.",
+    code: `import { useReducer } from "react";
+
+function cartReducer(count, action) {
+  switch (action.type) {
+    case "add":
+      return count + 1;
+    case "remove":
+      return Math.max(0, count - 1);
+    case "reset":
+      return 0;
+    default:
+      return count;
+  }
+}
+
+export default function App() {
+  const [count, dispatch] = useReducer(cartReducer, 0);
+
+  return <main>
+    <h1>Cart actions</h1>
+    <p><output>Items: {count}</output></p>
+    <button onClick={() => dispatch({ type: "add" })}>Add item</button>
+    <button onClick={() => dispatch({ type: "remove" })}>Remove item</button>
+    <button onClick={() => dispatch({ type: "reset" })}>Reset cart</button>
+  </main>;
+}`,
+  }),
+  reactRecipe({
+    slug: "react-custom-hook",
+    title: "Write a React custom hook",
+    description: "Share toggle logic between two independently controlled sections.",
+    seoTitle: "Write a React Custom Hook with a useToggle Example",
+    seoDescription: "Build a React custom hook with useState. Reuse useToggle for two sections and verify that each hook call keeps its own state.",
+    tags: ["React", "Hooks", "State"],
+    goal: "build",
+    longDescription: "A custom hook bundles reusable stateful logic into a function whose name starts with use. In this example, useToggle combines a boolean state value and a flip function, and two separate calls control different sections.",
+    howItWorks: [
+      { heading: "Wrap one state value and its updater", body: "useToggle calls useState with an initial boolean and returns the current value with a function that flips it." },
+      { heading: "Call the hook once per independent control", body: "The notes and details calls each get their own React state slot. The shared function describes the logic both calls use." },
+    ],
+    commonMistakes: ["Calling the hook inside a condition. Call hooks at the top level of components or other hooks.", "Expecting two calls to the same hook to share a state value."],
+    whenToUse: "Extract a custom hook when components repeat stateful behavior, such as toggling a panel, managing a subscription, or keeping track of a timer.",
+    faq: [
+      { question: "What makes a function a custom React hook?", answer: "Its name starts with use, and it can call other hooks to participate in a component's React state and lifecycle." },
+      { question: "Do custom hooks render UI?", answer: "They provide state or behavior that components can use to render. Put reusable markup in a component." },
+    ],
+    tryThis: "Toggle notes, then details. Close notes while leaving details open, or set one hook's initial value to true.",
+    expectedResult: "Each button opens or closes only its own section. Toggling both shows Notes are open. and Details are open. at the same time.",
+    code: `import { useState } from "react";
+
+function useToggle(initial = false) {
+  const [isOpen, setIsOpen] = useState(initial);
+  return [isOpen, () => setIsOpen(value => !value)];
+}
+
+export default function App() {
+  const [notesOpen, toggleNotes] = useToggle();
+  const [detailsOpen, toggleDetails] = useToggle();
+
+  return <main>
+    <h1>Reusable toggle logic</h1>
+    <button aria-expanded={notesOpen} onClick={toggleNotes}>Toggle notes</button>
+    <button aria-expanded={detailsOpen} onClick={toggleDetails}>Toggle details</button>
+    {notesOpen && <p>Notes are open.</p>}
+    {detailsOpen && <p>Details are open.</p>}
+  </main>;
+}`,
+  }),
+  reactRecipe({
+    slug: "react-controlled-input",
+    title: "Build a controlled input in React",
+    description: "Keep a text field and a live greeting in sync with state.",
+    seoTitle: "React Controlled Input with useState Example",
+    seoDescription: "Use a controlled React input with value, onChange, and useState. Type to update a live greeting and clear the field with a state update.",
+    tags: ["React", "Forms", "State"],
+    goal: "build",
+    longDescription: "A controlled input takes its displayed value from React state. Its change handler updates that state as the user types, so the same value can drive a preview, a form error, or a reset button.",
+    howItWorks: [
+      { heading: "Connect value and onChange", body: "The input renders name and copies each new input value into state. The greeting uses the same name value." },
+      { heading: "Clear the state to reset the input", body: "The clear button sets name to an empty string. The next render clears the field and returns the greeting to its prompt." },
+    ],
+    commonMistakes: ["Providing a value prop without an onChange handler for an editable field.", "Initializing a controlled text value as undefined and replacing it with a string after typing."],
+    whenToUse: "Control an input with state when its value needs to update the screen while the user types or be changed programmatically.",
+    faq: [
+      { question: "What is the difference between value and defaultValue?", answer: "value drives a controlled input on each render. defaultValue only supplies an initial value to an input whose live value the browser owns." },
+      { question: "Do I need a controlled input for every form?", answer: "No. An uncontrolled input and FormData can be enough when you only need the value at submission." },
+    ],
+    tryThis: "Type Ada, add leading spaces, then clear the field. The greeting uses the trimmed text while the input keeps your exact typing.",
+    expectedResult: "The output reads Hello, Ada! after you type Ada. Clearing the field restores Enter a name to see a greeting.",
+    code: `import { useState } from "react";
+
+export default function App() {
+  const [name, setName] = useState("");
+  const trimmed = name.trim();
+
+  return <main>
+    <h1>Controlled input</h1>
+    <label>
+      Name{" "}
+      <input value={name} onChange={event => setName(event.target.value)} />
+    </label>{" "}
+    <button onClick={() => setName("")}>Clear name</button>
+    <p><output>{trimmed ? "Hello, " + trimmed + "!" : "Enter a name to see a greeting."}</output></p>
+  </main>;
+}`,
+  }),
+];
+
+const webRecipes = [
+  webExample({
+    slug: "localstorage",
+    title: "Save a preference with localStorage",
+    description: "Write, read and remove a theme setting, with a fallback for the live preview.",
+    seoTitle: "JavaScript localStorage Save and Read Example",
+    seoDescription: "Learn localStorage getItem, setItem and removeItem by saving a theme. The live sandbox uses a labeled in-memory fallback when storage is unavailable.",
+    tags: ["Browser APIs", "Storage", "Preferences"],
+    goal: "build",
+    environment: "Browser · Storage API",
+    longDescription: "On a regular web page, localStorage can retain string preferences across reloads for the same origin. TryJS runs preview code in an isolated frame, where the browser may block persistent storage. The example visibly switches to temporary, in-memory storage so you can still try saving, reading, and removing a setting.",
+    howItWorks: [
+      { heading: "Probe the storage backend", body: "Access localStorage and try a write and removal. If the browser denies access, a Map provides the same three operations for the lifetime of this preview." },
+      { heading: "Save one named preference", body: "The save button calls setItem with a dedicated key. Refreshing the status calls getItem, and the clear button calls removeItem for that key alone." },
+    ],
+    commonMistakes: ["Assuming storage is available everywhere, including frames with restricted origins.", "Using clear() to remove one preference. It can remove other settings for the same origin.", "Saving an object directly without serializing it to a string."],
+    whenToUse: "Use localStorage for small, non-sensitive preferences on a normal web page. Make the page usable when storage is disabled or a write fails.",
+    faq: [
+      { question: "Will the preference survive a TryJS preview reload?", answer: "The in-memory fallback starts empty whenever the preview reloads. On an ordinary page with localStorage available, the saved value can survive reloads." },
+      { question: "What does getItem return if a key is missing?", answer: "It returns null. A value that was explicitly saved as an empty string is returned as an empty string." },
+    ],
+    tryThis: "Choose Dark, click Save theme, and then clear it. Read the storage note to see which backend is active.",
+    expectedResult: "Saving Dark displays Saved theme: dark. Clearing it displays No saved theme. The TryJS preview labels its storage as in memory.",
+    html: `<main>
+  <h1>Theme preference</h1>
+  <p id="backend"></p>
+  <label for="theme">Theme</label>
+  <select id="theme">
+    <option value="light">Light</option>
+    <option value="dark">Dark</option>
+  </select>
+  <button id="save">Save theme</button>
+  <button id="clear">Clear saved theme</button>
+  <p><output id="result"></output></p>
+</main>`,
+    js: `const key = "tryjs-example-theme";
+
+function chooseStorage() {
+  try {
+    const storage = window.localStorage;
+    storage.setItem(key + ":probe", "1");
+    storage.removeItem(key + ":probe");
+    return { storage, label: "localStorage" };
+  } catch {
+    const values = new Map();
+    return {
+      label: "in memory",
+      storage: {
+        getItem: name => values.get(name) ?? null,
+        setItem: (name, value) => values.set(name, String(value)),
+        removeItem: name => values.delete(name),
+      },
+    };
+  }
+}
+
+const { storage, label } = chooseStorage();
+const theme = document.querySelector("#theme");
+const result = document.querySelector("#result");
+document.querySelector("#backend").textContent = "Preview storage: " + label + ".";
+
+function showSavedTheme() {
+  const saved = storage.getItem(key);
+  result.textContent = saved === null ? "No saved theme." : "Saved theme: " + saved;
+}
+
+document.querySelector("#save").onclick = () => {
+  try {
+    storage.setItem(key, theme.value);
+    showSavedTheme();
+  } catch {
+    result.textContent = "Could not save the theme.";
+  }
+};
+
+document.querySelector("#clear").onclick = () => {
+  storage.removeItem(key);
+  showSavedTheme();
+};
+
+showSavedTheme();`,
+  }),
+  webExample({
+    slug: "css-grid-layout",
+    title: "Build a two-column CSS Grid layout",
+    description: "Lay out three cards so the third starts a second row.",
+    seoTitle: "CSS Grid Layout Example with Two Equal Columns",
+    seoDescription: "Build a two-column CSS Grid with repeat(), minmax(), and gap. Try the layout with three cards and watch the third card start a new row.",
+    tags: ["CSS", "Layout", "Grid"],
+    goal: "build",
+    environment: "Browser · CSS Grid",
+    longDescription: "A grid container divides space into columns and rows. This example gives a list of three cards two equal columns. The browser automatically positions the first two cards in the first row and places the third card in the next row.",
+    howItWorks: [
+      { heading: "Define two equal tracks", body: "repeat(2, minmax(0, 1fr)) creates two flexible columns. The zero minimum lets a column shrink even when its contents would otherwise demand more space." },
+      { heading: "Space the cards with gap", body: "gap defines the space between neighboring rows and columns. The container controls track spacing, so the cards need no positioning rules." },
+    ],
+    commonMistakes: ["Applying grid-template-columns without setting display: grid on the same container.", "Expecting grandchild elements to become grid items. Automatic placement applies to direct children."],
+    whenToUse: "Use Grid when cards need shared column edges across several rows or when a layout needs deliberate track sizing in both directions.",
+    faq: [
+      { question: "How can I switch to one column on a narrow page?", answer: "Set grid-template-columns to 1fr in a media query or container query. Use a breakpoint that leaves enough room for the card content." },
+      { question: "What does fr mean in a grid template?", answer: "It is a fraction of the available track space after accounting for gaps and fixed sizes." },
+    ],
+    tryThis: "Change repeat(2, ...) to repeat(3, ...) in the CSS tab. The third card moves into the first row, and the readout reports three tracks.",
+    expectedResult: "Notes and Schedule sit alongside each other. Tasks starts the next row, and the track readout shows Grid columns: 2.",
+    html: `<main>
+  <h1>Project cards</h1>
+  <p id="tracks"></p>
+  <div class="cards">
+    <article class="card">Notes</article>
+    <article class="card">Schedule</article>
+    <article class="card">Tasks</article>
+  </div>
+</main>`,
+    css: `* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 20px;
+  font: 16px/1.5 system-ui, sans-serif;
+  color: #182238;
+  background: #f5f7fb;
+}
+h1 { margin: 0; font-size: 1.25rem; }
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.card {
+  min-width: 0;
+  padding: 16px;
+  overflow-wrap: anywhere;
+  border: 1px solid #bdcce0;
+  border-radius: 8px;
+  background: white;
+}`,
+    js: `const grid = document.querySelector(".cards");
+const tracks = getComputedStyle(grid).gridTemplateColumns.split(" ");
+document.querySelector("#tracks").textContent = "Grid columns: " + tracks.length;`,
+  }),
+  webExample({
+    slug: "css-flexbox-centering",
+    title: "Center an element with CSS Flexbox",
+    description: "Center a card horizontally and vertically inside a taller container.",
+    seoTitle: "Center an Element in CSS with Flexbox",
+    seoDescription: "Center a card on both axes with Flexbox. Try justify-content and align-items in a live HTML and CSS preview and see which axis each rule controls.",
+    tags: ["CSS", "Layout", "Flexbox"],
+    goal: "build",
+    environment: "Browser · CSS Flexbox",
+    longDescription: "Flexbox aligns direct children along two axes. With the default row direction, justify-content controls their horizontal position, and align-items controls their vertical position. Giving the parent a minimum height makes both alignments visible.",
+    howItWorks: [
+      { heading: "Create the flex context on the parent", body: "Set display: flex on the stage. Its minimum height gives the card vertical space in which to move." },
+      { heading: "Center along both axes", body: "Set justify-content and align-items to center. Change one property at a time to see how it affects the card." },
+    ],
+    commonMistakes: ["Putting the alignment properties on the card instead of its container.", "Expecting visible vertical centering when the parent is only as tall as its child."],
+    whenToUse: "Use this pattern to center a loading indicator, a message in an empty panel, or a small group of controls inside a defined area.",
+    faq: [
+      { question: "What happens if I use flex-direction: column?", answer: "The main axis becomes vertical, so justify-content controls vertical alignment and align-items controls horizontal alignment." },
+      { question: "Do I need a fixed height to center vertically?", answer: "No. The container needs some extra space. A minimum height can provide it while still allowing the container to grow with the content." },
+    ],
+    tryThis: "Set align-items to flex-start, then change flex-direction to column. Watch which edge the card moves toward.",
+    expectedResult: "The card reads Centered on both axes and has equal spacing on opposite sides of the stage.",
+    html: `<main>
+  <h1>Flexbox alignment</h1>
+  <div class="stage">
+    <div class="card">Centered on both axes</div>
+  </div>
+  <p id="axes"></p>
+</main>`,
+    css: `* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 20px;
+  font: 16px/1.5 system-ui, sans-serif;
+  color: #182238;
+  background: #f5f7fb;
+}
+h1 { margin: 0 0 12px; font-size: 1.25rem; }
+.stage {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 180px;
+  padding: 12px;
+  border: 1px dashed #7790b2;
+  border-radius: 8px;
+}
+.card {
+  padding: 12px 16px;
+  border-radius: 6px;
+  background: #dce8fc;
+}`,
+    js: `const stage = document.querySelector(".stage");
+const rules = getComputedStyle(stage);
+document.querySelector("#axes").textContent =
+  "Main axis: " + rules.justifyContent + " · Cross axis: " + rules.alignItems;`,
+  }),
+];
+
 export const NEW_EXAMPLE_CATEGORIES: SnippetCategory[] = [
   { name: "Everyday tasks & packages", snippets: dataExamples },
-  { name: "React", snippets: reactExamples },
-  { name: "Web & creative", snippets: webExamples },
+  { name: "React", snippets: [...reactExamples, ...reactRecipes] },
+  { name: "Web & creative", snippets: [...webExamples, ...webRecipes] },
 ];

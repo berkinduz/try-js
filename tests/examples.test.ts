@@ -14,6 +14,7 @@ import * as ids from "../src/data/example-ids.ts";
 import { parsePlayground } from "../src/utils/playground.ts";
 import { encodeToHash, decodeFromHash } from "../src/utils/share.ts";
 import { getPageSeo } from "../src/data/seo.ts";
+import { transpile } from "../src/sandbox/transpiler.ts";
 import {
   REACT_VERSION,
   VUE_VERSION,
@@ -91,6 +92,91 @@ test("package versions shown to users match the imports and shared React runtime
   ))
     assert.ok(example.environment.includes(REACT_VERSION));
 });
+
+const consoleExampleResults = [
+  ["sort-array-of-objects", ["Notebook, Pen, Backpack", "Backpack, Pen, Notebook"]],
+  ["remove-duplicates-from-array", ["red, blue, green"]],
+  ["format-date", ["January 15, 2025"]],
+  ["fetch-async-await", ["Loaded: Notebook"]],
+  ["deep-compare-objects", ["true", "false"]],
+  ["array-flat-flatmap", ["1, 2, 3, 4", "Ada, Lin, Sam"]],
+  ["string-to-number", ["42.5", "42", "Invalid number"]],
+  ["regex-email-validation", ["true", "false"]],
+  ["settimeout-vs-setinterval", ["Timeout fired", "Interval tick 1", "Interval tick 2", "Interval tick 3"]],
+  ["promise-any", ["Result: Backup", "Failed attempts: 2"]],
+  ["structuredclone-transfer", ["Original bytes: 0", "Moved values: 3, 6, 9"]],
+  ["intl-numberformat-currency", ["$1,234.50", "¥1,235"]],
+  ["urlsearchparams", ["winter coats", "blue, green", "q=winter+coats&tag=blue&tag=green&page=2"]],
+  ["array-from", ["1, 2, 3, 4, 5", "J, S"]],
+  ["object-to-query-string", ["q=tea+%26+cake&tag=iced&tag=hot&page=2"]],
+  ["class-vs-prototype", ["Hello, Ada", "Hello, Lin", "true", "true"]],
+  ["javascript-getters-setters", ["20 °C", "25 °C", "Temperature must be at or above absolute zero."]],
+  ["javascript-symbol", ["Public status: queued", "Internal status: 204", "false"]],
+  ["javascript-weakmap", ["Ada visited 2 times", "Lin visited 1 time", "Copied object has data: false"]],
+  ["javascript-generators", ["0, 1, 2", "First: 0", "Next: 1"]],
+  ["typescript-enums-vs-unions", ["Enum: shipped", "Union: shipped", "Enum values: pending, shipped"]],
+  ["typescript-satisfies", ["Home: /", "Settings require a sign-in: true"]],
+  ["typescript-mapped-types", ["Dark mode: ON", "Compact view: OFF"]],
+] as const;
+
+test("new guide pages publish their explanations and runnable examples", () => {
+  const visualSlugs = [
+    "localstorage",
+    "css-grid-layout",
+    "css-flexbox-centering",
+    "react-useeffect-cleanup",
+    "react-usereducer",
+    "react-custom-hook",
+    "react-controlled-input",
+  ];
+  for (const slug of [...consoleExampleResults.map(([slug]) => slug), ...visualSlugs]) {
+    const example = findExample(slug);
+    assert.ok(example, slug);
+    assert.ok(example.longDescription && example.whenToUse, slug);
+    assert.ok(example.howItWorks?.length && example.commonMistakes?.length && example.faq?.length, slug);
+    assert.equal(getPageSeo(`/snippets/${slug}`).canonical, `https://tryjs.app/snippets/${slug}`);
+  }
+});
+
+for (const [slug, expected] of consoleExampleResults) {
+  test(`${slug} prints the documented result`, { timeout: 3000 }, async ({ signal }) => {
+    const example = findExample(slug);
+    assert.ok(example, slug);
+    const result = transpile(example.state.code, example.state.language);
+    assert.equal(result.error, null);
+    const output: string[] = [];
+    const { promise, resolve } = Promise.withResolvers<void>();
+    const timers = new Set<ReturnType<typeof setTimeout>>();
+    const trackTimer = (schedule: typeof setTimeout) => (callback: () => void, delay: number) => {
+      const timer = schedule(callback, delay);
+      timers.add(timer);
+      return timer;
+    };
+    const clearTimers = () => {
+      for (const timer of timers) clearTimeout(timer);
+    };
+    signal.addEventListener("abort", clearTimers, { once: true });
+    try {
+      vm.runInNewContext(result.code, {
+        console: { log: (...values: unknown[]) => {
+          output.push(values.join(" "));
+          if (output.length === expected.length) resolve();
+        } },
+        clearInterval,
+        fetch,
+        setInterval: trackTimer(setInterval),
+        setTimeout: trackTimer(setTimeout),
+        structuredClone,
+        URLSearchParams,
+      }, { timeout: 1000 });
+      await promise;
+      assert.deepEqual(output, expected);
+    } finally {
+      clearTimers();
+      signal.removeEventListener("abort", clearTimers);
+    }
+  });
+}
 
 function context(embedded = true, search = "?example=deduplicate-objects") {
   const messages: { data: unknown; origin: string }[] = [];

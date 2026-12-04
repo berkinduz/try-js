@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
-import { expect } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 import { blockExternalRequests, copyShareText, editor, output, test } from "./browser-fixtures";
+import { serveReactRuntime } from "./react-runtime";
 
 for (const { option, source } of [
   { option: "Copy link", source: "const number = 2;\nconsole.log(number * 3);" },
@@ -161,6 +162,99 @@ test("the examples filter URL is preserved in the browser and redacted by both a
   const requestStarted = page.waitForRequest(request => request.url().endsWith("/favicon.svg?analytics-fixture"));
   await page.evaluate(() => fetch("/favicon.svg?analytics-fixture"));
   expect(await (await requestStarted).headerValue("referer")).toBe(`${origin}/`);
+});
+
+async function openExamplePreview(page: Page, slug: string, title: string) {
+  await page.goto(`/snippets/${slug}`);
+  await page.getByRole("region", { name: "Live example" }).scrollIntoViewIfNeeded();
+  return page.frameLocator(".example-live__frame > iframe").frameLocator(`iframe[title="${title}"]`);
+}
+
+test("the localStorage example saves and clears a preference inside the sandbox", async ({ page }) => {
+  const preview = await openExamplePreview(page, "localstorage", "Web preview");
+  await expect(preview.getByText("Preview storage: in memory.", { exact: true })).toBeVisible();
+  await preview.getByLabel("Theme").selectOption("dark");
+  await preview.getByRole("button", { name: "Save theme", exact: true }).click();
+  await expect(preview.getByRole("status")).toHaveText("Saved theme: dark");
+  await preview.getByRole("button", { name: "Clear saved theme", exact: true }).click();
+  await expect(preview.getByRole("status")).toHaveText("No saved theme.");
+});
+
+test("the Grid example places cards in two columns and wraps the third card", async ({ page }) => {
+  const preview = await openExamplePreview(page, "css-grid-layout", "Web preview");
+  const cards = preview.locator(".card");
+  await expect(cards).toHaveCount(3);
+  const positions = await cards.evaluateAll(elements => elements.map(element => {
+    const { x, y } = element.getBoundingClientRect();
+    return { x, y };
+  }));
+  expect(positions[0].y).toBe(positions[1].y);
+  expect(positions[1].x).toBeGreaterThan(positions[0].x);
+  expect(positions[2].x).toBe(positions[0].x);
+  expect(positions[2].y).toBeGreaterThan(positions[0].y);
+});
+
+test("the Flexbox example centers its card on both axes", async ({ page }) => {
+  const preview = await openExamplePreview(page, "css-flexbox-centering", "Web preview");
+  await expect(preview.getByText("Centered on both axes", { exact: true })).toBeVisible();
+  const inset = await preview.locator(".stage").evaluate(stage => {
+    const outer = stage.getBoundingClientRect();
+    const inner = stage.firstElementChild!.getBoundingClientRect();
+    return {
+      horizontal: (inner.left - outer.left) - (outer.right - inner.right),
+      vertical: (inner.top - outer.top) - (outer.bottom - inner.bottom),
+    };
+  });
+  expect(inset.horizontal).toBeCloseTo(0, 0);
+  expect(inset.vertical).toBeCloseTo(0, 0);
+});
+
+test("the useEffect cleanup example cancels its timer when the child unmounts", async ({ page, context }) => {
+  await serveReactRuntime(context);
+  const preview = await openExamplePreview(page, "react-useeffect-cleanup", "React preview");
+  await preview.getByRole("button", { name: "Start timer", exact: true }).click();
+  const result = preview.getByRole("status");
+  await expect(result).toHaveText(/^Ticks: [1-9]\d*$/);
+  await preview.getByRole("button", { name: "Stop timer", exact: true }).click();
+  const stoppedAt = await result.textContent();
+  const later = await result.evaluate(async element => {
+    await new Promise(resolve => setTimeout(resolve, 350));
+    return element.textContent;
+  });
+  expect(later).toBe(stoppedAt);
+});
+
+test("the useReducer example handles add, remove and reset actions", async ({ page, context }) => {
+  await serveReactRuntime(context);
+  const preview = await openExamplePreview(page, "react-usereducer", "React preview");
+  await preview.getByRole("button", { name: "Add item", exact: true }).click({ clickCount: 2 });
+  await expect(preview.getByRole("status")).toHaveText("Items: 2");
+  await preview.getByRole("button", { name: "Remove item", exact: true }).click();
+  await expect(preview.getByRole("status")).toHaveText("Items: 1");
+  await preview.getByRole("button", { name: "Reset cart", exact: true }).click();
+  await expect(preview.getByRole("status")).toHaveText("Items: 0");
+});
+
+test("the custom hook example keeps separate state for each call", async ({ page, context }) => {
+  await serveReactRuntime(context);
+  const preview = await openExamplePreview(page, "react-custom-hook", "React preview");
+  await preview.getByRole("button", { name: "Toggle notes", exact: true }).click();
+  await expect(preview.getByText("Notes are open.", { exact: true })).toBeVisible();
+  await expect(preview.getByText("Details are open.", { exact: true })).toBeHidden();
+  await preview.getByRole("button", { name: "Toggle details", exact: true }).click();
+  await expect(preview.getByText("Details are open.", { exact: true })).toBeVisible();
+  await expect(preview.getByText("Notes are open.", { exact: true })).toBeVisible();
+});
+
+test("the controlled React input updates and clears its greeting", async ({ page, context }) => {
+  await serveReactRuntime(context);
+  const preview = await openExamplePreview(page, "react-controlled-input", "React preview");
+  const input = preview.getByRole("textbox", { name: "Name" });
+  await input.fill("Ada");
+  await expect(preview.getByRole("status")).toHaveText("Hello, Ada!");
+  await preview.getByRole("button", { name: "Clear name", exact: true }).click();
+  await expect(input).toHaveValue("");
+  await expect(preview.getByRole("status")).toHaveText("Enter a name to see a greeting.");
 });
 
 test.describe("320px touch viewport", () => {

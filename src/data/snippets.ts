@@ -1,5 +1,6 @@
 import type { Snippet, SnippetCategory } from "./snippet-types.ts";
 import { NEW_EXAMPLE_CATEGORIES } from "./example-definitions.ts";
+import { SEARCH_EXAMPLE_CATEGORIES } from "./search-examples.ts";
 
 export function findSnippetBySlug(slug: string): { snippet: Snippet; category: SnippetCategory } | null {
   for (const category of SNIPPET_CATEGORIES) {
@@ -15,6 +16,7 @@ export function getAllSnippets(): Snippet[] {
 
 const SNIPPET_CATEGORIES: SnippetCategory[] = [
   ...NEW_EXAMPLE_CATEGORIES,
+  ...SEARCH_EXAMPLE_CATEGORIES,
   {
     name: "JS Fundamentals",
     snippets: [
