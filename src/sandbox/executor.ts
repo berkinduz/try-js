@@ -15,6 +15,7 @@ import {
   isRunning,
   executionTime,
   isLoadingModules,
+  typeCheckStatus,
 } from "../state/console";
 import { EXECUTION_TIMEOUT, MODULE_EXECUTION_TIMEOUT } from "../utils/constants";
 import {
@@ -63,7 +64,8 @@ async function flushTypeErrors(): Promise<boolean> {
   typeCheckPromise = null;
   const diagnostics = await promise;
   if (typeCheckRunId !== capturedRunId) return false; // stale
-  if (diagnostics === null) return false; // checker unavailable; do not claim success
+  typeCheckStatus.value = diagnostics === null ? "unavailable" : "available";
+  if (diagnostics === null) return false;
   let passed = true;
   for (const d of diagnostics) {
     if (d.category === "error" || d.category === "warning") {
@@ -73,6 +75,20 @@ async function flushTypeErrors(): Promise<boolean> {
     }
   }
   return passed;
+}
+
+function beginTypeCheck(source: SourceSnapshot) {
+  typeCheckSource = source;
+  if (typeCheckStatus.value === "unavailable") typeCheckStatus.value = "retrying";
+  typeCheckPromise = checkTypes(source.code).catch(() => null);
+}
+
+/** Retry diagnostics without running the user's code again. */
+export function retryTypeChecking(source: SourceSnapshot) {
+  if (source.language !== "typescript" || typeCheckStatus.value !== "unavailable") return;
+  ++typeCheckRunId;
+  beginTypeCheck(source);
+  void flushTypeErrors();
 }
 
 // Delay before showing the "Running..." indicator.
@@ -197,14 +213,14 @@ export function executeCode(
   executionTime.value = null;
 
   const snapshot: SourceSnapshot = { code: source, language: lang, version: playgroundVersion.value };
-  typeCheckSource = snapshot;
 
   // Start type checking for TypeScript (non-blocking, results shown after execution)
   ++typeCheckRunId;
   if (lang === "typescript") {
-    typeCheckPromise = checkTypes(source).catch(() => null);
+    beginTypeCheck(snapshot);
   } else {
     typeCheckPromise = null;
+    typeCheckStatus.value = "available";
   }
 
   // Don't set isRunning = true immediately.
@@ -316,4 +332,5 @@ export function stopExecution() {
   executionDone = true;
   activeRun = null;
   isRunning.value = false;
+  typeCheckStatus.value = "available";
 }

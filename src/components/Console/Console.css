@@ -57,6 +57,28 @@
   padding: 8px 0;
 }
 
+.console-type-status {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--console-warn-bg);
+  color: var(--console-warn-fg);
+  font: 500 12px var(--font-sans);
+}
+
+.console-type-status button {
+  min-height: 24px;
+  padding: 2px 4px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 .console-empty {
   display: flex;
   align-items: baseline;
