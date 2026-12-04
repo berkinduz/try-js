@@ -1,10 +1,11 @@
 /* Syntax palettes are scoped to each editor, independently of the interface. */
+/* Translucent active lines let CodeMirror's selection layer show underneath. */
 [data-syntax-mode="light"] {
   --editor-bg: var(--gray-50);
   --editor-fg: var(--gray-950);
   --editor-gutter-bg: var(--gray-100);
   --editor-gutter-fg: var(--gray-600);
-  --editor-active-line: var(--gray-100);
+  --editor-active-line: color-mix(in srgb, var(--editor-fg) 2.6%, transparent);
   --editor-selection: color-mix(in srgb, var(--editor-fg) 18%, transparent);
   --editor-error: var(--error-light);
   --editor-warning: var(--warning-light);
@@ -15,7 +16,7 @@
   --editor-fg: var(--gray-100);
   --editor-gutter-bg: var(--gray-950);
   --editor-gutter-fg: var(--gray-400);
-  --editor-active-line: var(--gray-900);
+  --editor-active-line: color-mix(in srgb, var(--editor-fg) 4%, transparent);
   --editor-selection: color-mix(in srgb, var(--editor-fg) 22%, transparent);
   --editor-error: var(--error-dark);
   --editor-warning: var(--warning-dark);

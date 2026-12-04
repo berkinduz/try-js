@@ -5,6 +5,36 @@ import { output, test } from "./browser-fixtures";
 const script = 'console.log("Selection test", 42);';
 const markup = '<button type="button">Selection test</button>';
 
+for (const colorScheme of ["dark", "light"] as const) {
+  test(`the first ${colorScheme} starter selection shows through the active line`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme });
+    await page.goto("/");
+    const activeLine = page.locator(".cm-content .cm-activeLine");
+    await expect(activeLine).toHaveText("console.log(number * 3);");
+    await expect.poll(() => activeLine.evaluate((line) => {
+      const active = line.getBoundingClientRect();
+      const selections = line.closest(".cm-editor")!.querySelectorAll(".cm-selectionBackground");
+      return Array.from(selections).some((element) => {
+        const selected = element.getBoundingClientRect();
+        return selected.left < active.right && selected.right > active.left &&
+          selected.top < active.bottom && selected.bottom > active.top;
+      });
+    })).toBe(true);
+
+    const activeLineAlpha = await activeLine.evaluate((line) => {
+      const canvas = document.createElement("canvas");
+      const context = canvas.getContext("2d")!;
+      context.fillStyle = getComputedStyle(line).backgroundColor;
+      context.fillRect(0, 0, 1, 1);
+      return context.getImageData(0, 0, 1, 1).data[3];
+    });
+    expect(activeLineAlpha).toBeGreaterThan(0);
+    expect(activeLineAlpha).toBeLessThan(255);
+    const activeLineColor = await activeLine.evaluate((line) => getComputedStyle(line).backgroundColor);
+    await expect(page.locator(".cm-lineNumbers .cm-activeLineGutter")).toHaveCSS("background-color", activeLineColor);
+  });
+}
+
 for (const { id, mode } of SYNTAX_THEMES) {
   test(`mouse selection keeps JavaScript and Web syntax colors in ${id}`, async ({ page }) => {
     await page.addInitScript(({ id, mode, script, markup }) => {

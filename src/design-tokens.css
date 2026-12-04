@@ -154,7 +154,7 @@
   --editor-fg: var(--text-primary);
   --editor-gutter-bg: var(--bg-secondary);
   --editor-gutter-fg: var(--gray-600);
-  --editor-active-line: var(--bg-secondary);
+  --editor-active-line: color-mix(in srgb, var(--editor-fg) 2.6%, transparent);
   --editor-selection: color-mix(in srgb, var(--gray-1000) 14%, transparent);
   --editor-bracket-match: color-mix(in srgb, var(--gray-1000) 18%, transparent);
 
@@ -211,7 +211,7 @@
   --editor-fg: var(--text-primary);
   --editor-gutter-bg: var(--bg-primary);
   --editor-gutter-fg: var(--gray-400);
-  --editor-active-line: var(--bg-secondary);
+  --editor-active-line: color-mix(in srgb, var(--editor-fg) 4%, transparent);
   --editor-selection: color-mix(in srgb, var(--gray-0) 17%, transparent);
   --editor-bracket-match: color-mix(in srgb, var(--gray-0) 22%, transparent);
 
