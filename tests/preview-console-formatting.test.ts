@@ -12,6 +12,7 @@ function captureConsoleArgs(
   bootstrap: string,
   source: string,
   expression: string,
+  type: "console" | "error" = "console",
 ): string[] {
   const messages: unknown[] = [];
   const context = vm.createContext({
@@ -38,11 +39,11 @@ function captureConsoleArgs(
       typeof candidate === "object" &&
       candidate !== null &&
       (candidate as { source?: string }).source === source &&
-      (candidate as { type?: string }).type === "console",
-  ) as { args?: string[] } | undefined;
+      (candidate as { type?: string }).type === type,
+  ) as { args?: string[]; message?: string } | undefined;
 
   assert.ok(message, `No console message received from ${source}`);
-  return Array.from(message?.args ?? []);
+  return message.message === undefined ? Array.from(message.args ?? []) : [message.message];
 }
 
 for (const [name, surface, source] of previewBridges) {
@@ -131,10 +132,10 @@ for (const [name, surface, source] of previewBridges) {
 
 test("Web preview explains redacted script errors and preserves reported messages", () => {
   const bootstrap = buildPreviewConsoleBootstrap("web").replace(/__TRYJS_GENERATION__/g, "1");
-  const redacted = captureConsoleArgs(bootstrap, "tryjs-web", 'window.onerror("Script error.", "", 0, 0, null)');
+  const redacted = captureConsoleArgs(bootstrap, "tryjs-web", 'window.onerror("Script error.", "", 0, 0, null)', "error");
   assert.deepEqual(redacted, [
     "Script error. The browser did not provide the error message or source location. Check the code that ran just before the error.",
   ]);
-  const reported = captureConsoleArgs(bootstrap, "tryjs-web", 'window.onerror("Uncaught Error: The click failed")');
+  const reported = captureConsoleArgs(bootstrap, "tryjs-web", 'window.onerror("Uncaught Error: The click failed")', "error");
   assert.deepEqual(reported, ["Uncaught Error: The click failed"]);
 });

@@ -14,6 +14,10 @@ import { trackFirstMeaningfulEdit } from "../../utils/analytics";
 import { embedMode } from "../../state/ui";
 import { ShareMenu } from "../Playgrounds/ShareMenu";
 import { FormatButton } from "../Editor/FormatButton";
+import { previewConsoles, previewNavigation, previewSources } from "../../state/preview-console";
+import { isCurrentLocation } from "../../sandbox/source-location";
+import { revealSource, sourceHighlight } from "../Editor/source-navigation";
+import { updateEditorDiagnostics } from "../Editor/diagnostics";
 import "../PreviewPane/PreviewEditor.css";
 
 const cssLanguage = { language: "css", syntax: css(), label: "App.css code editor" } as const;
@@ -27,6 +31,9 @@ export function ReactEditor() {
   const currentJsx = reactCode.value;
   const currentCss = reactCss.value;
   const activeTab = reactActiveTab.value;
+  const entries = previewConsoles.react.value;
+  const source = previewSources.react.value;
+  const navigation = previewNavigation.react.value;
 
   // Create JSX editor on mount
   useEffect(() => {
@@ -35,14 +42,14 @@ export function ReactEditor() {
     const view = new EditorView({
       state: EditorState.create({
         doc: reactCode.value,
-        extensions: createExtensions(
+        extensions: [sourceHighlight, ...createExtensions(
           "jsx",
           theme.value,
           syntaxTheme.value,
           (newCode) => setReactCode(newCode),
           undefined,
           (before, after) => trackFirstMeaningfulEdit("react", before, after),
-        ),
+        )],
       }),
       parent: jsxContainerRef.current,
     });
@@ -94,11 +101,26 @@ export function ReactEditor() {
     if (view && view.state.doc.toString() !== currentJsx) {
       view.setState(EditorState.create({
         doc: currentJsx,
-        extensions: createExtensions("jsx", theme.value, syntaxTheme.value, setReactCode, undefined,
-          (before, after) => trackFirstMeaningfulEdit("react", before, after)),
+        extensions: [sourceHighlight, ...createExtensions("jsx", theme.value, syntaxTheme.value, setReactCode, undefined,
+          (before, after) => trackFirstMeaningfulEdit("react", before, after))],
       }));
     }
   }, [currentJsx]);
+
+  useEffect(() => {
+    if (jsxViewRef.current) updateEditorDiagnostics(jsxViewRef.current, entries, source);
+  }, [entries, source]);
+
+  useEffect(() => {
+    if (activeTab !== "jsx" || !navigation || !isCurrentLocation(navigation, source)) return;
+    const frame = requestAnimationFrame(() => {
+      if (jsxViewRef.current && previewNavigation.react.peek() === navigation) {
+        revealSource(jsxViewRef.current, navigation);
+        previewNavigation.react.value = null;
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [activeTab, navigation, source]);
 
   useEffect(() => {
     const view = cssViewRef.current;

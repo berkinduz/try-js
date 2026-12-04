@@ -5,6 +5,7 @@ import { StatusBar } from "../StatusBar/StatusBar";
 import { Toolbar } from "../Toolbar/Toolbar";
 import { saveDraft, webHtml, webCss, webJs, reactCode, reactCss } from "../../state/editor";
 import { embedMode } from "../../state/ui";
+import { previewNavigation } from "../../state/preview-console";
 import { EmbedOpenLink } from "../Playgrounds/EmbedOpenLink";
 import { useKeyboard } from "../../hooks/useKeyboard";
 import { MOBILE_BREAKPOINT } from "../../utils/constants";
@@ -25,6 +26,7 @@ export function WebPlaygroundPage({ surface, editor, preview, clearOutput }: Pro
     window.innerWidth < MOBILE_BREAKPOINT
   );
   const [mobileTab, setMobileTab] = useState<"editor" | "preview">("editor");
+  const navigation = previewNavigation[surface].value;
   const editorPanelId = useId();
   const previewPanelId = useId();
 
@@ -38,6 +40,10 @@ export function WebPlaygroundPage({ surface, editor, preview, clearOutput }: Pro
     trackEvent("web_playground_view", { mode: surface === "web" ? "vanilla" : "react" });
     clearOutput();
   }, [surface, clearOutput]);
+
+  useEffect(() => {
+    if (navigation) setMobileTab("editor");
+  }, [navigation]);
 
   const draftCode = surface === "web" ? webHtml.value : reactCode.value;
   const draftCss = surface === "web" ? webCss.value : reactCss.value;

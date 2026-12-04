@@ -9,12 +9,12 @@ import type { SourceLocation, SourceSnapshot } from "../../sandbox/source-locati
 
 interface Props {
   entry: OutputEntry;
-  currentSource: SourceSnapshot;
-  onNavigate: (location: SourceLocation) => void;
+  currentSource?: SourceSnapshot;
+  onNavigate?: (location: SourceLocation) => void;
 }
 
 function LocationButton({ location, currentSource, onNavigate }: Omit<Props, "entry"> & { location: SourceLocation }) {
-  const available = isCurrentLocation(location, currentSource);
+  const available = !!onNavigate && isCurrentLocation(location, currentSource ?? null);
   const label = `line ${location.line}, column ${location.column}`;
   return <button
     type="button"
@@ -22,9 +22,11 @@ function LocationButton({ location, currentSource, onNavigate }: Omit<Props, "en
     disabled={!available}
     aria-label={`Go to ${label}`}
     title={available ? `Show ${label} in the editor` : "Code has changed. Run it again to update this location."}
-    onClick={() => onNavigate(location)}
-  >{label}</button>;
+    onClick={() => onNavigate?.(location)}
+  >L{location.line}:C{location.column}</button>;
 }
+
+const ERROR_LABEL = { syntax: "Syntax", type: "Type", runtime: "Runtime" };
 
 const METHOD_ICONS: Record<string, string> = {
   log: "",
@@ -113,22 +115,24 @@ function renderTable(args: SerializedValue[]) {
 }
 
 export function ConsoleEntry({ entry, currentSource, onNavigate }: Props) {
+  const previousClass = entry.previous ? " console-entry--previous" : "";
+  const location = entry.location && <LocationButton location={entry.location} currentSource={currentSource} onNavigate={onNavigate} />;
   if (entry.kind === "error") {
-    const fallbackLocation =
-      entry.lineno != null || entry.colno != null
-        ? ` (line ${entry.lineno ?? "?"}, column ${entry.colno ?? "?"})`
-        : "";
+    const level = entry.severity === "warning" ? "warn" : "error";
     return (
-      <div class="console-entry console-entry--error console-output-row">
-        <span class="console-icon">✕</span>
+      <div class={`console-entry console-entry--${level} console-output-row${previousClass}`}>
+        <svg class="console-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+          <circle cx="8" cy="8" r="6" />
+          <path d="M8 5v3.25M8 11h.01" />
+        </svg>
+        <span class="console-error-kind">{ERROR_LABEL[entry.category ?? "runtime"]}</span>
         <div class="console-content">
-          <span class="console-message">{entry.message}{entry.location ? <> (<LocationButton
-            location={entry.location} currentSource={currentSource} onNavigate={onNavigate}
-          />)</> : fallbackLocation}</span>
+          <span class="console-message">{entry.message}</span>
           {entry.stack && (
             <pre class="console-stack">{entry.stack}</pre>
           )}
         </div>
+        {location ?? (entry.lineno != null && entry.colno != null && <span class="console-location">L{entry.lineno}:C{entry.colno}</span>)}
         <CopyOutputButton getText={() => consoleEntryText(entry)} />
       </div>
     );
@@ -139,8 +143,8 @@ export function ConsoleEntry({ entry, currentSource, onNavigate }: Props) {
 
   if (method === "table") {
     return (
-      <div class={`console-entry console-entry--${method} console-output-row`}>
-        {icon && <span class="console-icon">{icon}</span>}
+      <div class={`console-entry console-entry--${method} console-output-row${previousClass}`}>
+        {icon && <span class="console-icon" aria-hidden="true">{icon}</span>}
         <div class="console-content">{renderTable(entry.args)}</div>
         <CopyOutputButton getText={() => consoleEntryText(entry)} />
       </div>
@@ -148,12 +152,12 @@ export function ConsoleEntry({ entry, currentSource, onNavigate }: Props) {
   }
 
   return (
-    <div class={`console-entry console-entry--${method} console-output-row`}>
-      {icon && <span class="console-icon">{icon}</span>}
+    <div class={`console-entry console-entry--${method} console-output-row${previousClass}`}>
+      {icon && <span class="console-icon" aria-hidden="true">{icon}</span>}
       <div class="console-content console-args">
         {entry.args.map(renderValue)}
-        {entry.location && <LocationButton location={entry.location} currentSource={currentSource} onNavigate={onNavigate} />}
       </div>
+      {location}
       <CopyOutputButton getText={() => consoleEntryText(entry)} />
     </div>
   );

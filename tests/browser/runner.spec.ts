@@ -2,6 +2,19 @@ import { expect } from "@playwright/test";
 import { editor, output, shortcut, test } from "./browser-fixtures";
 import { encodeToHash } from "../../src/utils/share";
 
+test("JavaScript syntax errors replace earlier output and mark the editor", async ({ page }) => {
+  await page.goto("/");
+  await editor(page).fill('throw new Error("old run");');
+  await expect(output(page)).toContainText("old run");
+  await editor(page).fill("foo(");
+  await expect(output(page).getByText("Syntax", { exact: true })).toBeVisible();
+  await expect(output(page)).not.toContainText("old run");
+  await expect(page.locator(".cm-lintRange-error").first()).toBeVisible();
+  await expect(page.locator(".cm-lint-marker-error")).toBeVisible();
+  await output(page).getByRole("button", { name: /^Go to line 1, column / }).click();
+  await expect(editor(page)).toBeFocused();
+});
+
 test("manual Run consumes the pending automatic execution for that edit", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("jspark:autoRunDelay", "800"));
   await page.goto("/");

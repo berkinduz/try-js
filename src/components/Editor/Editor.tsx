@@ -26,7 +26,8 @@ import {
   trackFirstMeaningfulEdit,
   trackQuickExampleLoaded,
 } from "../../utils/analytics";
-import { isLoadingModules, isRunning } from "../../state/console";
+import { editorErrors, isLoadingModules, isRunning } from "../../state/console";
+import { updateEditorDiagnostics } from "./diagnostics";
 import { showToast } from "../Toast/Toast";
 import { modifierLabel } from "../../hooks/useKeyboard";
 import { ShareMenu } from "../Playgrounds/ShareMenu";
@@ -181,6 +182,14 @@ export function Editor({ navigation, onRun, onStop, showRun }: {
       }));
     }
   }, [code.value]);
+
+  const diagnostics = editorErrors.value;
+  useLayoutEffect(() => {
+    const view = viewRef.current;
+    if (view) updateEditorDiagnostics(view, diagnostics, {
+      code: code.value, language: language.value, version: playgroundVersion.value,
+    });
+  }, [diagnostics, code.value, language.value]);
 
   useLayoutEffect(() => {
     if (!navigation) return;

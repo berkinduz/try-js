@@ -25,6 +25,10 @@ import { trackFirstMeaningfulEdit } from "../../utils/analytics";
 import { embedMode } from "../../state/ui";
 import { ShareMenu } from "../Playgrounds/ShareMenu";
 import { FormatButton } from "../Editor/FormatButton";
+import { previewConsoles, previewNavigation, previewSources } from "../../state/preview-console";
+import { isCurrentLocation } from "../../sandbox/source-location";
+import { revealSource, sourceHighlight } from "../Editor/source-navigation";
+import { updateEditorDiagnostics } from "../Editor/diagnostics";
 import "../PreviewPane/PreviewEditor.css";
 
 const TAB_LANGUAGE_MAP: Record<WebTab, EditorDialect> = {
@@ -63,6 +67,9 @@ export function WebEditor() {
   const activeContent = getWebCode(activeTab);
   const mountedTabRef = useRef<WebTab>(activeTab);
   const [editorFocused, setEditorFocused] = useState(false);
+  const entries = previewConsoles.web.value;
+  const source = previewSources.web.value;
+  const navigation = previewNavigation.web.value;
 
   // Keep ref in sync so the onChange callback always targets the correct tab
   activeTabRef.current = activeTab;
@@ -75,14 +82,14 @@ export function WebEditor() {
     const view = new EditorView({
       state: EditorState.create({
         doc: getWebCode(webActiveTab.value),
-        extensions: createExtensions(
+        extensions: [sourceHighlight, ...createExtensions(
           lang,
           theme.value,
           syntaxTheme.value,
           (newCode) => setWebCode(activeTabRef.current, newCode),
           undefined,
           (before, after) => trackFirstMeaningfulEdit("web", before, after),
-        ),
+        )],
       }),
       parent: containerRef.current,
     });
@@ -114,13 +121,29 @@ export function WebEditor() {
     if (mountedTabRef.current !== activeTab || currentDoc !== newContent) {
       view.setState(EditorState.create({
         doc: newContent,
-        extensions: createExtensions(lang, theme.value, syntaxTheme.value,
+        extensions: [sourceHighlight, ...createExtensions(lang, theme.value, syntaxTheme.value,
           (newCode) => setWebCode(activeTabRef.current, newCode), undefined,
-          (before, after) => trackFirstMeaningfulEdit("web", before, after)),
+          (before, after) => trackFirstMeaningfulEdit("web", before, after))],
       }));
       mountedTabRef.current = activeTab;
     }
   }, [activeTab, activeContent]);
+
+  useEffect(() => {
+    const view = viewRef.current;
+    if (view && activeTab === "js") updateEditorDiagnostics(view, entries, source);
+  }, [activeTab, entries, source]);
+
+  useEffect(() => {
+    if (activeTab !== "js" || !navigation || !isCurrentLocation(navigation, source)) return;
+    const frame = requestAnimationFrame(() => {
+      if (viewRef.current && previewNavigation.web.peek() === navigation) {
+        revealSource(viewRef.current, navigation);
+        previewNavigation.web.value = null;
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [activeTab, navigation, source]);
 
   // Sync theme
   useEffect(() => {

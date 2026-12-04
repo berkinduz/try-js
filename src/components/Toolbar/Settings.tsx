@@ -4,8 +4,9 @@ import { mode, setSyntaxTheme, syntaxTheme } from "../../state/editor";
 import { trackSupportClick } from "../../utils/analytics";
 import { ExternalArrow } from "../Snippets/ExternalArrow";
 import {
-  automaticSuggestions, autoRunEnabled, cursorBlink, cursorShape, editorFont, EDITOR_FONTS,
+  automaticSuggestions, autoRunEnabled, clearConsoleOnRun, cursorBlink, cursorShape, editorFont, EDITOR_FONTS,
   setAutomaticSuggestions, setAutoRunEnabled, setCursorBlink, setCursorShape, setEditorFont, setVimEnabled, vimEnabled,
+  setClearConsoleOnRun,
   type CursorShape, type EditorFontId,
 } from "../../state/settings";
 import "./Settings.css";
@@ -92,6 +93,12 @@ export function Settings() {
         {mode.value === "js" && <label class="settings-panel__row"><span>Run automatically</span>
           <input type="checkbox" checked={autoRunEnabled.value} onChange={event => setAutoRunEnabled(event.currentTarget.checked)} />
         </label>}
+      </fieldset>
+      <fieldset>
+        <legend>Console</legend>
+        <label class="settings-panel__row"><span>Clear console on run</span>
+          <input type="checkbox" checked={clearConsoleOnRun.value} onChange={event => setClearConsoleOnRun(event.currentTarget.checked)} />
+        </label>
       </fieldset>
       <footer class="settings-panel__footer">
         <a class="settings-panel__support" href="https://buymeacoffee.com/berkinduz" target="_blank"

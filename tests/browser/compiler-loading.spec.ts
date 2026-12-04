@@ -29,7 +29,8 @@ test("TypeScript loads its compiler and worker when code needs them", async ({ p
 
   await editor(page).fill('const answer: number = "mismatch"; console.log("still ran");');
   await expect(output(page)).toContainText("still ran");
-  await expect(output(page)).toContainText("Type Error: Type 'string' is not assignable to type 'number'");
+  await expect(output(page).getByText("Type", { exact: true })).toBeVisible();
+  await expect(output(page)).toContainText("Type 'string' is not assignable to type 'number'");
 });
 
 test("a JavaScript syntax error loads the parser and links to the invalid line", async ({ page }) => {

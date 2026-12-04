@@ -59,7 +59,7 @@ export function hasImports(code: string): boolean {
  *   import 'normalize.css'             -> import 'https://esm.sh/normalize.css'
  *   const m = await import('lodash')   -> const m = await import('https://esm.sh/lodash')
  */
-interface ImportRewrite {
+export interface ImportRewrite {
   from: number;
   to: number;
   replacement: string;

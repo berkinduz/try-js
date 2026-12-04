@@ -1,4 +1,4 @@
-import { moduleSpecifiers, parsePackageSpecifier } from "./module-imports.ts";
+import { moduleSpecifiers, parsePackageSpecifier, type ImportRewrite } from "./module-imports.ts";
 
 type DependencyMode = "none" | "react" | "all";
 type ResolveMode = (url: string, version: string | undefined) => DependencyMode | Promise<DependencyMode>;
@@ -75,6 +75,11 @@ const resolveMode = createReactDependencyResolver();
 
 /** Classify npm dependencies without loading their code in the application window. */
 export function resolveReactImports(code: string, resolve: ResolveMode = resolveMode): string | Promise<string> {
+  const result = resolveReactImportsWithMapping(code, resolve);
+  return result instanceof Promise ? result.then(({ code }) => code) : result.code;
+}
+
+export function resolveReactImportsWithMapping(code: string, resolve: ResolveMode = resolveMode): { code: string; changes: ImportRewrite[] } | Promise<{ code: string; changes: ImportRewrite[] }> {
   const requests = new Map<string, DependencyMode | Promise<DependencyMode>>();
   const dependencies = moduleSpecifiers(code).flatMap((specifier) => {
     if (!specifier.value.startsWith("https://esm.sh/")) return [];
@@ -93,14 +98,16 @@ export function resolveReactImports(code: string, resolve: ResolveMode = resolve
   });
 
   const writeImports = (modes: DependencyMode[]) => {
-    let source = code;
-    for (let index = dependencies.length - 1; index >= 0; index--) {
-      const { from, to, url } = dependencies[index];
+    const changes = dependencies.map(({ from, to, url }, index) => {
       if (modes[index] === "none") url.searchParams.delete("external");
       if (modes[index] === "react") url.searchParams.set("external", "react");
-      source = source.slice(0, from) + JSON.stringify(url.href) + source.slice(to);
+      return { from, to, replacement: JSON.stringify(url.href) };
+    });
+    let source = code;
+    for (const { from, to, replacement } of [...changes].reverse()) {
+      source = source.slice(0, from) + replacement + source.slice(to);
     }
-    return source;
+    return { code: source, changes };
   };
   const modes = dependencies.map(({ mode }) => mode);
   return modes.every((mode): mode is DependencyMode => typeof mode === "string")

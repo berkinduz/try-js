@@ -6,7 +6,7 @@ import { Toolbar } from "../Toolbar/Toolbar";
 import { StatusBar } from "../StatusBar/StatusBar";
 import { SplitPane } from "../SplitPane/SplitPane";
 import { code, language, mode, saveDraft, playgroundVersion } from "../../state/editor";
-import { addConsoleEntry, addErrorEntry, clearConsole, consoleOutput, executionTime, isLoadingModules, isRunning, typeCheckStatus } from "../../state/console";
+import { addConsoleEntry, addErrorEntry, beginConsoleRun, clearConsole, consoleOutput, editorErrors, executionTime, isLoadingModules, isRunning, locateConsoleError, typeCheckStatus } from "../../state/console";
 import { autoRunDelay, autoRunEnabled } from "../../state/settings";
 import { createExecutor } from "../../sandbox/executor";
 import { useKeyboard } from "../../hooks/useKeyboard";
@@ -28,7 +28,7 @@ export function JsPlayground() {
   const [navigation, setNavigation] = useState<SourceLocation | null>(null);
   const debounceRef = useRef<ReturnType<typeof setTimeout>>();
   const runner = useMemo(() => createExecutor({
-    addConsoleEntry, addErrorEntry, clearConsole,
+    addConsoleEntry, addErrorEntry, locateError: locateConsoleError, beginRun: beginConsoleRun,
     setRunning: (running) => { isRunning.value = running; },
     setTime: (ms) => { executionTime.value = ms; },
     setLoadingModules: (loading) => { isLoadingModules.value = loading; },
@@ -44,6 +44,7 @@ export function JsPlayground() {
 
   useLayoutEffect(() => {
     clearConsole();
+    editorErrors.value = [];
     executionTime.value = null;
     return runner.stopExecution;
   }, [runner]);
@@ -89,7 +90,7 @@ export function JsPlayground() {
       if (snapshot.code.trim()) runner.executeCode(snapshot);
       else {
         runner.stopExecution();
-        clearConsole();
+        beginConsoleRun();
         executionTime.value = null;
       }
     }, autoRunDelay.peek());
@@ -125,7 +126,8 @@ export function JsPlayground() {
 
   if (isMobile) {
     const entries = consoleOutput.value;
-    const errorCount = entries.filter((entry) => entry.kind === "error" || entry.method === "error").length;
+    const errorCount = entries.filter((entry) => !entry.previous &&
+      (entry.kind === "error" ? entry.severity !== "warning" : entry.method === "error")).length;
     const typeCheckUnavailable = language.value === "typescript" && typeCheckStatus.value === "unavailable";
     const completed = executionTime.value !== null && code.value.trim() !== "";
     const status = typeCheckUnavailable ? "Type checking is unavailable." :
@@ -160,7 +162,7 @@ export function JsPlayground() {
             )}
           </button>
         </div>
-        <span class="sr-only" role="status" aria-label="Console activity">{status}</span>
+        <span class="sr-only" role="status" aria-label="Console activity">{mobileTab === "editor" ? status : ""}</span>
         <div style={{ flex: 1, minHeight: 0, overflow: "hidden" }}>
           <div id={editorPanelId} hidden={mobileTab !== "editor"} style={{ height: "100%" }}>
             {editorPane}

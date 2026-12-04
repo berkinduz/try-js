@@ -20,6 +20,15 @@ function errorPosition(error: unknown): SourcePosition | undefined {
   return loc ? { line: loc.line, column: loc.column } : undefined;
 }
 
+function transpileError(error: unknown, filename: string): TranspileError {
+  const location = errorPosition(error);
+  const message = error instanceof Error ? error.message : String(error);
+  const prefix = `Error transforming ${filename}: `;
+  const suffix = location ? ` (${location.line}:${location.column})` : "";
+  const detail = message.startsWith(prefix) ? message.slice(prefix.length) : message;
+  return { code: null, error: suffix && detail.endsWith(suffix) ? detail.slice(0, -suffix.length) : detail, location };
+}
+
 /** Browsers often omit eval/module syntax-error coordinates. Only use a parser location
  * after the browser has rejected the JavaScript, so new browser syntax still works. */
 export function syntaxErrorPosition(source: string): SourcePosition | undefined {
@@ -47,8 +56,7 @@ export function transpile(
     });
     return { code: result.code, sourceMap: result.sourceMap, error: null };
   } catch (e) {
-    const message = e instanceof Error ? e.message : String(e);
-    return { code: null, error: message.replace(/^Error transforming playground\.ts: /, ""), location: errorPosition(e) };
+    return transpileError(e, "playground.ts");
   }
 }
 
@@ -60,10 +68,11 @@ export function transpileJsx(source: string): TranspileResult | TranspileError {
       jsxRuntime: "automatic",
       production: true,
       disableESTransforms: false,
+      filePath: "App.jsx",
+      sourceMapOptions: { compiledFilename: "react-preview.js" },
     });
-    return { code: result.code, error: null };
+    return { code: result.code, sourceMap: result.sourceMap, error: null };
   } catch (e) {
-    const message = e instanceof Error ? e.message : String(e);
-    return { code: null, error: message };
+    return transpileError(e, "App.jsx");
   }
 }

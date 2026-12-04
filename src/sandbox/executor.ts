@@ -7,6 +7,7 @@ import type { SourceLocation, SourceSnapshot } from "./source-location";
 import { sourceLocation } from "./source-location";
 import { checkTypes, type TypeDiagnostic } from "./type-checker";
 import type { SerializedValue } from "../utils/format";
+import type { ErrorCategory, ErrorEntry } from "../state/console";
 import type { ConsoleMethod, ExecutionMessage } from "./execution-messages";
 import { EXECUTION_TIMEOUT, MODULE_EXECUTION_TIMEOUT } from "../utils/constants";
 import {
@@ -22,8 +23,10 @@ interface ExecutionOutput {
   addErrorEntry: (
     kind: "error" | "unhandledrejection", message: string, stack?: string,
     line?: number, column?: number, location?: SourceLocation,
-  ) => void;
-  clearConsole: () => void;
+    category?: ErrorCategory, severity?: ErrorEntry["severity"],
+  ) => number;
+  locateError: (id: number, location: SourceLocation, category: ErrorCategory) => void;
+  beginRun: () => void;
   setRunning: (running: boolean) => void;
   setTime: (ms: number | null) => void;
   setLoadingModules: (loading: boolean) => void;
@@ -63,14 +66,11 @@ export function createExecutor(output: ExecutionOutput) {
   }
   // Code to run when iframe sends "ready" (avoids srcdoc/onload race).
   let pendingCode: string | null = null;
-  // Clear console on first output of this run (avoids empty-console flicker between runs).
-  let clearOnNextOutput = false;
-
   // Type-checking state: run id prevents stale results from a previous run.
   let typeCheckRunId = 0;
   let typeCheckPromise: Promise<TypeDiagnostic[] | null> | null = null;
 
-  /** Append pending type diagnostics and report whether the completed run type-checked. */
+  /** Publish pending type diagnostics and report whether the run type-checked. */
   async function flushTypeErrors(): Promise<boolean> {
     if (!typeCheckPromise) return true;
     const capturedRunId = typeCheckRunId;
@@ -86,7 +86,7 @@ export function createExecutor(output: ExecutionOutput) {
       if (d.category === "error" || d.category === "warning") {
         passed = false;
         const location = source ? sourceLocation(source, { line: d.line, column: d.col }) : undefined;
-        output.addErrorEntry("error", `Type Error: ${d.message}`, undefined, d.line, d.col, location);
+        output.addErrorEntry("error", d.message, undefined, d.line, d.col, location, "type", d.category);
       }
     }
     return passed;
@@ -126,7 +126,7 @@ export function createExecutor(output: ExecutionOutput) {
 
   type RuntimeError = Extract<ExecutionMessage, { type: "error" }>;
 
-  function appendRuntimeError(error: RuntimeError, location?: SourceLocation) {
+  function appendRuntimeError(error: RuntimeError, location?: SourceLocation, category: ErrorCategory = "runtime") {
     const stack = error.stack && !/__jspark|postMessage|about:srcdoc|tryjs-run-|blob:/.test(error.stack)
       ? error.stack : undefined;
     let message = error.message;
@@ -135,16 +135,18 @@ export function createExecutor(output: ExecutionOutput) {
     } else if (!location && /(?:^|\n)eval code@(?:\n|$)/.test(error.stack ?? "")) {
       message += " Source location is unavailable in this browser.";
     }
-    output.addErrorEntry(error.errorType, message, stack, location?.line, location?.column, location);
+    return output.addErrorEntry(error.errorType, message, stack, location?.line, location?.column, location, category);
   }
 
   function reportRuntimeError(error: RuntimeError) {
     executionHadError = true;
     const execution = currentExecution;
     const location = errorLocation(error);
-    if (!location && execution && error.errorName === "SyntaxError") {
+    if (execution && error.errorName === "SyntaxError" && error.errorType === "error") {
+      const id = appendRuntimeError(error, location, location ? "runtime" : "syntax");
       void locateSyntaxError(execution.source.code).then((position) => {
-        if (execution === currentExecution) appendRuntimeError(error, sourceLocation(execution.source, position));
+        const parsed = sourceLocation(execution.source, position);
+        if (execution === currentExecution && parsed) output.locateError(id, parsed, "syntax");
       });
       return;
     }
@@ -180,10 +182,6 @@ export function createExecutor(output: ExecutionOutput) {
     const frame = currentIframe?.contentWindow;
     const data = readExecutionMessage(event, frame);
     if (!data || !frame) return;
-    if (data.type !== "ready" && clearOnNextOutput) {
-      output.clearConsole();
-      clearOnNextOutput = false;
-    }
     switch (data.type) {
       case "console": {
         const error = data.args.find((argument) => argument.type === "error");
@@ -214,7 +212,7 @@ export function createExecutor(output: ExecutionOutput) {
     const executionId = ++nextExecutionId;
     window.addEventListener("message", handleMessage);
     cleanup();
-    clearOnNextOutput = true; // clear on first output (avoids empty-console flicker)
+    output.beginRun();
     executionDone = false;
     executionHadError = false;
     activeRun = {
@@ -266,18 +264,16 @@ export function createExecutor(output: ExecutionOutput) {
     const result = compiler.transpile(snapshot.code, "typescript");
     if (result.error !== null) {
       const location = sourceLocation(snapshot, result.location);
-      failBeforeExecution(`Transpilation Error: ${result.error}`, location);
+      failBeforeExecution(result.error, location, "syntax");
       return;
     }
     startExecution(snapshot, result, executionId);
   }
 
-  function failBeforeExecution(message: string, location?: SourceLocation) {
+  function failBeforeExecution(message: string, location?: SourceLocation, category: ErrorCategory = "runtime") {
     executionHadError = true;
     activeRun = null;
-    output.clearConsole();
-    output.addErrorEntry("error", message, undefined, location?.line, location?.column, location);
-    clearOnNextOutput = false;
+    output.addErrorEntry("error", message, undefined, location?.line, location?.column, location, category);
     executionDone = true;
     clearTimeout(runningIndicatorId ?? undefined);
     runningIndicatorId = null;

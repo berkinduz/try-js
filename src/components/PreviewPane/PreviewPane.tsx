@@ -1,45 +1,62 @@
 import type { Signal } from "@preact/signals";
 import { useEffect, useId, useRef, useState } from "preact/hooks";
 import type { PreviewSurface } from "../../sandbox/preview-console-bootstrap";
+import type { PreviewDocument } from "../../sandbox/preview-document";
 import { readPreviewMessage } from "../../sandbox/preview-messages";
-import { autoRunDelay } from "../../state/settings";
+import { sourceLocation, type SourceLocation, type SourcePosition, type SourceSnapshot } from "../../sandbox/source-location";
+import type { OutputEntry } from "../../state/console";
+import { autoRunDelay, clearConsoleOnRun } from "../../state/settings";
 import { isSuccessfulRunEligible, trackSuccessfulRun, trackEvent } from "../../utils/analytics";
-import { CopyOutputButton } from "../Console/CopyOutputButton";
+import { Console } from "../Console/Console";
 import "./PreviewPane.css";
-
-export interface PreviewConsoleEntry {
-  id: number;
-  method: string;
-  args: string[];
-}
 
 interface PreviewPaneProps {
   surface: PreviewSurface;
   empty: boolean;
-  output: Signal<PreviewConsoleEntry[]>;
+  output: Signal<OutputEntry[]>;
   consoleOpen: Signal<boolean>;
-  buildDocument: (generation: number) => string | Promise<string>;
+  source: SourceSnapshot;
+  onNavigate: (location: SourceLocation) => void;
+  buildDocument: (generation: number) => PreviewDocument | Promise<PreviewDocument>;
 }
 
+const DEFAULT_CONSOLE_HEIGHT = 35;
+const MIN_CONSOLE_HEIGHT = 18;
+const MAX_CONSOLE_HEIGHT = 80;
 let entryId = 0;
 
-export function PreviewPane({ surface, empty, output, consoleOpen, buildDocument }: PreviewPaneProps) {
+function constrainHeight(height: number) {
+  return Math.min(MAX_CONSOLE_HEIGHT, Math.max(MIN_CONSOLE_HEIGHT, height));
+}
+
+export function PreviewPane({ surface, empty, output, consoleOpen, source, onNavigate, buildDocument }: PreviewPaneProps) {
   const [retryCount, setRetryCount] = useState(0);
   const [preparing, setPreparing] = useState(false);
+  const [finished, setFinished] = useState(false);
+  const [consoleHeight, setConsoleHeight] = useState(DEFAULT_CONSOLE_HEIGHT);
+  const [resizing, setResizing] = useState(false);
+  const bodyRef = useRef<HTMLDivElement>(null);
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const generationRef = useRef(0);
   const eligibleGenerationRef = useRef<number | null>(null);
-  const consoleEndRef = useRef<HTMLDivElement>(null);
+  const documentRef = useRef<{ preview: PreviewDocument; source: SourceSnapshot } | null>(null);
+  const drag = useRef<{ pointerId: number; y: number; height: number } | null>(null);
   const consoleId = useId();
   const headingId = useId();
   const entries = output.value;
   const isOpen = consoleOpen.value;
 
   useEffect(() => {
+    let mounted = true;
+    const append = (entry: OutputEntry) => {
+      output.value = [...output.value, entry].slice(-500);
+    };
+
     const receive = (event: MessageEvent<unknown>) => {
       const generation = generationRef.current;
+      const activeDocument = documentRef.current;
       const message = readPreviewMessage(event, iframeRef.current?.contentWindow, surface, generation);
-      if (!message) return;
+      if (!message || !activeDocument) return;
       if (message.type === "preview-retry") {
         trackEvent("preview_retry_requested", { surface });
         setRetryCount((count) => count + 1);
@@ -47,12 +64,28 @@ export function PreviewPane({ surface, empty, output, consoleOpen, buildDocument
         const eligible = eligibleGenerationRef.current === generation;
         eligibleGenerationRef.current = null;
         trackSuccessfulRun(surface, "auto", eligible);
+        setFinished(true);
+      } else if (message.type === "error") {
+        const id = ++entryId;
+        const timestamp = Date.now();
+        const report = (position?: SourcePosition) => {
+          if (!mounted || generation !== generationRef.current || documentRef.current !== activeDocument) return;
+          const location = sourceLocation(activeDocument.source, position);
+          append({ kind: "error", id, timestamp, errorType: message.errorType,
+            category: message.category, message: message.message, location });
+          setFinished(true);
+        };
+        void Promise.resolve().then(() => activeDocument.preview.locate(message.error, message.category)).then(report, () => report());
       } else {
-        output.value = [...output.value, { id: ++entryId, method: message.method, args: message.args }].slice(-500);
+        append({ id: ++entryId, kind: "console", method: message.method,
+          args: message.args.map(value => ({ type: "string", value })), timestamp: Date.now() });
       }
     };
     window.addEventListener("message", receive);
-    return () => window.removeEventListener("message", receive);
+    return () => {
+      mounted = false;
+      window.removeEventListener("message", receive);
+    };
   }, [surface, output]);
 
   useEffect(() => {
@@ -61,47 +94,81 @@ export function PreviewPane({ surface, empty, output, consoleOpen, buildDocument
       const iframe = iframeRef.current;
       if (!iframe) return;
       const generation = ++generationRef.current;
+      documentRef.current = null;
       eligibleGenerationRef.current = isSuccessfulRunEligible("auto") ? generation : null;
-      output.value = [];
-      const showDocument = (html: string) => {
+      output.value = clearConsoleOnRun.peek() ? [] : output.peek().map(entry => entry.previous ? entry : { ...entry, previous: true });
+      setFinished(false);
+      if (empty) {
+        iframe.srcdoc = "";
+        setPreparing(false);
+        return;
+      }
+      const showDocument = (preview: PreviewDocument) => {
         if (cancelled) return;
-        iframe.srcdoc = html;
+        documentRef.current = { preview, source };
+        iframe.srcdoc = preview.html;
         setPreparing(false);
       };
       const result = buildDocument(generation);
-      if (typeof result === "string") {
-        showDocument(result);
-      } else {
+      if (result instanceof Promise) {
         setPreparing(true);
         void result.then(showDocument);
+      } else {
+        showDocument(result);
       }
-    }, autoRunDelay.value);
+    }, autoRunDelay.peek());
     return () => {
       cancelled = true;
       clearTimeout(timeout);
     };
-  }, [output, buildDocument, retryCount]);
+  }, [output, buildDocument, source, empty, retryCount]);
 
-  useEffect(() => {
-    if (isOpen) consoleEndRef.current?.scrollIntoView({ block: "end" });
-  }, [entries.length, isOpen]);
+  function startResize(event: PointerEvent & { currentTarget: HTMLDivElement }) {
+    if (event.button !== 0 || drag.current) return;
+    drag.current = { pointerId: event.pointerId, y: event.clientY, height: consoleHeight };
+    event.currentTarget.setPointerCapture(event.pointerId);
+    setResizing(true);
+  }
 
-  const errors = entries.filter(entry => entry.method === "error").length;
-  const entryCount = errors ? `${errors} ${errors === 1 ? "error" : "errors"}` :
-    entries.length ? `${entries.length} ${entries.length === 1 ? "entry" : "entries"}` : "";
+  function moveResize(event: PointerEvent) {
+    const current = drag.current;
+    const availableHeight = bodyRef.current?.clientHeight;
+    if (!current || current.pointerId !== event.pointerId || !availableHeight) return;
+    setConsoleHeight(constrainHeight(current.height + (current.y - event.clientY) * 100 / availableHeight));
+  }
+
+  function endResize(event: PointerEvent) {
+    if (drag.current?.pointerId !== event.pointerId) return;
+    drag.current = null;
+    setResizing(false);
+  }
+
+  function resizeWithKeyboard(event: KeyboardEvent) {
+    let height: number;
+    switch (event.key) {
+      case "ArrowUp": height = consoleHeight + 5; break;
+      case "ArrowDown": height = consoleHeight - 5; break;
+      case "Home": height = MIN_CONSOLE_HEIGHT; break;
+      case "End": height = MAX_CONSOLE_HEIGHT; break;
+      default: return;
+    }
+    event.preventDefault();
+    setConsoleHeight(constrainHeight(height));
+  }
+
   return (
     <section class="preview-pane" aria-labelledby={headingId}>
       <div class="workspace-pane-bar preview-pane__header">
         <h2 class="preview-pane__title" id={headingId}>
           <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor" style={{ opacity: 0.5 }} aria-hidden="true">
-            <path d="M0 2.5A1.5 1.5 0 011.5 1h13A1.5 1.5 0 0116 2.5v11a1.5 1.5 0 01-1.5 1.5h-13A1.5 1.5 0 010 13.5v-11zM1.5 2a.5.5 0 00-.5.5v11a.5.5 0 00.5.5h13a.5.5 0 00.5-.5v-11a.5.5 0 00-.5-.5h-13z"/>
-            <path d="M3 4h2v1H3V4zm4 0h6v1H7V4z"/>
+            <path d="M0 2.5A1.5 1.5 0 011.5 1h13A1.5 1.5 0 0116 2.5v11a1.5 1.5 0 01-1.5 1.5h-13A1.5 1.5 0 010 13.5v-11zM1.5 2a.5.5 0 00-.5.5v11a.5.5 0 00.5.5h13a.5.5 0 00.5-.5v-11a.5.5 0 00-.5-.5h-13z" />
+            <path d="M3 4h2v1H3V4zm4 0h6v1H7V4z" />
           </svg>
           Preview
         </h2>
         <span class="preview-pane__activity" role="status">{preparing ? "Preparing preview…" : "Updates as you edit"}</span>
       </div>
-      <div class="preview-pane__body">
+      <div class={`preview-pane__body${resizing ? " preview-pane__body--resizing" : ""}`} ref={bodyRef}>
         {empty && <div class="preview-pane__empty">
           <strong>No preview yet</strong>
           <p>{surface === "react" ? "Write a component in App.jsx or load the starter." : "Add HTML or load the starter to see a page here."}</p>
@@ -113,58 +180,30 @@ export function PreviewPane({ surface, empty, output, consoleOpen, buildDocument
           sandbox="allow-scripts allow-forms"
           title={surface === "react" ? "React preview" : "Web preview"}
         />
-        <div class={`preview-pane__console${isOpen ? " open" : ""}`}>
-          <button
-            type="button"
-            class="preview-pane__console-toggle"
-            aria-controls={consoleId}
-            aria-expanded={isOpen}
-            onClick={() => { consoleOpen.value = !isOpen; }}
-          >
-            <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor" style={{ opacity: 0.5 }} aria-hidden="true">
-              <path d="M2 3l5 4-5 4V3zm6 8h6v1H8v-1z"/>
-            </svg>
-            Console
-            {entryCount && <span class={`preview-pane__console-badge${errors ? " is-error" : ""}`}>{entryCount}</span>}
-            <svg
-              class="preview-pane__console-chevron"
-              width="10"
-              height="10"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2.5"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <polyline points="18 15 12 9 6 15" />
-            </svg>
-          </button>
-          <div id={consoleId} hidden={!isOpen} class="preview-pane__console-list" role="region" aria-label="Preview console output" tabIndex={isOpen && entries.length ? 0 : undefined}>
-            {isOpen && (
-              <>
-                {Boolean(entries.length) && <div class="preview-pane__console-actions">
-                  <button type="button" class="ui-button ui-button--quiet" aria-label="Clear console"
-                    onClick={() => { output.value = []; }}>Clear</button>
-                </div>}
-                {entries.length === 0 ? (
-                  <div class="preview-pane__console-empty">No output</div>
-                ) : (
-                  entries.map((entry) => {
-                    const text = entry.args.join(" ");
-                    return (
-                      <div key={entry.id} class={`preview-pane__console-entry preview-pane__console-entry--${entry.method} console-output-row`}>
-                        <span class="console-output-text">{text}</span>
-                        <CopyOutputButton getText={() => text} />
-                      </div>
-                    );
-                  })
-                )}
-                <div ref={consoleEndRef} />
-              </>
-            )}
-          </div>
+        {isOpen && <div
+          class="preview-pane__console-divider"
+          role="separator"
+          tabIndex={0}
+          aria-label="Console height"
+          aria-controls={consoleId}
+          aria-orientation="horizontal"
+          aria-valuemin={MIN_CONSOLE_HEIGHT}
+          aria-valuemax={MAX_CONSOLE_HEIGHT}
+          aria-valuenow={Math.round(consoleHeight)}
+          onPointerDown={startResize}
+          onPointerMove={moveResize}
+          onPointerUp={endResize}
+          onPointerCancel={endResize}
+          onLostPointerCapture={endResize}
+          onKeyDown={resizeWithKeyboard}
+          onDblClick={() => setConsoleHeight(DEFAULT_CONSOLE_HEIGHT)}
+        />}
+        <div class={`preview-pane__console${isOpen ? " open" : ""}`} style={{ "--preview-console-height": `${consoleHeight}%` }}>
+          <Console currentSource={source} onNavigate={onNavigate} drawer={{
+            entries, finished, open: isOpen, outputId: consoleId,
+            onToggle: () => { consoleOpen.value = !isOpen; },
+            onClear: () => { output.value = []; setFinished(false); },
+          }} />
         </div>
       </div>
     </section>

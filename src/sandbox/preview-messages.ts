@@ -1,9 +1,11 @@
 import type { PreviewSurface } from "./preview-console-bootstrap.ts";
+import type { ExecutionError } from "./execution-source.ts";
 
 type ConsoleMethod = "log" | "warn" | "error" | "info";
 
 type PreviewMessage =
   | { type: "console"; method: ConsoleMethod; args: string[] }
+  | { type: "error"; errorType: "error" | "unhandledrejection"; category: "syntax" | "runtime"; message: string; error: ExecutionError }
   | { type: "preview-success" }
   | { type: "preview-retry" };
 
@@ -22,6 +24,18 @@ export function readPreviewMessage(
 
   if (type === "preview-success") return { type };
   if (type === "preview-retry" && surface === "react") return { type };
+  if (type === "error") {
+    const { category, errorType, message, stack, filename, lineno, colno, errorName } = event.data as Record<string, unknown>;
+    if ((category !== "syntax" && category !== "runtime") || typeof message !== "string" ||
+        (errorType !== "error" && errorType !== "unhandledrejection")) return;
+    return { type, category, errorType, message, error: {
+      stack: typeof stack === "string" ? stack : undefined,
+      filename: typeof filename === "string" ? filename : undefined,
+      errorName: typeof errorName === "string" ? errorName : undefined,
+      lineno: typeof lineno === "number" && Number.isSafeInteger(lineno) && lineno > 0 ? lineno : undefined,
+      colno: typeof colno === "number" && Number.isSafeInteger(colno) && colno > 0 ? colno : undefined,
+    } };
+  }
   if (type !== "console" || !Array.isArray(args)) return;
   if (method !== "log" && method !== "warn" && method !== "error" && method !== "info") return;
   for (const argument of args) {

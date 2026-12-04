@@ -30,17 +30,26 @@ ${PREVIEW_CONSOLE_FORMATTER}
   function sendConsole(method, args) {
     parent.postMessage({ source: source, generation: generation, type: "console", method: method, args: args }, "*");
   }
-  window.onerror = function(message) {
+  function reportError(message, error, category, filename, lineno, colno, errorType) {
     hadError = true;
     var text = String(message);
     if (text === "Script error." || text === "Script error") {
       text = "Script error. The browser did not provide the error message or source location. Check the code that ran just before the error.";
     }
-    sendConsole("error", [text]);
+    parent.postMessage({ source: source, generation: generation, type: "error", errorType: errorType || "error",
+      category: category, message: text, stack: error && error.stack, filename: filename,
+      errorName: error && error.name, lineno: lineno, colno: colno }, "*");
+  }
+  window.__tryjsReportPreviewError = function(error, category) {
+    reportError(error && error.message || String(error), error, category || "runtime");
+  };
+  window.onerror = function(message, filename, lineno, colno, error) {
+    var noFrames = !/^(?:\\s*at\\s|[^\\r\\n]*@)/m.test(error && error.stack || "");
+    var syntax = noFrames && (error && error.name === "SyntaxError" || /SyntaxError/.test(String(message)));
+    reportError(message, error, syntax ? "syntax" : "runtime", filename, lineno, colno);
   };
   window.addEventListener("unhandledrejection", function(event) {
-    hadError = true;
-    sendConsole("error", ["Unhandled rejection: " + String(event.reason)]);
+    reportError("Unhandled rejection: " + String(event.reason), event.reason, "runtime", undefined, undefined, undefined, "unhandledrejection");
   });
   function reportSuccess() {
     setTimeout(function() {

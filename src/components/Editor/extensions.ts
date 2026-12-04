@@ -21,7 +21,7 @@ import {
   foldKeymap,
   indentOnInput,
 } from "@codemirror/language";
-import { lintKeymap, lintGutter } from "@codemirror/lint";
+import { lintKeymap } from "@codemirror/lint";
 import { highlightSelectionMatches, searchKeymap } from "@codemirror/search";
 import {
   crosshairCursor,
@@ -46,6 +46,7 @@ import { importQuickFixLinter } from "./import-quick-fixes";
 import { optionalVim } from "./vim";
 import { formatLanguage, formattingExtensions } from "./formatting";
 import { automaticSuggestions } from "../../state/settings";
+import { diagnosticExtensions } from "./diagnostics";
 
 type ScriptLanguage = Language | "jsx";
 type MarkupLanguage = { language: "html" | "css"; syntax: Extension; label?: string };
@@ -76,7 +77,7 @@ export function getLanguageExtension(dialect: EditorDialect): Extension {
     ...languageAttributes,
     javascript({ typescript: dialect === "typescript", jsx: dialect === "jsx" }),
     ...getCompletionSources(dialect).map((source) => EditorState.languageData.of(() => [{ autocomplete: source }])),
-    tsHoverTooltip(dialect === "jsx"), importQuickFixLinter, lintGutter(),
+    tsHoverTooltip(dialect === "jsx"), importQuickFixLinter,
   ];
 }
 
@@ -142,6 +143,7 @@ export function createExtensions(
   onUserEdit?: (before: string, after: string) => void,
 ): Extension[] {
   return [
+    ...diagnosticExtensions,
     ...formattingExtensions,
     // Vim must precede the normal keymaps; disabled mode adds no downloaded code.
     ...optionalVim(),

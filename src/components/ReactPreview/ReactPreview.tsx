@@ -1,21 +1,29 @@
 import { signal } from "@preact/signals";
 import { useCallback } from "preact/hooks";
 import { buildPreviewConsoleBootstrap } from "../../sandbox/preview-console-bootstrap";
-import { buildReactDocument } from "../../sandbox/react-document";
-import { reactCode, reactCss } from "../../state/editor";
-import { PreviewPane, type PreviewConsoleEntry } from "../PreviewPane/PreviewPane";
+import { prepareReactPreview } from "../../sandbox/react-document";
+import type { SourceLocation } from "../../sandbox/source-location";
+import { reactActiveTab, reactCss } from "../../state/editor";
+import { previewConsoles, previewNavigation, previewSources } from "../../state/preview-console";
+import { PreviewPane } from "../PreviewPane/PreviewPane";
 
-export const reactConsoleOutput = signal<PreviewConsoleEntry[]>([]);
+export const reactConsoleOutput = previewConsoles.react;
 const reactConsoleOpen = signal(false);
 const consoleBootstrap = buildPreviewConsoleBootstrap("react");
 
+function navigate(location: SourceLocation) {
+  reactActiveTab.value = "jsx";
+  previewNavigation.react.value = { ...location };
+}
+
 export function ReactPreview() {
-  const code = reactCode.value;
+  const source = previewSources.react.value;
   const css = reactCss.value;
   const buildDocument = useCallback(
-    (generation: number) => buildReactDocument(code, css, generation, consoleBootstrap),
-    [code, css],
+    (generation: number) => prepareReactPreview(source.code, css, generation, consoleBootstrap),
+    [source, css],
   );
 
-  return <PreviewPane surface="react" empty={!code.trim()} output={reactConsoleOutput} consoleOpen={reactConsoleOpen} buildDocument={buildDocument} />;
+  return <PreviewPane surface="react" empty={!source.code.trim()} output={reactConsoleOutput} consoleOpen={reactConsoleOpen}
+    source={source} onNavigate={navigate} buildDocument={buildDocument} />;
 }

@@ -36,6 +36,7 @@ function loadEditorFont(): EditorFontId {
 
 export const autoRunDelay = signal<number>(loadSetting("autoRunDelay", AUTO_RUN_DELAY));
 export const autoRunEnabled = signal(loadSetting<boolean>("autoRunEnabled", true) !== false);
+export const clearConsoleOnRun = signal(loadSetting<boolean>("clearConsoleOnRun", true) !== false);
 export const automaticSuggestions = signal(loadSetting<boolean>("automaticSuggestions", true) !== false);
 export const splitRatio = signal<number>(loadSetting("splitRatio", DEFAULT_SPLIT_RATIO));
 export const editorFont = signal<EditorFontId>(loadEditorFont());
@@ -47,6 +48,11 @@ export const cursorBlink = signal(loadSetting<boolean>("cursorBlink", true) !== 
 export function setAutoRunEnabled(enabled: boolean) {
   autoRunEnabled.value = enabled;
   saveSetting("autoRunEnabled", enabled);
+}
+
+export function setClearConsoleOnRun(enabled: boolean) {
+  clearConsoleOnRun.value = enabled;
+  saveSetting("clearConsoleOnRun", enabled);
 }
 
 export function setAutomaticSuggestions(enabled: boolean) {

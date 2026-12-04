@@ -2,6 +2,9 @@ import { signal } from "@preact/signals";
 import type { SerializedValue } from "../utils/format";
 import type { SourceLocation } from "../sandbox/source-location";
 import type { TypeCheckStatus } from "../sandbox/executor";
+import { clearConsoleOnRun } from "./settings";
+
+export type ErrorCategory = "syntax" | "type" | "runtime";
 
 export interface ConsoleEntry {
   id: number;
@@ -10,6 +13,7 @@ export interface ConsoleEntry {
   args: SerializedValue[];
   timestamp: number;
   location?: SourceLocation;
+  previous?: boolean;
 }
 
 export interface ErrorEntry {
@@ -22,6 +26,9 @@ export interface ErrorEntry {
   colno?: number;
   timestamp: number;
   location?: SourceLocation;
+  category?: ErrorCategory;
+  severity?: "error" | "warning";
+  previous?: boolean;
 }
 
 export type OutputEntry = ConsoleEntry | ErrorEntry;
@@ -34,6 +41,15 @@ export const isRunning = signal(false);
 export const executionTime = signal<number | null>(null);
 export const isLoadingModules = signal(false);
 export const typeCheckStatus = signal<TypeCheckStatus>("available");
+export const editorErrors = signal<ErrorEntry[]>([]);
+
+function appendEntry(entry: OutputEntry) {
+  const next = consoleOutput.peek().slice(-(MAX_ENTRIES - 1));
+  const firstRuntime = entry.kind === "error" && entry.category === "type"
+    ? next.findIndex((row) => !row.previous && row.kind === "error" && row.category === "runtime") : -1;
+  next.splice(firstRuntime < 0 ? next.length : firstRuntime, 0, entry);
+  consoleOutput.value = next;
+}
 
 export function addConsoleEntry(
   method: ConsoleEntry["method"],
@@ -52,11 +68,7 @@ export function addConsoleEntry(
     timestamp: Date.now(),
     location,
   };
-  const next: OutputEntry[] = [...consoleOutput.value, entry];
-  if (next.length > MAX_ENTRIES) {
-    next.splice(0, next.length - MAX_ENTRIES);
-  }
-  consoleOutput.value = next;
+  appendEntry(entry);
 }
 
 export function addErrorEntry(
@@ -66,6 +78,8 @@ export function addErrorEntry(
   lineno?: number,
   colno?: number,
   location?: SourceLocation,
+  category: ErrorCategory = "runtime",
+  severity: ErrorEntry["severity"] = "error",
 ) {
   const entry: ErrorEntry = {
     id: nextId++,
@@ -76,15 +90,29 @@ export function addErrorEntry(
     lineno,
     colno,
     location,
+    category,
+    severity,
     timestamp: Date.now(),
   };
-  const next: OutputEntry[] = [...consoleOutput.value, entry];
-  if (next.length > MAX_ENTRIES) {
-    next.splice(0, next.length - MAX_ENTRIES);
-  }
-  consoleOutput.value = next;
+  appendEntry(entry);
+  if (location) editorErrors.value = [...editorErrors.peek(), entry].slice(-MAX_ENTRIES);
+  return entry.id;
+}
+
+export function locateConsoleError(id: number, location: SourceLocation, category: ErrorCategory) {
+  const attach = (entry: ErrorEntry): ErrorEntry => ({ ...entry, location, category });
+  consoleOutput.value = consoleOutput.peek().map((entry) => entry.kind === "error" && entry.id === id ? attach(entry) : entry);
+  const diagnostics = editorErrors.peek();
+  const entry = consoleOutput.peek().find((row): row is ErrorEntry => row.kind === "error" && row.id === id);
+  if (entry) editorErrors.value = [...diagnostics.filter((row) => row.id !== id), entry].slice(-MAX_ENTRIES);
 }
 
 export function clearConsole() {
   consoleOutput.value = [];
+}
+
+export function beginConsoleRun() {
+  editorErrors.value = [];
+  consoleOutput.value = clearConsoleOnRun.peek() ? [] : consoleOutput.peek().map((entry) =>
+    entry.previous ? entry : { ...entry, previous: true });
 }

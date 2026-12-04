@@ -19,6 +19,7 @@ test("a saved TypeScript preference only loads its worker in the active script p
 
   await page.goto("/");
   await editor(page).fill("const value: string = 1;\nconsole.log(value);");
-  await expect(output(page)).toContainText(/Type Error: Type 'number' is not assignable to type 'string'/);
+  await expect(output(page).getByText("Type", { exact: true })).toBeVisible();
+  await expect(output(page)).toContainText("Type 'number' is not assignable to type 'string'");
   expect(workerRequests).toHaveLength(1);
 });

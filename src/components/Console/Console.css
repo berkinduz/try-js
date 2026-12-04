@@ -1,5 +1,6 @@
 .console-panel {
   height: 100%;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   background: var(--console-bg);
@@ -34,9 +35,17 @@
 
 .console-header__title svg { color: var(--text-muted); flex: none; }
 
+.console-header__toggle {
+  margin-inline-start: calc(-1 * var(--space-2));
+  font-weight: inherit;
+}
+
+.console-header__toggle[aria-expanded="true"] .console-header__chevron { transform: rotate(180deg); }
+
 .console-header__activity {
   color: var(--text-secondary);
   font-size: var(--text-sm);
+  white-space: nowrap;
 }
 
 .console-header__activity.is-error { color: var(--console-error-fg); }
@@ -44,7 +53,8 @@
 
 .console-list {
   flex: 1;
-  overflow-y: auto;
+  min-height: 0;
+  overflow: auto;
   padding: var(--space-2) 0;
 }
 
@@ -111,6 +121,8 @@
   background: var(--console-hover);
 }
 
+.console-entry--previous { opacity: 0.5; }
+
 .console-entry--warn {
   background: var(--console-warn-bg);
   color: var(--console-warn-fg);
@@ -144,6 +156,14 @@
   padding-top: 1px;
 }
 
+svg.console-icon { margin-block-start: var(--space-0-5); }
+
+.console-error-kind {
+  flex: none;
+  padding-block-start: var(--space-0-5);
+  font: 650 var(--text-sm)/var(--leading-body) var(--font-sans);
+}
+
 .console-content {
   flex: 1;
   min-width: 0;
@@ -158,34 +178,37 @@
 }
 
 .console-message {
-  word-break: break-word;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
 }
 
 .console-location {
-  padding: 1px var(--space-0-5);
-  border: none;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  min-height: 24px;
+  padding-inline: var(--space-1-5);
+  border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-  cursor: pointer;
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  font: var(--text-sm)/var(--leading-control) var(--font-mono);
+  white-space: nowrap;
 }
 
-.console-location:hover:not(:disabled) {
+button.console-location:not(:disabled) { cursor: pointer; }
+
+button.console-location:hover:not(:disabled) {
   background: var(--console-hover);
+  color: var(--text-primary);
 }
 
 .console-location:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 2px;
+  outline-offset: 1px;
 }
 
 .console-location:disabled {
   opacity: 0.6;
-  text-decoration: none;
-  cursor: default;
 }
 
 .console-stack {
