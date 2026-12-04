@@ -10,9 +10,9 @@ export function EmbedOpenLink() {
   useEffect(() => { reportExampleActivity("loaded"); reportFeatureDemoActivity("loaded"); }, []);
   let url: string;
   try { url = shareUrl(capturePlayground(), window.location.origin); }
-  catch { return <ToastContainer />; }
+  catch { return <div class="workspace-overlays"><ToastContainer /></div>; }
   return <>
-    <ToastContainer />
+    <div class="workspace-overlays"><ToastContainer /></div>
     <a class="embed-open-link" href={url} target="_blank" rel="noopener noreferrer" onClick={() => { reportExampleActivity("opened"); reportFeatureDemoActivity("opened"); }}>Open in TryJS <ExternalArrow /></a>
   </>;
 }

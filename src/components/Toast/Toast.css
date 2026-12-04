@@ -1,11 +1,22 @@
+.workspace-overlays {
+  position: fixed;
+  z-index: 20;
+  inset-inline-end: var(--space-4);
+  inset-block-end: calc(var(--statusbar-height) + var(--space-2));
+  display: grid;
+  justify-items: end;
+  gap: var(--space-2);
+  max-width: calc(100% - 2 * var(--space-4));
+  pointer-events: none;
+}
+
+.workspace-overlays > * { min-width: 0; }
+
 .toast-container {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  flex: none;
   gap: var(--space-1-5);
-  padding: var(--space-2) var(--space-4);
-  background: var(--bg-primary);
 }
 
 .toast {
@@ -23,6 +34,8 @@
   max-width: min(26rem, 100%);
   width: max-content;
   white-space: normal;
+  overflow-wrap: anywhere;
+  pointer-events: auto;
   box-shadow: var(--shadow-popover);
   animation: toast-in 0.2s ease-out;
 }

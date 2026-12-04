@@ -2,6 +2,29 @@ import { expect } from "@playwright/test";
 import { encodeToHash } from "../../src/utils/share";
 import { editor, output, shortcut, test } from "./browser-fixtures";
 
+test("toasts and feedback leave the editor and console at the same height", async ({ page }) => {
+  await page.goto("/");
+  const code = editor(page);
+  const panels = page.locator(".split-pane__left, .split-pane__right");
+  const heights = () => panels.evaluateAll((elements) => elements.map((element) => element.getBoundingClientRect().height));
+  const original = await heights();
+
+  for (const count of [1, 2, 3]) {
+    await code.fill(`console.log("Run ${count}");`);
+    await expect(output(page)).toContainText(`Run ${count}`);
+  }
+  const feedback = page.getByRole("complementary", { name: "What are you trying today?" });
+  await expect(feedback).toBeVisible();
+  expect(await heights()).toEqual(original);
+
+  await page.evaluate(() => Object.defineProperty(navigator.clipboard, "writeText", { value: async () => {} }));
+  await code.press(`${shortcut}+Shift+C`);
+  const toast = page.getByText("Code copied", { exact: true });
+  await expect(toast).toBeVisible();
+  expect(await heights()).toEqual(original);
+  expect((await toast.boundingBox())!.y).toBeLessThan((await feedback.boundingBox())!.y);
+});
+
 test("automatic runs stay out of the action bar and manual mode keeps a Run button", async ({ page }) => {
   await page.goto("/");
   const run = page.getByRole("button", { name: "Run code", exact: true });

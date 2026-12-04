@@ -24,8 +24,10 @@ export function StatusBar() {
   const saved = activePlayground.value && !hasUnsavedChanges.value && !savedElsewhere.value;
 
   return <>
-    <ToastContainer />
-    <UsageFeedback />
+    <div class="workspace-overlays">
+      <ToastContainer />
+      <UsageFeedback />
+    </div>
     <footer class="statusbar" aria-label="Workspace status">
       <div class="statusbar__details" role="status">
         {running ? <span>Running…</span> : elapsed && <span class="statusbar__elapsed" aria-label={`Execution time ${elapsed}`}>{elapsed}</span>}

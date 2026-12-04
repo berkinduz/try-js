@@ -1,25 +1,20 @@
 .usage-feedback {
-  flex-shrink: 0;
-  display: flex;
-  justify-content: flex-end;
-  padding: var(--space-2) var(--space-4);
-  border-top: 1px solid var(--border-subtle);
-  background: var(--bg-primary);
+  width: min(21rem, 100%);
+  pointer-events: auto;
 }
 
 .usage-feedback__card {
-  display: flex;
-  align-items: center;
+  display: grid;
+  justify-items: start;
   gap: var(--space-2);
-  flex-wrap: wrap;
-  padding: var(--space-2) var(--space-3);
+  padding: var(--space-3);
   border: 1px solid var(--border);
   border-radius: var(--radius-panel);
   background: var(--bg-secondary);
+  box-shadow: var(--shadow-popover);
 }
 
 .usage-feedback h2 {
-  margin-inline-end: var(--space-2);
   font-size: var(--text-ui);
   font-weight: 650;
 }
@@ -34,9 +29,4 @@
   min-height: 1.625rem;
   padding-inline: var(--space-2);
   font-size: var(--text-sm);
-}
-
-@media (max-width: 767px) {
-  .usage-feedback { padding-inline: var(--space-2); }
-  .usage-feedback__card { gap: var(--space-1); }
 }
