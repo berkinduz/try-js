@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from "preact/hooks";
+import { useId, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { capturePlayground, mode } from "../../state/editor";
 import { selectedText } from "../../state/selection";
 import { generateEmbedCode, shareToClipboard } from "../../utils/share";
@@ -17,7 +17,7 @@ export function ShareMenu({ label = false }: { label?: boolean }) {
   const isScript = mode.value === "js";
   const selection = isScript ? selectedText.value : "";
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!open) return;
     const closeOutside = (event: PointerEvent) => {
       if (!wrapperRef.current?.contains(event.target as Node)) setOpen(false);

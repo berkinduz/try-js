@@ -24,6 +24,33 @@ for (const { action, source } of [
   });
 }
 
+test("Share does not interrupt a keyboard choice made as the menu opens", async ({ page }) => {
+  await page.goto("/");
+  const share = page.getByRole("button", { name: "Share", exact: true });
+  const opening = await share.evaluateHandle((button) => ({
+    firstActionWasFocused: new Promise<boolean>((resolve) => {
+      const wrapper = button.parentElement!;
+      const observer = new MutationObserver(() => {
+        const actions = [...wrapper.querySelectorAll<HTMLButtonElement>(".playground-share-menu button")];
+        const exportAction = actions.find((action) => action.textContent === "Export as image");
+        if (!exportAction) return;
+        observer.disconnect();
+        const firstActionWasFocused = document.activeElement === actions[0];
+        exportAction.focus();
+        resolve(firstActionWasFocused);
+      });
+      observer.observe(wrapper, { childList: true, subtree: true });
+    }),
+  }));
+
+  await share.press("Enter");
+  const firstActionWasFocused = await opening.evaluate((state) => state.firstActionWasFocused);
+  await opening.dispose();
+  expect(firstActionWasFocused).toBe(true);
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("dialog", { name: "Export as Image" }).getByRole("button", { name: "Close" })).toBeFocused();
+});
+
 test("the PNG dialog keeps keyboard focus inside and restores the Share button on dismissal", async ({ page }) => {
   await page.goto("/");
   await editor(page).fill('console.log("image focus")');
