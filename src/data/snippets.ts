@@ -2,12 +2,12 @@ import type { Language } from "../state/editor";
 import type { PlaygroundState } from "../utils/playground.ts";
 import { NEW_EXAMPLE_CATEGORIES } from "./example-definitions.ts";
 
-export interface SnippetSection {
+interface SnippetSection {
   heading: string;
   body: string;
 }
 
-export interface SnippetFaq {
+interface SnippetFaq {
   question: string;
   answer: string;
 }
@@ -52,7 +52,7 @@ export function getAllSnippets(): Snippet[] {
   return SNIPPET_CATEGORIES.flatMap(c => c.snippets);
 }
 
-export const SNIPPET_CATEGORIES: SnippetCategory[] = [
+const SNIPPET_CATEGORIES: SnippetCategory[] = [
   ...NEW_EXAMPLE_CATEGORIES,
   {
     name: "JS Fundamentals",

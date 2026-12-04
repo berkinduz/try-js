@@ -5,7 +5,7 @@ import type { PlaygroundState } from "./playground.ts";
 const { compressToEncodedURIComponent: compress, decompressFromEncodedURIComponent: decompress } = LZString;
 const MAX_URL_LENGTH = 4000;
 const MAX_HASH_LENGTH = 100_000;
-export type SharedState = PlaygroundState;
+type SharedState = PlaygroundState;
 
 /** Versioned URLs remain compatible with existing JS/TS and Web links. */
 export function encodeToHash(value: SharedState): string {

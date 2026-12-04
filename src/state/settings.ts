@@ -34,9 +34,6 @@ function loadEditorFont(): EditorFontId {
 }
 
 export const autoRunDelay = signal<number>(loadSetting("autoRunDelay", AUTO_RUN_DELAY));
-export const fontSize = signal<number>(loadSetting("fontSize", 14));
-export const tabSize = signal<number>(loadSetting("tabSize", 2));
-export const wordWrap = signal<boolean>(loadSetting("wordWrap", false));
 export const splitRatio = signal<number>(loadSetting("splitRatio", DEFAULT_SPLIT_RATIO));
 export const editorFont = signal<EditorFontId>(loadEditorFont());
 export const vimEnabled = signal(loadSetting<boolean>("vimEnabled", false) === true);
@@ -52,11 +49,6 @@ function applyEditorFontToDocument() {
   if (font) document.documentElement.style.setProperty("--editor-font", font.fontFamily);
 }
 if (typeof document !== "undefined") applyEditorFontToDocument();
-
-export function setFontSize(val: number) {
-  fontSize.value = val;
-  saveSetting("fontSize", val);
-}
 
 export function setSplitRatio(val: number) {
   splitRatio.value = val;

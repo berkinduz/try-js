@@ -4,7 +4,7 @@ import { tags } from "@lezer/highlight";
 import type { Extension } from "@codemirror/state";
 
 import type { SyntaxThemeId, UiTheme } from "../../data/themes";
-export { SYNTAX_THEMES, getUiModeForSyntax, DEFAULT_DARK_SYNTAX, DEFAULT_LIGHT_SYNTAX } from "../../data/themes";
+export { SYNTAX_THEMES, getUiModeForSyntax } from "../../data/themes";
 export type { SyntaxThemeId, UiTheme } from "../../data/themes";
 
 // ============================================

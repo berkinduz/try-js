@@ -2,7 +2,7 @@ import { parsePlayground } from "./playground.ts";
 import type { PlaygroundState } from "./playground.ts";
 
 export const LIBRARY_KEY = "tryjs:playgrounds:v1";
-export const MAX_SAVED_PLAYGROUNDS = 50;
+const MAX_SAVED_PLAYGROUNDS = 50;
 export const MAX_BACKUP_BYTES = 2_000_000;
 type LibraryStorage = Pick<Storage, "getItem" | "setItem">;
 

@@ -44,7 +44,7 @@ export function createTypeProject(compiler: TypeScript, libraries: Map<string, s
   };
 }
 
-export type TypeProject = ReturnType<typeof createTypeProject>;
+type TypeProject = ReturnType<typeof createTypeProject>;
 
 export function packageRequests(source: string): { name: string; version?: string }[] {
   const requests = new Map<string, { name: string; version?: string }>();

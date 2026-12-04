@@ -11,7 +11,7 @@ import { playgroundSurface, playgroundText, samePlayground } from "../utils/play
 import type { PlaygroundState } from "../utils/playground";
 import { trackEvent } from "../utils/analytics";
 
-export type PlaygroundTransition = { kind: "open"; id: string } | { kind: "close" } | { kind: "recover" };
+type PlaygroundTransition = { kind: "open"; id: string } | { kind: "close" } | { kind: "recover" };
 export type PlaygroundDialog =
   | { kind: "browse" }
   | { kind: "save" | "copy"; next?: PlaygroundTransition }
@@ -39,7 +39,7 @@ export const hasPendingSavedChanges = computed(() => {
 });
 export const canSavePlayground = computed(() => Boolean(activePlayground.value || playgroundText(capturePlayground()).trim()));
 
-export function refreshPlaygrounds(): boolean {
+function refreshPlaygrounds(): boolean {
   if (isEmbed) return false;
   try {
     savedPlaygrounds.value = readLibrary(window.localStorage).sort((a, b) => b.updatedAt - a.updatedAt);

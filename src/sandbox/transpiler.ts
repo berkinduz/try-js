@@ -9,7 +9,7 @@ export interface TranspileResult {
   sourceMap?: TransformResult["sourceMap"];
 }
 
-export interface TranspileError {
+interface TranspileError {
   code: null;
   error: string;
   location?: SourcePosition;

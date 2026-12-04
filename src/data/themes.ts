@@ -30,8 +30,3 @@ const syntaxThemeById = Object.fromEntries(
 export function getUiModeForSyntax(id: SyntaxThemeId): UiTheme {
   return syntaxThemeById[id].mode;
 }
-
-/** Default syntax theme when user toggles to dark. */
-export const DEFAULT_DARK_SYNTAX: SyntaxThemeId = "one-dark";
-/** Default syntax theme when user toggles to light. */
-export const DEFAULT_LIGHT_SYNTAX: SyntaxThemeId = "github-light";

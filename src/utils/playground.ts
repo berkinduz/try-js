@@ -10,7 +10,7 @@ export type PlaygroundState =
     }
   | { mode: "react"; code: string; language: "javascript"; css: string };
 
-export const MAX_PLAYGROUND_CHARS = 500_000;
+const MAX_PLAYGROUND_CHARS = 500_000;
 
 /** Copy only supported fields; imported data never becomes application state unchecked. */
 export function parsePlayground(value: unknown, maxChars = MAX_PLAYGROUND_CHARS): PlaygroundState | null {

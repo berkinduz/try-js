@@ -2,13 +2,13 @@ import { isExampleId, type ExampleId } from "../data/example-ids.ts";
 
 export type ExamplePlacement = "inline" | "gallery";
 export type ExampleAction = "loaded" | "edited" | "activated" | "opened";
-export interface ExampleActivity {
+interface ExampleActivity {
   type: "tryjs:example";
   slug: ExampleId;
   action: ExampleAction;
 }
 
-export function inlineExampleId(): ExampleId | null {
+function inlineExampleId(): ExampleId | null {
   if (
     typeof window === "undefined" ||
     window.parent === window ||

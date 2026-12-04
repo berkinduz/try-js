@@ -13,8 +13,6 @@ import type { SyntaxThemeId } from "../components/Editor/themes";
 import {
   SYNTAX_THEMES,
   getUiModeForSyntax,
-  DEFAULT_DARK_SYNTAX,
-  DEFAULT_LIGHT_SYNTAX,
 } from "../components/Editor/themes";
 import { decodeFromHash } from "../utils/share";
 import { trackEvent } from "../utils/analytics";
@@ -26,14 +24,14 @@ import { clearGalleryExample } from "../utils/example-context";
 import type { SavedPlayground } from "../utils/library";
 
 export type { Language, AppMode } from "../utils/playground";
-export type Theme = "light" | "dark";
+type Theme = "light" | "dark";
 export type WebTab = "html" | "css" | "js";
 
 // Check URL hash for shared code (takes priority over localStorage)
 const sharedState = decodeFromHash(window.location.hash);
 const isEmbed = window.location.pathname.replace(/\/+$/, "") === "/embed";
-export const ACTIVE_PLAYGROUNDS_KEY = "tryjs:active-playgrounds:v1";
-export const SAVED_WORKSPACE_KEY = "tryjs:saved-workspace:v1";
+const ACTIVE_PLAYGROUNDS_KEY = "tryjs:active-playgrounds:v1";
+const SAVED_WORKSPACE_KEY = "tryjs:saved-workspace:v1";
 export const PREVIOUS_PLAYGROUND_KEY = "jspark:previous-playground:v1";
 const surfaces: PlaygroundSurface[] = ["javascript", "typescript", "web", "react"];
 let sharedRecovery: PlaygroundState | null = null;
@@ -137,10 +135,6 @@ if (sharedState && !isEmbed) {
 /** Site UI theme (light/dark) derived from syntax theme so they stay in sync. */
 export const theme = computed<Theme>(() => getUiModeForSyntax(syntaxTheme.value));
 
-export const fileExtension = computed(() =>
-  language.value === "typescript" ? ".ts" : ".js"
-);
-
 export function setLanguage(lang: Language) {
   if (lang === language.value) return;
   clearGalleryExample();
@@ -161,13 +155,6 @@ if (getStoredLanguage() === "typescript") preloadTypeScript();
 
 export function setCode(newCode: string) {
   code.value = newCode;
-}
-
-/** Toggle between light and dark: switches to default syntax theme for the other mode. */
-export function toggleTheme() {
-  const nextSyntax =
-    theme.value === "dark" ? DEFAULT_LIGHT_SYNTAX : DEFAULT_DARK_SYNTAX;
-  setSyntaxTheme(nextSyntax);
 }
 
 export function setSyntaxTheme(id: SyntaxThemeId) {

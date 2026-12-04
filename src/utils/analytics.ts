@@ -14,7 +14,7 @@ import type { ExampleAction, ExamplePlacement } from "./example-context";
 
 type EventProps = Record<string, string | number | boolean>;
 
-export type AnalyticsSurface = "javascript" | "typescript" | "web" | "react";
+type AnalyticsSurface = "javascript" | "typescript" | "web" | "react";
 export type RunTrigger = "auto" | "manual";
 export type UsageQuestionPlacement = "statusbar" | "invite";
 

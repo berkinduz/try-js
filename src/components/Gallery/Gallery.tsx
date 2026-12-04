@@ -11,7 +11,7 @@ import { ExampleSearch, useExampleSearch } from "../Snippets/ExampleSearch";
 import "../Snippets/SnippetsPage.css";
 import "./Gallery.css";
 
-export const galleryOpen = signal(false);
+const galleryOpen = signal(false);
 let opener: HTMLElement | null = null;
 export function openGallery() {
   opener =

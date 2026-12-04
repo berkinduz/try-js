@@ -75,7 +75,7 @@ export const SCREENSHOT_BACKGROUND_OPTIONS: {
   { id: "berry", label: "Berry" },
 ];
 
-export interface ScreenshotOptions {
+interface ScreenshotOptions {
   themeId: SyntaxThemeId;
   padding: ScreenshotPadding;
   frame: ScreenshotFrame;
