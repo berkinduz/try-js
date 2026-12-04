@@ -20,7 +20,6 @@ import { isCurrentLocation } from "../../sandbox/source-location";
 import type { SourceLocation } from "../../sandbox/source-location";
 import { highlightSource, sourceHighlight, revealSource } from "./source-navigation";
 import {
-  trackEmptyEditorViewed,
   trackFirstMeaningfulEdit,
   trackQuickExampleLoaded,
 } from "../../utils/analytics";
@@ -34,6 +33,7 @@ import { clearSelection } from "../../state/selection";
 import { updateEditorSelection } from "./editor-clipboard";
 import { CopyCodeButton } from "./EditorControls";
 import { EditorEmptyState } from "./EditorEmptyState";
+import type { EditorStarter } from "./editor-starters";
 import { clearGalleryExample } from "../../utils/example-context";
 import "./Editor.css";
 
@@ -45,8 +45,6 @@ export function Editor({ navigation, onRun, onStop, showRun }: {
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
-  const quickExampleRef = useRef<HTMLButtonElement>(null);
-  const [editorFocused, setEditorFocused] = useState(false);
   const [runningNotice, setRunningNotice] = useState(false);
 
   // Create editor on mount
@@ -71,14 +69,7 @@ export function Editor({ navigation, onRun, onStop, showRun }: {
 
     viewRef.current = view;
 
-    const onFocus = () => setEditorFocused(true);
-    const onBlur = () => setEditorFocused(false);
-    view.contentDOM.addEventListener("focus", onFocus);
-    view.contentDOM.addEventListener("blur", onBlur);
-
     return () => {
-      view.contentDOM.removeEventListener("focus", onFocus);
-      view.contentDOM.removeEventListener("blur", onBlur);
       view.destroy();
       viewRef.current = null;
       clearSelection();
@@ -153,7 +144,7 @@ export function Editor({ navigation, onRun, onStop, showRun }: {
   }, [navigation]);
 
   const running = isRunning.value;
-  const showPlaceholder = !code.value.trim() && !editorFocused;
+  const showPlaceholder = code.value.length === 0;
   const showExecutionControl = showRun || (running && (isLoadingModules.value || runningNotice));
 
   useEffect(() => {
@@ -165,36 +156,22 @@ export function Editor({ navigation, onRun, onStop, showRun }: {
     return () => clearTimeout(timer);
   }, [running]);
 
-  useEffect(() => {
-    const button = quickExampleRef.current;
-    if (!showPlaceholder || !button) return;
-    const surface = language.value;
-    const observer = new IntersectionObserver((entries) => {
-      if (!entries.some((entry) => entry.isIntersecting)) return;
-      trackEmptyEditorViewed(surface);
-      observer.disconnect();
-    });
-    observer.observe(button);
-    return () => observer.disconnect();
-  }, [showPlaceholder, language.value]);
-
-  const loadQuickExample = () => {
-    clearGalleryExample();
+  const loadQuickExample = (example: EditorStarter) => {
     const view = viewRef.current;
-    if (!view || view.state.doc.toString().trim()) return;
-    const declaration = language.value === "typescript" ? "const number: number" : "const number";
-    const example = declaration + " = 2;\nconsole.log(number * 3);";
-    const from = example.indexOf("2");
-    // A programmatic load must not claim the user's first meaningful edit.
+    if (!view || view.state.doc.length) return;
+    clearGalleryExample();
+    const selectedText = example.select ?? "";
+    const from = selectedText ? example.code.indexOf(selectedText) : -1;
+    // A starter load should not be counted as the first manual edit.
     view.dispatch({
-      changes: { from: 0, to: view.state.doc.length, insert: example },
-      selection: { anchor: from, head: from + 1 },
+      changes: { from: 0, insert: example.code },
+      selection: from < 0 ? { anchor: 0 } : { anchor: from, head: from + selectedText.length },
       scrollIntoView: true,
       annotations: Transaction.addToHistory.of(false),
     });
     view.focus();
     trackQuickExampleLoaded(language.value);
-    showToast("Try changing the selected number.");
+    if (from >= 0) showToast("Try changing the selected number.");
   };
 
   return (
@@ -214,8 +191,8 @@ export function Editor({ navigation, onRun, onStop, showRun }: {
         </button>}
       </div>
       <div class="editor-body">
-        {showPlaceholder && <EditorEmptyState surface={language.value} onLoad={loadQuickExample} loadRef={quickExampleRef} />}
         <div ref={containerRef} class="editor-container" />
+        {showPlaceholder && <EditorEmptyState surface={language.value} editor={viewRef} onLoad={loadQuickExample} />}
         <CopyCodeButton />
       </div>
     </div>

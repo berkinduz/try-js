@@ -33,6 +33,7 @@ import {
   highlightSpecialChars,
   keymap,
   lineNumbers,
+  placeholder,
   rectangularSelection,
   EditorView,
   ViewPlugin,
@@ -66,12 +67,21 @@ const EDITOR_LABELS: Record<ScriptLanguage | MarkupLanguage["language"], string>
   jsx: "App.jsx code editor",
 };
 
+const PLACEHOLDERS = {
+  javascript: "// Start typing — code runs as you type",
+  typescript: "// Start typing — code runs as you type",
+  html: "<!-- Start typing HTML -->",
+  jsx: "// Start typing a component",
+  css: "",
+};
+
 export function getLanguageExtension(dialect: EditorDialect): Extension {
   const language = typeof dialect === "string" ? dialect : dialect.language;
   const label = (typeof dialect === "object" ? dialect.label : undefined) ?? EDITOR_LABELS[language];
   const languageAttributes = [
     formatLanguage.of(language),
     EditorView.contentAttributes.of({ "aria-label": label }),
+    ...(PLACEHOLDERS[language] ? [placeholder(PLACEHOLDERS[language])] : []),
   ];
   if (typeof dialect === "object") return [...languageAttributes, dialect.syntax];
   return [

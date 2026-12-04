@@ -76,7 +76,7 @@ test("first-use text retains AA contrast in both interface themes", async ({ pag
   await settings.click();
   const text = [
     page.locator(".toolbar__logo--ts"),
-    page.locator(".editor-empty h2"),
+    page.locator(".editor-empty__label"),
     page.locator(".console-empty__text"),
   ];
   for (const theme of ["Dark", "Light"]) {

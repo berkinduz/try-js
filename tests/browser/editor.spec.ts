@@ -2,9 +2,9 @@ import { expect } from "@playwright/test";
 import { editor, output, shortcut, test } from "./browser-fixtures";
 import { serveReactRuntime } from "./react-runtime";
 
-test("Load example runs the first JavaScript example", async ({ page }) => {
+test("a JavaScript starter runs from the empty editor", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Load example", exact: true }).click();
+  await page.getByRole("button", { name: "Multiply a number", exact: true }).click();
   await expect(output(page).getByText("6", { exact: true })).toBeVisible();
 
   await editor(page).fill("const numbers = [2, 4];\nnumbers.map((number) => number * 10).join(', ')");
@@ -12,41 +12,48 @@ test("Load example runs the first JavaScript example", async ({ page }) => {
   await expect(output(page)).toContainText("20, 40");
 });
 
-test("the shared empty state links to examples and another mode", async ({ page }) => {
+test("the empty editor lists starters and opens the example gallery", async ({ page }) => {
   await page.goto("/");
-  const starter = page.locator(".editor-empty");
-  await expect(starter.getByRole("heading", { name: "Start with JavaScript" })).toBeVisible();
-  await expect(starter.getByRole("link", { name: "Try JavaScript", exact: true })).toHaveCount(0);
+  const starters = page.getByRole("group", { name: "Start from" });
+  await expect(page.locator(".cm-placeholder")).toHaveText("// Start typing — code runs as you type");
+  await expect(starters.getByRole("list").getByRole("button")).toHaveCount(3);
 
-  const examples = starter.getByRole("button", { name: "See examples", exact: true });
-  await examples.click();
+  const browse = starters.getByRole("button", { name: "Browse all examples", exact: true });
+  await browse.click();
   await expect(page.getByRole("dialog", { name: "Examples" })).toBeVisible();
   await page.keyboard.press("Escape");
-  await expect(examples).toBeFocused();
-
-  await starter.getByRole("link", { name: "Try TypeScript" }).click();
-  await expect(page).toHaveURL(/\/typescript$/);
-  await expect(starter.getByRole("heading", { name: "Start with TypeScript" })).toBeVisible();
+  await expect(browse).toBeFocused();
 });
 
-test("the starter hint lets a click reach the editor without loading an example", async ({ page }) => {
+test("starter rows are keyboard accessible and stay visible until the first edit", async ({ page }) => {
   await page.goto("/");
-  const hint = page.getByRole("heading", { name: "Start with JavaScript" });
-  const box = await hint.boundingBox();
-  expect(box).not.toBeNull();
-  await page.mouse.click(box!.x + box!.width / 2, box!.y + box!.height / 2);
-  await expect(editor(page)).toBeFocused();
-  await page.keyboard.insertText('console.log("typed directly");');
-  await expect(output(page)).toContainText("typed directly");
+  const code = editor(page);
+  const starters = page.getByRole("group", { name: "Start from" });
+  await code.focus();
+  await expect(starters).toBeVisible();
+  await code.press("ArrowDown");
+  await expect(starters.getByRole("button", { name: "Multiply a number" })).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await expect(starters.getByRole("button", { name: "Map an array" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(code).toBeFocused();
+  await expect(code).toContainText("numbers.map");
+  await expect(starters).toBeHidden();
+
+  await code.fill("");
+  await expect(starters).toBeVisible();
+  await code.press("Space");
+  await expect(starters).toBeHidden();
 });
 
-test("switching through the empty state preserves the TypeScript draft", async ({ page }) => {
+test("switching language preserves the TypeScript draft", async ({ page }) => {
   await page.goto("/");
-  const link = page.locator(".editor-empty").getByRole("link", { name: "Try TypeScript" });
+  const navigation = page.getByRole("navigation", { name: "Playground modes" });
+  const link = navigation.getByRole("link", { name: "TypeScript", exact: true });
   await link.click();
   const draft = 'const draft: string = "keep this";';
   await editor(page).fill(draft);
-  await page.getByRole("navigation", { name: "Playground modes" }).getByRole("link", { name: "JavaScript", exact: true }).click();
+  await navigation.getByRole("link", { name: "JavaScript", exact: true }).click();
   await link.click();
   await expect(editor(page)).toHaveText(draft);
 });

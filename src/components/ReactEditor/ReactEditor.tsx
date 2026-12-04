@@ -1,4 +1,4 @@
-import { useRef, useEffect, useState } from "preact/hooks";
+import { useRef, useEffect, useLayoutEffect } from "preact/hooks";
 import { batch } from "@preact/signals";
 import { EditorView } from "@codemirror/view";
 import { EditorState } from "@codemirror/state";
@@ -9,7 +9,7 @@ import {
   getThemeExtension,
 } from "../Editor/extensions";
 import { theme, syntaxTheme, reactCode, reactCss, reactActiveTab, setReactCode, setReactCss } from "../../state/editor";
-import { DEFAULT_REACT_CODE, DEFAULT_REACT_CSS } from "../../utils/constants";
+import type { EditorStarter } from "../Editor/editor-starters";
 import { trackFirstMeaningfulEdit } from "../../utils/analytics";
 import { embedMode } from "../../state/ui";
 import { ShareMenu } from "../Playgrounds/ShareMenu";
@@ -31,7 +31,6 @@ export function ReactEditor() {
   const cssContainerRef = useRef<HTMLDivElement>(null);
   const jsxViewRef = useRef<EditorView | null>(null);
   const cssViewRef = useRef<EditorView | null>(null);
-  const [editorFocused, setEditorFocused] = useState(false);
   const currentJsx = reactCode.value;
   const currentCss = reactCss.value;
   const activeTab = reactActiveTab.value;
@@ -40,7 +39,7 @@ export function ReactEditor() {
   const navigation = previewNavigation.react.value;
 
   // Create JSX editor on mount
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!jsxContainerRef.current) return;
 
     const view = new EditorView({
@@ -60,14 +59,7 @@ export function ReactEditor() {
 
     jsxViewRef.current = view;
 
-    const onFocus = () => setEditorFocused(true);
-    const onBlur = () => setEditorFocused(false);
-    view.contentDOM.addEventListener("focus", onFocus);
-    view.contentDOM.addEventListener("blur", onBlur);
-
     return () => {
-      view.contentDOM.removeEventListener("focus", onFocus);
-      view.contentDOM.removeEventListener("blur", onBlur);
       view.destroy();
       jsxViewRef.current = null;
       clearSelection();
@@ -75,7 +67,7 @@ export function ReactEditor() {
   }, []);
 
   // Create CSS editor on mount
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!cssContainerRef.current) return;
 
     const view = new EditorView({
@@ -152,11 +144,11 @@ export function ReactEditor() {
     cssViewRef.current?.dispatch({ effects });
   }, [theme.value, syntaxTheme.value]);
 
-  const loadStarter = () => {
-    if (reactCode.value.trim()) return;
+  const loadStarter = (example: EditorStarter) => {
+    if (reactCode.value) return;
     batch(() => {
-      setReactCode(DEFAULT_REACT_CODE);
-      if (reactCss.value === "") setReactCss(DEFAULT_REACT_CSS);
+      setReactCode(example.code);
+      if (reactCss.value === "") setReactCss(example.css ?? "");
     });
     jsxViewRef.current?.focus();
   };
@@ -185,7 +177,6 @@ export function ReactEditor() {
         <PreviewRunButton surface="react" empty={!currentJsx.trim()} />
       </div>
       <div class="preview-editor__body">
-        {currentJsx.trim() === "" && !editorFocused && activeTab === "jsx" && <EditorEmptyState surface="react" onLoad={loadStarter} />}
         <div
           ref={jsxContainerRef}
           class="preview-editor__container"
@@ -196,6 +187,7 @@ export function ReactEditor() {
           class="preview-editor__container"
           style={{ display: activeTab === "css" ? "block" : "none" }}
         />
+        {!currentJsx && activeTab === "jsx" && <EditorEmptyState surface="react" editor={jsxViewRef} onLoad={loadStarter} />}
         <CopyCodeButton />
       </div>
     </div>

@@ -1,5 +1,5 @@
 import { batch } from "@preact/signals";
-import { useRef, useEffect, useLayoutEffect, useState } from "preact/hooks";
+import { useRef, useEffect, useLayoutEffect } from "preact/hooks";
 import { EditorView } from "@codemirror/view";
 import { EditorState } from "@codemirror/state";
 import { html } from "@codemirror/lang-html";
@@ -34,7 +34,7 @@ import { previewConsoles, previewNavigation, previewSources } from "../../state/
 import { isCurrentLocation } from "../../sandbox/source-location";
 import { revealSource, sourceHighlight } from "../Editor/source-navigation";
 import { updateEditorDiagnostics } from "../Editor/diagnostics";
-import { DEFAULT_WEB_HTML, DEFAULT_WEB_CSS, DEFAULT_WEB_JS } from "../../utils/constants";
+import type { EditorStarter } from "../Editor/editor-starters";
 import "../PreviewPane/PreviewEditor.css";
 
 const TAB_LANGUAGE_MAP: Record<WebTab, EditorDialect> = {
@@ -55,7 +55,6 @@ export function WebEditor() {
   const activeTab = webActiveTab.value;
   const activeContent = getWebCode(activeTab);
   const mountedTabRef = useRef<WebTab>(activeTab);
-  const [editorFocused, setEditorFocused] = useState(false);
   const entries = previewConsoles.web.value;
   const source = previewSources.web.value;
   const navigation = previewNavigation.web.value;
@@ -83,14 +82,7 @@ export function WebEditor() {
 
     viewRef.current = view;
 
-    const onFocus = () => setEditorFocused(true);
-    const onBlur = () => setEditorFocused(false);
-    view.contentDOM.addEventListener("focus", onFocus);
-    view.contentDOM.addEventListener("blur", onBlur);
-
     return () => {
-      view.contentDOM.removeEventListener("focus", onFocus);
-      view.contentDOM.removeEventListener("blur", onBlur);
       view.destroy();
       viewRef.current = null;
       clearSelection();
@@ -146,13 +138,13 @@ export function WebEditor() {
   }, [theme.value, syntaxTheme.value]);
 
   const allEmpty = [webHtml.value, webCss.value, webJs.value].every(value => !value.trim());
-  const showPlaceholder = allEmpty && !editorFocused;
+  const showPlaceholder = activeTab === "html" && !webHtml.value && !webCss.value && !webJs.value;
 
-  const loadStarter = () => {
+  const loadStarter = (example: EditorStarter) => {
     batch(() => {
-      setWebCode("html", DEFAULT_WEB_HTML);
-      setWebCode("css", DEFAULT_WEB_CSS);
-      setWebCode("js", DEFAULT_WEB_JS);
+      setWebCode("html", example.code);
+      setWebCode("css", example.css ?? "");
+      setWebCode("js", example.script ?? "");
       setWebActiveTab("html");
     });
     viewRef.current?.focus();
@@ -187,8 +179,8 @@ export function WebEditor() {
         <PreviewRunButton surface="web" empty={allEmpty} />
       </div>
       <div class="preview-editor__body">
-        {showPlaceholder && <EditorEmptyState surface="web" onLoad={loadStarter} />}
         <div ref={containerRef} class="preview-editor__container" />
+        {showPlaceholder && <EditorEmptyState surface="web" editor={viewRef} onLoad={loadStarter} />}
         <CopyCodeButton />
       </div>
     </div>

@@ -1,53 +1,68 @@
+.cm-editor .cm-content .cm-placeholder {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--editor-gutter-fg);
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+}
+
 .editor-empty {
   position: absolute;
-  inset: 0;
+  visibility: hidden;
   z-index: 1;
-  display: grid;
-  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
-  place-items: center;
-  padding: var(--space-4);
-  text-align: center;
-  pointer-events: none;
+  inset-inline-end: var(--space-3);
+  width: max-content;
+  max-width: calc(100% - var(--space-16));
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  line-height: var(--leading-control);
 }
 
-.editor-empty__content {
+.editor-empty__label { margin-block-end: var(--space-1); }
+.editor-empty__options { margin: 0; padding: 0; list-style: none; }
+
+.editor-empty button {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-4);
-  max-height: 100%;
-  overflow: auto;
-  padding: var(--space-1);
-}
-
-.editor-empty h2 {
-  color: var(--text-primary);
-  font-size: var(--text-title);
-  font-weight: 650;
-  letter-spacing: -0.025em;
-  line-height: var(--leading-tight);
-}
-
-.editor-empty button, .editor-empty a { pointer-events: auto; }
-.editor-empty .ui-button { padding-inline: var(--space-4); }
-
-.editor-empty__links {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--space-1) var(--space-4);
-}
-
-.editor-empty__links :is(a, button) {
+  align-items: baseline;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: var(--space-6);
   padding: var(--space-1) 0;
   border: 0;
   border-radius: var(--radius-sm);
   background: transparent;
-  color: var(--text-secondary);
-  font: var(--text-sm)/var(--leading-control) var(--font-sans);
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
+  color: inherit;
+  font: inherit;
+  text-align: start;
   cursor: pointer;
 }
 
-.editor-empty__links :is(a, button):hover { color: var(--text-primary); }
+.editor-empty__options button {
+  padding-inline: var(--space-1) var(--space-2);
+  margin-inline-start: calc(-1 * var(--space-1));
+  font-family: var(--editor-font);
+}
+
+.editor-empty__name {
+  color: var(--text-primary);
+  font-weight: 550;
+  flex: none;
+}
+
+.editor-empty__description {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.editor-empty button:hover { background: var(--bg-tertiary); }
+
+.editor-empty button.editor-empty__browse {
+  display: inline-flex;
+  width: auto;
+  margin-top: var(--space-1);
+}
+
+.editor-empty__browse:hover { color: var(--text-primary); }

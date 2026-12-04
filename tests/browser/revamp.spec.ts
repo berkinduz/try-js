@@ -56,7 +56,7 @@ async function seedLibrary(page: Page) {
 
 const scenes = [
   { name: "js-empty", path: "/", async ready(page: Page) {
-    await expect(page.getByRole("heading", { name: "Start with JavaScript" })).toBeVisible();
+    await expect(page.getByRole("group", { name: "Start from" })).toBeVisible();
     await expect(output(page)).toContainText("No output yet");
   } },
   { name: "js-error", path: "/", async ready(page: Page) {
@@ -93,7 +93,7 @@ const scenes = [
     await expect(page.getByRole("list", { name: "Saved playgrounds" }).getByRole("listitem")).toHaveCount(6);
   } },
   { name: "share", path: "/", async ready(page: Page) {
-    await page.getByRole("button", { name: "Load example", exact: true }).click();
+    await page.getByRole("button", { name: "Multiply a number", exact: true }).click();
     await expect(output(page)).toContainText("6");
     await page.getByRole("button", { name: "Share options", exact: true }).click();
     await expect(page.getByRole("button", { name: "Copy selection link", exact: true })).toBeVisible();
