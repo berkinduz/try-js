@@ -11,6 +11,7 @@ export interface ExecutionError {
   lineno?: number;
   colno?: number;
   errorName?: string;
+  evalError?: boolean;
 }
 
 /** Keep the existing REPL evaluation, with the expression's original coordinates. */
@@ -114,6 +115,13 @@ if (typeof __jspark_result !== "undefined") {
     }
     if (error.filename === scriptName || error.filename === expressionName) {
       const position = originalPosition(error.filename, error.lineno!, error.colno!);
+      if (position) return position;
+    }
+    // WebKit hides the filename in an opaque frame. Trust its coordinates only
+    // when the bootstrap caught the error at the top-level eval boundary.
+    if (!module && error.evalError && !error.filename &&
+        /^eval code@\r?\neval@\[native code\]\r?\n@about:srcdoc:\d+:\d+$/.test(error.stack ?? "")) {
+      const position = originalPosition(scriptName, error.lineno!, error.colno!);
       if (position) return position;
     }
     if (error.errorName === "SyntaxError") return syntaxErrorPosition(source);

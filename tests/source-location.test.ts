@@ -92,6 +92,14 @@ test("V8 and Firefox async stack frames are mapped, preferring the stack to eval
   ]) assert.deepEqual(execution.locate({ stack, filename: "tryjs-run-7.js", lineno: 1, colno: 1 }), { line: 2, column: 3 });
 });
 
+test("WebKit native coordinates map only from the known top-level eval frame", () => {
+  const execution = prepare('const name = "example line";\nthrow new Error(name);');
+  const stack = "eval code@\neval@[native code]\n@about:srcdoc:180:11";
+  assert.deepEqual(execution.locate({ stack, evalError: true, lineno: 3, colno: 16 }), { line: 2, column: 16 });
+  assert.equal(execution.locate({ stack, lineno: 3, colno: 16 }), undefined);
+  assert.equal(execution.locate({ stack: `eval code@\neval@[native code]\n${stack}`, evalError: true, lineno: 3, colno: 16 }), undefined);
+});
+
 test("an npm stack maps the nearest user call site, and dependency-only stacks have no jump", () => {
   const execution = prepare('import { parse } from "example";\nparse(null);');
   assert.deepEqual(execution.locate({ stack: "Error: package\n    at https://esm.sh/example.js:4:8\n    at tryjs-run-7.js:3:23" }), { line: 2, column: 1 });

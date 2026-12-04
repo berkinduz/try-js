@@ -16,14 +16,16 @@ test("manual Run consumes the pending automatic execution for that edit", async 
   await expect(output(page)).toContainText("next edit");
 });
 
-test("runtime errors report a verified source line or explain the missing location", async ({ page, browserName }) => {
+test("a direct runtime error jumps from the mobile console to verified source", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   await editor(page).fill('const name = "source example";\nthrow new Error(name);');
+  await page.getByRole("button", { name: "Console", exact: true }).click();
   await expect(output(page)).toContainText("source example");
   const location = page.getByRole("button", { name: /^Go to line 2, column / });
-  const unavailable = output(page).getByText(/Source location is unavailable/);
-  if (browserName === "webkit") await expect(location.or(unavailable)).toBeVisible();
-  else await expect(location).toBeVisible();
+  await location.click();
+  await expect(editor(page)).toBeFocused();
+  await expect(page.locator(".cm-activeLine")).toContainText("throw new Error(name);");
 });
 
 test("replacing a workspace disposes its runner and its pending output", async ({ page }) => {

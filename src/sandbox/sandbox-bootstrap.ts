@@ -186,6 +186,7 @@ export const SANDBOX_BOOTSTRAP = `
         source: "jspark",
         type: "error",
         errorType: "error",
+        evalError: true,
         errorName: err && err.name,
         message: err && err.message || String(err),
         stack: err && err.stack,

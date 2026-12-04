@@ -69,6 +69,7 @@ export function readExecutionMessage(
       stack: typeof data.stack === "string" ? data.stack : undefined,
       filename: typeof data.filename === "string" ? data.filename : undefined,
       errorName: typeof data.errorName === "string" ? data.errorName : undefined,
+      evalError: data.evalError === true,
       lineno: isCount(data.lineno) ? data.lineno : undefined,
       colno: isCount(data.colno) ? data.colno : undefined,
     };
