@@ -10,13 +10,15 @@ test("Share controls stay clickable over the editor completion list", async ({ p
   await share.click();
   await expect(page.getByRole("button", { name: "Copy link", exact: true })).toBeFocused();
 
-  const completion = page.locator(".cm-tooltip-autocomplete").getByText("AbortSignal", { exact: true });
+  const popup = page.locator(".cm-tooltip-autocomplete");
+  const completion = popup.getByText("AbortSignal", { exact: true });
   await codeEditor.press("Control+Space");
   await expect(completion).toBeVisible();
   await page.getByRole("button", { name: "Copy embed code", exact: true }).click({ timeout: 3_000 });
   await expect(share).toHaveAttribute("aria-expanded", "false");
 
-  await codeEditor.press("Control+Space");
+  await expect(popup).toBeHidden();
+  await codeEditor.fill("AbortSign");
   await completion.click();
-  await expect(codeEditor).toContainText("AbortSignal");
+  await expect(codeEditor).toHaveText("AbortSignal");
 });
