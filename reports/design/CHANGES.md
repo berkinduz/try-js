@@ -244,3 +244,9 @@ Kaynak taramasında 0 işaret, canlı taramada 455 inceleme işareti var. Doğru
 Buy Me a Coffee, Settings panelinin en altındaki destek widget’ına taşındı. Widget mevcut destek sayfasını yeni sekmede açıyor. Tıklamalar, mevcut `support_clicked` olayında `placement=settings` olarak ölçülebilir. JavaScript sarı, TypeScript mavi, Web turuncu ve React camgöbeği vurgusunu kullanıyor. Alt çizgi seçili modda ve seçili dosyada görünüyor. [Settings](screens/follow-up/1440-light-settings.webp) · [Mod sekmeleri](screens/follow-up/workspace-tabs.webp)
 
 Bu düzenlemeler yerel önizlemeye hazır. Chromium ve WebKit toplam 168 test, Node 181 test geçti. Ayarlar açıkken iki temada axe ihlali görülmedi. 375×400 px görünümde destek widget’ına kaydırarak ulaşılabildi ve Escape odağı Ayarlar düğmesine döndürdü. [Yerel kontroller](raw/follow-up/local-review.json) · [Playwright](raw/follow-up/local-review-playwright.log) · [Derleme](raw/follow-up/local-review-check.log)
+
+### Yerel önizleme · Boş editörde doğrudan yazma
+
+Tek örnek bağlantısı, kullanıcının alıştığı başlangıç seçeneklerini kaldırmıştı. Orijinal ortalanmış yerleşim ve dört kısayol geri geldi. Hızlı örnek ile kısayolların zemini saydam. Üstteki kısa ipucu önce yazmaya davet ediyor. İpucuna veya örnek kodun üzerine tıklamak editörü odaklıyor. TypeScript kısayolu varsa mevcut taslağı açıyor. Örnekler penceresi Escape ile kapatılınca odak açan düğmeye dönüyor. [Orijinal görünüm](screens/before/1440-dark/home.webp) · [Koyu tema](screens/follow-up/1440-dark-transparent-starter.png) · [Açık tema](screens/follow-up/1440-light-transparent-starter.png)
+
+Chromium ve WebKit’te 174 tarayıcı testi geçti. Son yerleşim ayarından sonra 26 ilgili tarayıcı testi yeniden geçti. İki temada 375, 1024, 1280, 1440 ve 1920 px genişlikler, doğrudan editör odağı ve WCAG 2.2 AA axe taraması doğrulandı. 181 Node testi, typecheck, lint ve derleme geçti. Firefox’un yerel Playwright süreci geçici profilini açamadı.

@@ -12,6 +12,47 @@ test("the first JavaScript example runs and updates after editing", async ({ pag
   await expect(output(page)).toContainText("20, 40");
 });
 
+test("the starter panel previews code and opens its example destinations", async ({ page }) => {
+  await page.goto("/");
+  const starter = page.locator(".editor-placeholder");
+  await expect(starter.getByRole("heading", { name: "Start typing to run code" })).toBeVisible();
+  await expect(starter.getByText("const number = 2;", { exact: false })).toBeVisible();
+
+  const examples = starter.getByRole("button", { name: /^Examples/ });
+  await examples.click();
+  await expect(page.getByRole("dialog", { name: "Examples" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(examples).toBeFocused();
+
+  await starter.getByRole("button", { name: /^Web Playground/ }).click();
+  await expect(page).toHaveURL(/\/web$/);
+});
+
+test("the starter hint lets a click reach the editor without loading an example", async ({ page }) => {
+  await page.goto("/");
+  const hint = page.getByRole("heading", { name: "Start typing to run code" });
+  const box = await hint.boundingBox();
+  expect(box).not.toBeNull();
+  await page.mouse.click(box!.x + box!.width / 2, box!.y + box!.height / 2);
+  await expect(editor(page)).toBeFocused();
+  await page.keyboard.insertText('console.log("typed directly");');
+  await expect(output(page)).toContainText("typed directly");
+});
+
+test("the TypeScript starter opens the language without replacing a draft", async ({ page }) => {
+  await page.goto("/");
+  const starter = page.locator(".editor-placeholder").getByRole("button", { name: /^TypeScript/ });
+  await expect(starter).toBeVisible();
+  await starter.click();
+  await expect(output(page)).toContainText("Object { ok, error }");
+
+  const draft = 'const draft: string = "keep this";';
+  await editor(page).fill(draft);
+  await page.getByRole("button", { name: "JavaScript", exact: true }).click();
+  await starter.click();
+  await expect(editor(page)).toHaveText(draft);
+});
+
 test("the TypeScript editor runs code with a type annotation", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "TypeScript", exact: true }).click();

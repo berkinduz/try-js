@@ -4,8 +4,8 @@ export const galleryOpen = signal(false);
 let opener: HTMLElement | null = null;
 let editorFocusRequested = false;
 
-export function openGallery() {
-  opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+export function openGallery(trigger: HTMLElement) {
+  opener = trigger;
   galleryOpen.value = true;
 }
 
