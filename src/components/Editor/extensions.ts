@@ -39,7 +39,6 @@ import type { Language } from "../../utils/playground";
 import type { SyntaxThemeId, UiTheme } from "../../data/themes";
 import { getEditorTheme } from "./themes";
 import { getCompletionSources } from "./completions";
-import { tsCompletionSource } from "../../sandbox/ts-completions";
 import { tsHoverTooltip } from "./hover";
 import { importQuickFixLinter } from "./import-quick-fixes";
 import { optionalVim } from "./vim";
@@ -68,13 +67,10 @@ export function getLanguageExtension(dialect: EditorDialect): Extension {
     EditorView.contentAttributes.of({ "aria-label": label }),
   ];
   if (typeof dialect === "object") return [...languageAttributes, dialect.syntax];
-  const sources = [...getCompletionSources(dialect),
-    (context: Parameters<typeof tsCompletionSource>[0]) => tsCompletionSource(context, dialect === "jsx"),
-  ];
   return [
     ...languageAttributes,
     javascript({ typescript: dialect === "typescript", jsx: dialect === "jsx" }),
-    ...sources.map((source) => EditorState.languageData.of(() => [{ autocomplete: source }])),
+    ...getCompletionSources(dialect).map((source) => EditorState.languageData.of(() => [{ autocomplete: source }])),
     tsHoverTooltip(dialect === "jsx"), importQuickFixLinter, lintGutter(),
   ];
 }

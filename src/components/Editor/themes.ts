@@ -36,6 +36,13 @@ function baseEditorTheme(isDark: boolean) {
       ".cm-activeLine": {
         backgroundColor: "var(--editor-active-line)",
       },
+      ".cm-lintRange-info": {
+        backgroundImage: "none",
+        color: "var(--editor-fg)",
+        textDecoration: "underline dotted var(--accent-ink)",
+        textDecorationThickness: "1.5px",
+        textUnderlineOffset: "3px",
+      },
       ".cm-selectionLayer .cm-selectionBackground": {
         backgroundColor: "var(--editor-selection) !important",
       },
@@ -95,7 +102,7 @@ function baseEditorTheme(isDark: boolean) {
         flex: "1",
       },
       ".cm-tooltip-autocomplete .cm-completionDetail": {
-        fontSize: "0.9em",
+        fontSize: "var(--text-sm)",
         fontStyle: "italic",
         marginLeft: "auto",
         overflow: "hidden",
@@ -110,74 +117,76 @@ function baseEditorTheme(isDark: boolean) {
         alignItems: "center",
         justifyContent: "center",
         fontSize: "var(--text-sm)",
-        borderRadius: "3px",
+        borderRadius: "var(--radius-sm)",
         flexShrink: "0",
-        opacity: "0.8",
       },
       ".cm-tooltip-autocomplete .cm-completionIcon-function::after": {
         content: "'ƒ'",
-        color: isDark ? "#61afef" : "#4078f2",
+        color: "var(--info)",
         fontWeight: "bold",
       },
       ".cm-tooltip-autocomplete .cm-completionIcon-method::after": {
         content: "'ƒ'",
-        color: isDark ? "#61afef" : "#4078f2",
+        color: "var(--info)",
         fontWeight: "bold",
       },
       ".cm-tooltip-autocomplete .cm-completionIcon-variable::after": {
         content: "'x'",
-        color: isDark ? "#e06c75" : "#e45649",
+        color: "var(--error)",
         fontWeight: "bold",
       },
       ".cm-tooltip-autocomplete .cm-completionIcon-property::after": {
         content: "'●'",
-        color: isDark ? "#d19a66" : "#986801",
+        color: "var(--warning)",
       },
       ".cm-tooltip-autocomplete .cm-completionIcon-keyword::after": {
         content: "'K'",
-        color: isDark ? "#c678dd" : "#a626a4",
+        color: "var(--syntax-function)",
         fontWeight: "bold",
       },
       ".cm-tooltip-autocomplete .cm-completionIcon-type::after": {
         content: "'T'",
-        color: isDark ? "#e5c07b" : "#0184bc",
+        color: "var(--react-ink)",
         fontWeight: "bold",
       },
       ".cm-tooltip-autocomplete .cm-completionIcon-class::after": {
         content: "'C'",
-        color: isDark ? "#e5c07b" : "#c18401",
+        color: "var(--warning)",
         fontWeight: "bold",
       },
       ".cm-tooltip-autocomplete .cm-completionIcon-enum::after": {
         content: "'E'",
-        color: isDark ? "#98c379" : "#50a14f",
+        color: "var(--success)",
         fontWeight: "bold",
       },
       ".cm-tooltip-autocomplete .cm-completionIcon-namespace::after": {
         content: "'N'",
-        color: isDark ? "#56b6c2" : "#0184bc",
+        color: "var(--react-ink)",
         fontWeight: "bold",
       },
       ".cm-tooltip-autocomplete .cm-completionIcon-text::after": {
         content: "'\"'",
-        color: isDark ? "#98c379" : "#50a14f",
+        color: "var(--success)",
       },
       // Snippet icon (snippet type from @codemirror/autocomplete does not have a default icon)
       ".cm-completion-snippet .cm-completionIcon::after": {
         content: "'⟩'",
-        color: isDark ? "#c678dd" : "#a626a4",
+        color: "var(--syntax-function)",
         fontWeight: "bold",
+      },
+      ".cm-tooltip-autocomplete li[aria-selected] .cm-completionIcon::after": {
+        color: "var(--on-accent)",
       },
       // Hover tooltip
       ".cm-hover-tooltip": {
         padding: "6px 10px",
         maxWidth: "500px",
-        lineHeight: "1.5",
+        lineHeight: "var(--leading-body)",
       },
       ".cm-hover-sig": {
         fontFamily: "var(--editor-font)",
         fontSize: "var(--text-ui)",
-        color: isDark ? "#61afef" : "#235bbb",
+        color: "var(--info)",
         whiteSpace: "pre-wrap",
         wordBreak: "break-word",
       },

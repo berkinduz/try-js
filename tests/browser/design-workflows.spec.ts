@@ -1,4 +1,5 @@
 import { expect } from "@playwright/test";
+import { encodeToHash } from "../../src/utils/share";
 import { editor, output, shortcut, test } from "./browser-fixtures";
 
 test("Run is available by pointer and confirms an execution without output", async ({ page }) => {
@@ -66,4 +67,33 @@ test("overflowing code in an embed can receive keyboard scroll focus", async ({ 
   await page.keyboard.press("Home");
   await page.keyboard.press("PageDown");
   await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBeGreaterThan(0);
+});
+
+test("shared TypeScript console controls fit the narrowest saved pane", async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await page.goto("/");
+  await page.getByRole("separator", { name: "Editor width" }).press("End");
+  const fragment = encodeToHash({ language: "typescript", code: "const value: number = 42;\nconsole.log(value);" });
+  await page.goto("/embed" + fragment);
+  const consolePanel = page.getByRole("region", { name: "Console", exact: true });
+  await expect(output(page)).toContainText("42");
+  await expect(consolePanel.getByRole("status")).toHaveText("1 entry");
+
+  const clear = consolePanel.getByRole("button", { name: "Clear console" });
+  await expect.poll(async () => {
+    const [control, panel] = await Promise.all([clear.boundingBox(), consolePanel.boundingBox()]);
+    return control !== null && panel !== null && control.x + control.width <= panel.x + panel.width;
+  }).toBe(true);
+  await clear.click();
+  await expect(output(page)).toContainText("No output yet");
+});
+
+test("compiler suggestions add new members without duplicating built-in ones", async ({ page }) => {
+  await page.goto("/");
+  const code = editor(page);
+  await code.fill("console.di");
+  await code.press("Control+Space");
+  const suggestions = page.getByRole("listbox", { name: "Completions" });
+  await expect(suggestions.getByText("dirxml", { exact: true })).toBeVisible();
+  await expect(suggestions.getByText("dir", { exact: true })).toHaveCount(1);
 });

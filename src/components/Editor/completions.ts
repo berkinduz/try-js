@@ -13,8 +13,10 @@ import type {
   Completion,
   CompletionContext,
   CompletionResult,
+  CompletionSource,
 } from "@codemirror/autocomplete";
 import { snippetCompletion } from "@codemirror/autocomplete";
+import { tsCompletionSource } from "../../sandbox/ts-completions";
 
 // ---------------------------------------------------------------------------
 // Snippet completions
@@ -968,7 +970,7 @@ function globalIdentifierSource(ctx: CompletionContext): CompletionResult | null
 
 type CompletionMode = "javascript" | "typescript" | "jsx";
 
-export function getCompletionSources(mode: CompletionMode) {
+export function getCompletionSources(mode: CompletionMode): CompletionSource[] {
   const isTs = mode === "typescript";
   const isJsx = mode === "jsx";
 
@@ -984,5 +986,22 @@ export function getCompletionSources(mode: CompletionMode) {
     sources.push(reactHooksSource);
   }
 
-  return sources;
+  const compilerSource: CompletionSource = async context => {
+    const result = await tsCompletionSource(context, isJsx);
+    if (!result) return null;
+
+    // Preserve the local signature and help when both sources insert the same text.
+    const localLabels = new Set<string>();
+    for (const source of sources) {
+      const local = source(context);
+      if (local?.from !== result.from || local.to !== result.to) continue;
+      for (const option of local.options) {
+        if (!option.apply || option.apply === option.label) localLabels.add(option.label);
+      }
+    }
+    const options = result.options.filter(option => !localLabels.has(option.label));
+    return options.length ? { ...result, options } : null;
+  };
+
+  return [...sources, compilerSource];
 }

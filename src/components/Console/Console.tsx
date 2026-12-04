@@ -43,14 +43,16 @@ export function Console({ currentSource, onNavigate, onRetryTypes }: {
   return (
     <section class="console-panel" aria-labelledby={titleId}>
       <div class="workspace-pane-bar console-header">
-        <h2 class="console-header__title" id={titleId}>
-          <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-            <path d="M2 3l5 4-5 4V3zm6 8h6v1H8v-1z"/>
-          </svg>
-          Console
-        </h2>
-        <span class={errors ? "console-header__activity is-error" : "console-header__activity"}
-          role="status">{status}</span>
+        <div class="console-header__summary">
+          <h2 class="console-header__title" id={titleId}>
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <path d="M2 3l5 4-5 4V3zm6 8h6v1H8v-1z"/>
+            </svg>
+            Console
+          </h2>
+          <span class={errors ? "console-header__activity is-error" : "console-header__activity"}
+            role="status">{status}</span>
+        </div>
         <button
           type="button"
           class="ui-button ui-button--quiet console-header__clear"
