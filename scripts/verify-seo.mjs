@@ -94,6 +94,7 @@ for (const path of paths) {
     const body = html.split("<body>")[1];
     const enhanced = body.replace(/<noscript>[\s\S]*?<\/noscript>/g, "");
     const noscript = body.match(/<noscript>([\s\S]*?)<\/noscript>/)?.[1] ?? "";
+    assert.doesNotMatch(html, /could not load/i, `${path}: no prerendered editor failure`);
     assert.ok(
       enhanced.includes('id="startup-skeleton"') &&
         enhanced.includes('aria-busy="true"'),

@@ -5,7 +5,7 @@ import { applySeo } from "./utils/seo";
 import { initializeAnalytics } from "./utils/analytics";
 import { initializeInterfaceTheme } from "./state/interface-theme";
 import { isInlinePlayground } from "./utils/feature-demo-context";
-import { reloadEditor } from "./utils/reload-editor";
+import { PlaygroundLoadFailure } from "./components/Playgrounds/PlaygroundLoadFailure";
 import "./index.css";
 
 initializeInterfaceTheme();
@@ -42,26 +42,24 @@ async function mountPage() {
   } else {
     const { App } = await import("./app");
     // App owns the live loading state. The prerendered skeleton has no VNode tree.
-    const startup = root.firstElementChild;
+    const prerendered = [...root.childNodes];
     root.replaceChildren();
     try {
       render(<App />, root);
     } catch (error) {
-      if (startup) root.replaceChildren(startup);
+      root.replaceChildren(...prerendered);
       throw error;
     }
   }
 }
 
 void mountPage().catch(() => {
-  const error = document.getElementById("startup-error");
-  if (!error) return; // Informational pages already have their readable HTML.
+  const startup = document.querySelector("#app > main.startup");
+  if (!startup) return; // Informational pages already have their readable HTML.
   document.getElementById("startup-skeleton")?.setAttribute("hidden", "");
   document.getElementById("startup-status")?.remove();
-  error.closest("main")?.setAttribute("aria-busy", "false");
-  error.hidden = false;
-  const reload = document.getElementById("startup-reload");
-  if (reload instanceof HTMLButtonElement) {
-    reload.addEventListener("click", () => void reloadEditor(reload));
-  }
+  const recovery = document.createElement("div");
+  startup.setAttribute("aria-busy", "false");
+  startup.append(recovery);
+  render(<PlaygroundLoadFailure />, recovery);
 });

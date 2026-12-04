@@ -114,7 +114,6 @@
   padding: var(--space-10) var(--space-6);
   line-height: var(--leading-code);
 }
-.startup__error[hidden],
 .startup__skeleton[hidden] {
   display: none;
 }

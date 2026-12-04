@@ -3,6 +3,7 @@ import { editor, output, test } from "./browser-fixtures";
 
 const vanillaBundle = /\/assets\/VanillaPlayground-[^/]+\.js$/;
 const reactBundle = /\/assets\/ReactPlayground-[^/]+\.js$/;
+const appBundle = /\/assets\/app-[^/]+\.js$/;
 
 function holdIdleCallbacks(page: Page) {
   return page.addInitScript(() => {
@@ -134,4 +135,14 @@ test("a workspace chunk failure keeps the editor and offers recovery", async ({ 
   await error.getByRole("button", { name: "Reload editor", exact: true }).click();
   await expect(page).toHaveURL(/\/web$/);
   await expect(editor(page)).toHaveAttribute("aria-label", "HTML code editor");
+});
+
+test("an initial editor shell failure renders a recovery alert", async ({ page }) => {
+  await page.route(appBundle, (route) => route.abort());
+  const response = await page.goto("/");
+  expect(await response!.text()).not.toContain("The editor could not load");
+  const alert = page.getByRole("alert").filter({ hasText: "The editor could not load" });
+  await expect(alert).toBeVisible();
+  await expect(alert.getByRole("button", { name: "Reload editor" })).toBeEnabled();
+  await expect(page.locator("#startup-skeleton")).toBeHidden();
 });
