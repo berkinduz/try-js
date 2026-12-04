@@ -45,7 +45,6 @@ export default defineConfig({
             "@codemirror/commands",
             "@codemirror/search",
             "@codemirror/lint",
-            "@codemirror/theme-one-dark",
           ],
           sucrase: ["sucrase"],
         },
