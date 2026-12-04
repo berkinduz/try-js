@@ -30,7 +30,7 @@
 .split-pane__divider::before {
   content: "";
   position: absolute;
-  inset: 0 -4px;
+  inset: 0 calc(-1 * var(--space-1));
 }
 
 .split-pane--resizing {
@@ -43,20 +43,34 @@
   background: var(--divider-hover);
 }
 
+.split-pane__divider:hover::before,
+.split-pane--resizing .split-pane__divider::before {
+  inset-inline: calc(-1 * var(--space-1-5));
+}
+
 .split-pane__divider:focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 1px;
 }
 
 .split-pane__divider-line {
-  width: 2px;
-  height: 32px;
-  border-radius: 1px;
+  width: var(--space-0-5);
+  height: var(--space-8);
+  border-radius: var(--radius-pill);
   background: var(--divider-handle);
+  transition: width 0.15s, height 0.15s, background-color 0.15s;
+  pointer-events: none;
+}
+
+.split-pane__divider:is(:hover, :focus-visible) .split-pane__divider-line,
+.split-pane--resizing .split-pane__divider-line {
+  width: var(--space-1);
+  height: var(--space-10);
+  background: var(--text-secondary);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .split-pane__divider { transition: none; }
+  .split-pane__divider, .split-pane__divider-line { transition: none; }
 }
 
 /* Mobile: vertical stack */

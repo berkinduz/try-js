@@ -7,7 +7,7 @@ export function FormatButton() {
   return (
     <button
       type="button"
-      class="format-code-button"
+      class="ui-button ui-button--quiet pane-action format-code-button"
       onClick={formatActiveEditor}
       disabled={isFormatting}
       aria-label="Format code"

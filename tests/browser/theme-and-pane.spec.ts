@@ -199,4 +199,6 @@ test("pointer dragging updates the separator value and restores it on reload", a
   expect(ratio).toBeLessThan(50);
   await page.reload();
   await expect(separator).toHaveAttribute("aria-valuenow", String(ratio));
+  await separator.dblclick();
+  await expect(separator).toHaveAttribute("aria-valuenow", "50");
 });

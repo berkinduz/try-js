@@ -1,13 +1,15 @@
 import { once } from "node:events";
 import { createServer } from "node:http";
 import { expect } from "@playwright/test";
-import { blockExternalRequests, copyFromShareMenu, editor, output, test } from "./browser-fixtures";
+import { blockExternalRequests, copyShareText, editor, output, test } from "./browser-fixtures";
 
-test("a copied share link opens its code in a fresh browser context", async ({ page, browser }) => {
+test("Share copies the link directly and opens its code in a fresh browser context", async ({ page, browser }) => {
   await page.goto("/");
   const source = 'console.log("shared code smoke")';
   await editor(page).fill(source);
-  const link = await copyFromShareMenu(page, "Copy link");
+  const link = await copyShareText(page);
+  await expect(page.getByText("Link copied", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Share options", exact: true })).toHaveAttribute("aria-expanded", "false");
 
   const recipient = await browser.newContext();
   try {
@@ -24,7 +26,7 @@ test("a copied share link opens its code in a fresh browser context", async ({ p
 test("copied iframe markup runs the playground inside a cross-origin page", async ({ page }) => {
   await page.goto("/");
   await editor(page).fill('console.log("embedded code smoke")');
-  const markup = await copyFromShareMenu(page, "Copy embed code");
+  const markup = await copyShareText(page, "Copy embed code");
 
   // A real HTTP response gives the host and the iframe the same loopback network address space.
   const host = createServer((_request, response) => {

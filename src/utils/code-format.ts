@@ -58,7 +58,9 @@ export async function formatCode(source: string, language: FormatLanguage, posit
     // HTML's script/style parsers are loaded above; unrelated tagged templates stay as written.
     embeddedLanguageFormatting: language === "html" ? "auto" : "off",
   })));
-  const formatted = results[0].formatted;
+  const formatted = /[\r\n]$/.test(source)
+    ? results[0].formatted
+    : results[0].formatted.replace(/\n+$/, "");
   const mapped = new Map(offsets.map((offset, index) => [offset,
     Math.max(0, Math.min(formatted.length, results[index].cursorOffset)),
   ]));

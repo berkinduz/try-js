@@ -10,8 +10,6 @@
   pointer-events: none;
 }
 
-.editor-wrapper > .editor-empty { inset-block-start: var(--pane-bar-height); }
-
 .editor-empty__content {
   display: flex;
   flex-direction: column;

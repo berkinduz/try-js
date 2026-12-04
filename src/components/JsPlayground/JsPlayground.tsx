@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { effect } from "@preact/signals";
 import { Editor } from "../Editor/Editor";
+import { copyActiveCode } from "../Editor/editor-clipboard";
 import { Console } from "../Console/Console";
 import { Toolbar } from "../Toolbar/Toolbar";
 import { StatusBar } from "../StatusBar/StatusBar";
@@ -115,6 +116,7 @@ export function JsPlayground() {
   // Keyboard shortcuts
   useKeyboard([
     { key: "Enter", mod: true, handler: run },
+    { key: "c", mod: true, shift: true, handler: () => void copyActiveCode() },
     ...(isEmbed ? [{ key: "s", mod: true, handler: saveDraft }] : []),
     { key: "l", mod: true, handler: () => { clearConsole(); executionTime.value = null; } },
   ]);

@@ -302,6 +302,11 @@ button:disabled {
   line-height: var(--leading-control);
 }
 
+@media (pointer: coarse) {
+  .workspace-pane-bar { min-height: var(--space-12); }
+  .workspace-pane-bar .ui-button { min-height: var(--space-11); }
+}
+
 .reading-skip {
   position: fixed;
   z-index: 10;

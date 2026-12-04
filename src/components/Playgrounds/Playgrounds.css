@@ -62,8 +62,26 @@
 .playgrounds-notice { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--space-2); margin: 0 0 var(--space-3); color: var(--text-secondary); font: var(--text-sm)/var(--leading-code) var(--font-sans); overflow-wrap: anywhere; }
 .playgrounds-notice button { padding: var(--space-0-5); border: 0; background: transparent; color: var(--text-primary); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .playgrounds-dialog .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.playground-share { position: relative; }
+.playground-share { position: relative; display: inline-flex; flex: none; }
+.playground-share > button:focus-visible { position: relative; z-index: 1; }
+.playground-share .playground-share__copy { border-start-end-radius: 0; border-end-end-radius: 0; }
+.playground-share .playground-share__toggle {
+  padding-inline: var(--space-1-5);
+  border-inline-start-color: var(--border);
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
 .playground-share-menu { position: absolute; top: calc(100% + 6px); right: 0; z-index: 60; min-width: 170px; padding: var(--space-1); border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--bg-secondary); box-shadow: var(--shadow-popover); }
+.playground-share-menu__group + .playground-share-menu__group {
+  margin-top: var(--space-1);
+  padding-top: var(--space-1);
+  border-top: 1px solid var(--border);
+}
+.playground-share-menu__group > p {
+  padding: var(--space-1) var(--space-2-5);
+  color: var(--text-secondary);
+  font: 550 var(--text-sm)/var(--leading-control) var(--font-sans);
+}
 .playground-share-menu button { display: block; width: 100%; border: 0; border-radius: var(--radius-sm); padding: var(--space-2) var(--space-2-5); background: transparent; color: var(--text-primary); font: var(--text-ui) var(--font-sans); text-align: left; white-space: nowrap; cursor: pointer; }
 .playground-share-menu button:hover { background: var(--bg-tertiary); }
 .editor-actions:has(.playground-share.is-open) { opacity: 1; }
@@ -77,8 +95,7 @@
 @media (pointer: coarse) {
   .playgrounds-trigger, .playgrounds-button, .playgrounds-more, .playgrounds-close, .playgrounds-file-action { min-height: 44px; }
   .playgrounds-more, .playgrounds-close { min-width: 44px; }
-  .editor-actions:has(.playground-share) { min-height: 48px; }
-  .playground-share > button { min-width: 44px; min-height: 44px; }
+  .playground-share > button { min-width: 44px; }
   .playground-share-menu button { min-height: 44px; }
 }
 

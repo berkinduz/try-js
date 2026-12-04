@@ -22,6 +22,11 @@ export const SYNTAX_THEMES: {
   { id: "solarized-dark", label: "Solarized Dark", mode: "dark" },
 ];
 
+export const SYNTAX_THEME_GROUPS = (["light", "dark"] as const).map((mode) => ({
+  label: mode === "light" ? "Light" : "Dark",
+  themes: SYNTAX_THEMES.filter((theme) => theme.mode === mode),
+}));
+
 const syntaxThemeById = Object.fromEntries(
   SYNTAX_THEMES.map((t) => [t.id, t]),
 ) as Record<SyntaxThemeId, (typeof SYNTAX_THEMES)[number]>;

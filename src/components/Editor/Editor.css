@@ -26,7 +26,15 @@
 
 .pane-action { flex-shrink: 0; }
 
-/* Editor container */
+/* The code and its copy overlay share the available pane height. */
+.editor-body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
 .editor-container {
   flex: 1;
   min-height: 0;

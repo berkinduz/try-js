@@ -27,6 +27,9 @@ import { embedMode } from "../../state/ui";
 import { ShareMenu } from "../Playgrounds/ShareMenu";
 import { FormatButton } from "../Editor/FormatButton";
 import { EditorEmptyState } from "../Editor/EditorEmptyState";
+import { CopyCodeButton, PreviewRunButton } from "../Editor/EditorControls";
+import { updateEditorSelection } from "../Editor/editor-clipboard";
+import { clearSelection } from "../../state/selection";
 import { previewConsoles, previewNavigation, previewSources } from "../../state/preview-console";
 import { isCurrentLocation } from "../../sandbox/source-location";
 import { revealSource, sourceHighlight } from "../Editor/source-navigation";
@@ -74,7 +77,7 @@ export function WebEditor() {
           theme.value,
           syntaxTheme.value,
           (newCode) => setWebCode(activeTabRef.current, newCode),
-          undefined,
+          updateEditorSelection,
           (before, after) => trackFirstMeaningfulEdit("web", before, after),
         )],
       }),
@@ -93,6 +96,7 @@ export function WebEditor() {
       view.contentDOM.removeEventListener("blur", onBlur);
       view.destroy();
       viewRef.current = null;
+      clearSelection();
     };
   }, []);
 
@@ -106,10 +110,11 @@ export function WebEditor() {
     const currentDoc = view.state.doc.toString();
 
     if (mountedTabRef.current !== activeTab || currentDoc !== newContent) {
+      clearSelection();
       view.setState(EditorState.create({
         doc: newContent,
         extensions: [sourceHighlight, ...createExtensions(lang, theme.value, syntaxTheme.value,
-          (newCode) => setWebCode(activeTabRef.current, newCode), undefined,
+          (newCode) => setWebCode(activeTabRef.current, newCode), updateEditorSelection,
           (before, after) => trackFirstMeaningfulEdit("web", before, after))],
       }));
       mountedTabRef.current = activeTab;
@@ -182,10 +187,12 @@ export function WebEditor() {
         ))}
         <FormatButton />
         {!embedMode.value && <ShareMenu />}
+        <PreviewRunButton surface="web" empty={allEmpty} />
       </div>
       <div class="preview-editor__body">
         {showPlaceholder && <EditorEmptyState surface="web" onLoad={loadStarter} />}
         <div ref={containerRef} class="preview-editor__container" />
+        <CopyCodeButton />
       </div>
     </div>
   );

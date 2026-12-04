@@ -32,8 +32,8 @@
 }
 
 .screenshot-title {
-  font-size: var(--text-base);
-  font-weight: 600;
+  font-size: var(--text-reading);
+  font-weight: 650;
   font-family: var(--font-sans);
   color: var(--text-primary);
   margin: 0;
@@ -125,25 +125,9 @@
   font-family: var(--font-sans);
 }
 
-.screenshot-control--toggle {
-  flex-direction: row;
-  align-items: center;
-  gap: var(--space-1-5);
-  cursor: pointer;
-  user-select: none;
-}
-
-.screenshot-control--toggle input {
-  width: 14px;
-  height: 14px;
-  accent-color: var(--text-primary);
-  cursor: pointer;
-}
-
 .screenshot-label {
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--text-secondary);
+  font: var(--text-ui)/var(--leading-control) var(--font-sans);
+  color: var(--text-primary);
 }
 
 .screenshot-select {

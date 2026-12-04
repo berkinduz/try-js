@@ -977,6 +977,29 @@ type CompletionMode = "javascript" | "typescript" | "jsx";
 
 const textNodes = new Set(["LineComment", "BlockComment", "String", "TemplateString", "RegExp", "JSXText", "JSXAttributeValue"]);
 
+function showCompletionDetails(completion: Completion): Completion {
+  const { detail: signature, info: description } = completion;
+  if (typeof description !== "string") return completion;
+  return {
+    ...completion,
+    detail: undefined,
+    info: () => {
+      const content = document.createElement("div");
+      if (signature) {
+        const code = document.createElement("code");
+        code.className = "cm-completionSignature";
+        code.textContent = signature;
+        content.append(code);
+      }
+      const help = document.createElement("p");
+      help.className = "cm-completionDescription";
+      help.textContent = description;
+      content.append(help);
+      return content;
+    },
+  };
+}
+
 function isCodePosition(ctx: CompletionContext): boolean {
   let node = syntaxTree(ctx.state).resolveInner(ctx.pos, -1);
   for (;;) {
@@ -1026,5 +1049,8 @@ export function getCompletionSources(mode: CompletionMode): CompletionSource[] {
     return options.length ? { ...result, options } : null;
   };
 
-  return [...sources, compilerSource];
+  return [...sources.map((source): CompletionSource => (context) => {
+    const result = source(context);
+    return result && { ...result, options: result.options.map(showCompletionDetails) };
+  }), compilerSource];
 }

@@ -4,11 +4,11 @@ import { formatCode, formatErrorMessage } from "../src/utils/code-format.ts";
 import type { FormatLanguage } from "../src/utils/code-format.ts";
 
 const examples: [FormatLanguage, string, string][] = [
-  ["javascript", "const answer={value:42};console.log(answer)", "const answer = { value: 42 };\nconsole.log(answer);\n"],
-  ["typescript", "const answer: number=42;const cast=<number>answer", "const answer: number = 42;\nconst cast = <number>answer;\n"],
-  ["jsx", "export default function App(){return <div className='demo'>{[1,2].map(n=><b key={n}>{n}</b>)}</div>}", "export default function App() {\n  return (\n    <div className=\"demo\">\n      {[1, 2].map((n) => (\n        <b key={n}>{n}</b>\n      ))}\n    </div>\n  );\n}\n"],
-  ["html", "<main><h1>Hello</h1><p>World</p></main>", "<main>\n  <h1>Hello</h1>\n  <p>World</p>\n</main>\n"],
-  ["css", ".demo{color:red;padding:0  10px}", ".demo {\n  color: red;\n  padding: 0 10px;\n}\n"],
+  ["javascript", "const answer={value:42};console.log(answer)", "const answer = { value: 42 };\nconsole.log(answer);"],
+  ["typescript", "const answer: number=42;const cast=<number>answer", "const answer: number = 42;\nconst cast = <number>answer;"],
+  ["jsx", "export default function App(){return <div className='demo'>{[1,2].map(n=><b key={n}>{n}</b>)}</div>}", "export default function App() {\n  return (\n    <div className=\"demo\">\n      {[1, 2].map((n) => (\n        <b key={n}>{n}</b>\n      ))}\n    </div>\n  );\n}"],
+  ["html", "<main><h1>Hello</h1><p>World</p></main>", "<main>\n  <h1>Hello</h1>\n  <p>World</p>\n</main>"],
+  ["css", ".demo{color:red;padding:0  10px}", ".demo {\n  color: red;\n  padding: 0 10px;\n}"],
 ];
 
 for (const [language, source, expected] of examples) {

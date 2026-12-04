@@ -167,9 +167,10 @@ function Help({ openShortcuts }: { openShortcuts: () => void }) {
 
 function Shortcuts() {
   const shortcuts = [
-    ...(mode.value === "js" ? [[`${modifierLabel}+Enter`, "Run code"]] : []),
+    [`${modifierLabel}+Enter`, "Run code"],
     [`${modifierLabel}+L`, "Clear console"],
     [`${modifierLabel}+S`, "Save playground"],
+    [`${modifierLabel}+Shift+C`, "Copy code"],
     [formatShortcutLabel, "Format code"],
     ["Ctrl+Space", "Show suggestions"],
     ["Tab", "Accept a suggestion"],

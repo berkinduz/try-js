@@ -1,6 +1,9 @@
 import { parser } from "@lezer/javascript";
 import { highlightCode, tagHighlighter, tags } from "@lezer/highlight";
+import { cssLanguage } from "@codemirror/lang-css";
+import { htmlLanguage } from "@codemirror/lang-html";
 import type { SyntaxThemeId } from "../data/themes";
+import type { FormatLanguage } from "./code-format";
 import { SCREENSHOT_THEMES, type ThemeColors } from "./screenshotThemes";
 
 // Maps Lezer tags to our ThemeColors keys
@@ -20,6 +23,8 @@ const screenshotHighlighter = tagHighlighter([
   { tag: tags.className, class: "className" },
   { tag: tags.regexp, class: "regexp" },
   { tag: tags.variableName, class: "variableName" },
+  { tag: tags.tagName, class: "typeName" },
+  { tag: tags.attributeName, class: "propertyName" },
 ]);
 
 interface ColoredSpan {
@@ -27,8 +32,16 @@ interface ColoredSpan {
   color: string;
 }
 
-function tokenize(code: string, colors: ThemeColors): ColoredSpan[][] {
-  const tree = parser.parse(code);
+const screenshotParsers = {
+  javascript: parser,
+  typescript: parser.configure({ dialect: "ts" }),
+  jsx: parser.configure({ dialect: "jsx" }),
+  css: cssLanguage.parser,
+  html: htmlLanguage.parser,
+};
+
+function tokenize(code: string, colors: ThemeColors, language: FormatLanguage): ColoredSpan[][] {
+  const tree = screenshotParsers[language].parse(code);
   const lines: ColoredSpan[][] = [[]];
 
   highlightCode(
@@ -140,9 +153,10 @@ function drawSafariFrame(
     ctx.fill();
   }
 
-  // URL pill — centered, wide
+  // Reserve the traffic lights' width on both sides of the centered address.
   const pillH = 30;
-  const pillW = Math.min(width * 0.6, 340);
+  const pillInset = dotStartX + (dots.length - 1) * dotGap + dotR + 16;
+  const pillW = Math.min(width - 2 * pillInset, width * 0.6, 340);
   const pillX = (width - pillW) / 2;
   const pillY = (barH - pillH) / 2;
 
@@ -237,7 +251,8 @@ function paintExportBackground(
 
 export function renderScreenshot(
   code: string,
-  options: ScreenshotOptions
+  options: ScreenshotOptions,
+  language: FormatLanguage = "javascript",
 ): HTMLCanvasElement {
   const maxDimension = 4096;
   if (code.length > 40_000 || code.split("\n", 185).length === 185) {
@@ -245,7 +260,7 @@ export function renderScreenshot(
   }
   const normalized = code.replace(/\t/g, "  ");
   const colors = SCREENSHOT_THEMES[options.themeId];
-  const lines = tokenize(normalized, colors);
+  const lines = tokenize(normalized, colors, language);
 
   const pad = PADDING_MAP[options.padding];
   const lineHeight = Math.round(options.fontSize * 1.6);

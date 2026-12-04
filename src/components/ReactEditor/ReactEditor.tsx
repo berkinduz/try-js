@@ -15,6 +15,9 @@ import { embedMode } from "../../state/ui";
 import { ShareMenu } from "../Playgrounds/ShareMenu";
 import { FormatButton } from "../Editor/FormatButton";
 import { EditorEmptyState } from "../Editor/EditorEmptyState";
+import { CopyCodeButton, PreviewRunButton } from "../Editor/EditorControls";
+import { updateEditorSelection } from "../Editor/editor-clipboard";
+import { clearSelection } from "../../state/selection";
 import { previewConsoles, previewNavigation, previewSources } from "../../state/preview-console";
 import { isCurrentLocation } from "../../sandbox/source-location";
 import { revealSource, sourceHighlight } from "../Editor/source-navigation";
@@ -48,7 +51,7 @@ export function ReactEditor() {
           theme.value,
           syntaxTheme.value,
           (newCode) => setReactCode(newCode),
-          undefined,
+          updateEditorSelection,
           (before, after) => trackFirstMeaningfulEdit("react", before, after),
         )],
       }),
@@ -67,6 +70,7 @@ export function ReactEditor() {
       view.contentDOM.removeEventListener("blur", onBlur);
       view.destroy();
       jsxViewRef.current = null;
+      clearSelection();
     };
   }, []);
 
@@ -82,7 +86,7 @@ export function ReactEditor() {
           theme.value,
           syntaxTheme.value,
           (newCode) => setReactCss(newCode),
-          undefined,
+          updateEditorSelection,
           (before, after) => trackFirstMeaningfulEdit("react", before, after),
         ),
       }),
@@ -102,7 +106,7 @@ export function ReactEditor() {
     if (view && view.state.doc.toString() !== currentJsx) {
       view.setState(EditorState.create({
         doc: currentJsx,
-        extensions: [sourceHighlight, ...createExtensions("jsx", theme.value, syntaxTheme.value, setReactCode, undefined,
+        extensions: [sourceHighlight, ...createExtensions("jsx", theme.value, syntaxTheme.value, setReactCode, updateEditorSelection,
           (before, after) => trackFirstMeaningfulEdit("react", before, after))],
       }));
     }
@@ -111,6 +115,11 @@ export function ReactEditor() {
   useEffect(() => {
     if (jsxViewRef.current) updateEditorDiagnostics(jsxViewRef.current, entries, source);
   }, [entries, source]);
+
+  useEffect(() => {
+    const view = activeTab === "jsx" ? jsxViewRef.current : cssViewRef.current;
+    if (view) updateEditorSelection(view);
+  }, [activeTab]);
 
   useEffect(() => {
     if (activeTab !== "jsx" || !navigation || !isCurrentLocation(navigation, source)) return;
@@ -128,7 +137,7 @@ export function ReactEditor() {
     if (view && view.state.doc.toString() !== currentCss) {
       view.setState(EditorState.create({
         doc: currentCss,
-        extensions: createExtensions(cssLanguage, theme.value, syntaxTheme.value, setReactCss, undefined,
+        extensions: createExtensions(cssLanguage, theme.value, syntaxTheme.value, setReactCss, updateEditorSelection,
           (before, after) => trackFirstMeaningfulEdit("react", before, after)),
       }));
     }
@@ -173,6 +182,7 @@ export function ReactEditor() {
         </button>
         <FormatButton />
         {!embedMode.value && <ShareMenu />}
+        <PreviewRunButton surface="react" empty={!currentJsx.trim()} />
       </div>
       <div class="preview-editor__body">
         {currentJsx.trim() === "" && !editorFocused && activeTab === "jsx" && <EditorEmptyState surface="react" onLoad={loadStarter} />}
@@ -186,6 +196,7 @@ export function ReactEditor() {
           class="preview-editor__container"
           style={{ display: activeTab === "css" ? "block" : "none" }}
         />
+        <CopyCodeButton />
       </div>
     </div>
   );

@@ -5,9 +5,10 @@ import { StatusBar } from "../StatusBar/StatusBar";
 import { Toolbar } from "../Toolbar/Toolbar";
 import { saveDraft, webHtml, webCss, webJs, reactCode, reactCss } from "../../state/editor";
 import { embedMode } from "../../state/ui";
-import { previewNavigation } from "../../state/preview-console";
+import { previewNavigation, requestPreviewRun } from "../../state/preview-console";
 import { EmbedOpenLink } from "../Playgrounds/EmbedOpenLink";
 import { useKeyboard } from "../../hooks/useKeyboard";
+import { copyActiveCode } from "../Editor/editor-clipboard";
 import { MOBILE_BREAKPOINT } from "../../utils/constants";
 import { trackEvent } from "../../utils/analytics";
 
@@ -55,6 +56,8 @@ export function WebPlaygroundPage({ surface, editor, preview, clearOutput }: Pro
   }, [draftCode, draftCss, draftJs, isEmbed]);
 
   useKeyboard([
+    { key: "Enter", mod: true, handler: () => requestPreviewRun(surface) },
+    { key: "c", mod: true, shift: true, handler: () => void copyActiveCode() },
     ...(isEmbed ? [{ key: "s", mod: true, handler: saveDraft }] : []),
     { key: "l", mod: true, handler: clearOutput },
   ]);

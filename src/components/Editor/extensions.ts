@@ -115,6 +115,7 @@ function editorCompletions(automatic: boolean): Extension {
     filterStrict: true,
     maxRenderedOptions: 9,
     optionClass: completion => completion.type === "snippet" ? "cm-completion-snippet" : "",
+    positionInfo: () => ({ class: "cm-completionInfo-footer" }),
   });
 }
 

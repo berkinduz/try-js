@@ -7,10 +7,10 @@ import { readPreviewMessage } from "../../sandbox/preview-messages";
 import { sourceLocation, type SourceLocation, type SourcePosition, type SourceSnapshot } from "../../sandbox/source-location";
 import type { OutputEntry } from "../../state/console";
 import { theme } from "../../state/editor";
-import { previewRunStatus } from "../../state/preview-console";
+import { previewRunRequests, previewRunStatus } from "../../state/preview-console";
 import { embedMode } from "../../state/ui";
-import { autoRunDelay, clearConsoleOnRun } from "../../state/settings";
-import { isSuccessfulRunEligible, trackSuccessfulRun, trackEvent } from "../../utils/analytics";
+import { autoRunDelay, autoRunEnabled, clearConsoleOnRun } from "../../state/settings";
+import { isSuccessfulRunEligible, trackSuccessfulRun, trackEvent, type RunTrigger } from "../../utils/analytics";
 import { Console } from "../Console/Console";
 import { noteWorkspaceRun } from "../StatusBar/UsageFeedback";
 import "./PreviewPane.css";
@@ -37,6 +37,7 @@ function constrainHeight(height: number) {
 export function PreviewPane({ surface, empty, output, consoleOpen, source, onNavigate, buildDocument }: PreviewPaneProps) {
   const [retryCount, setRetryCount] = useState(0);
   const [preparing, setPreparing] = useState(false);
+  const [hasPreview, setHasPreview] = useState(false);
   const [finished, setFinished] = useState(false);
   const [consoleHeight, setConsoleHeight] = useState(DEFAULT_CONSOLE_HEIGHT);
   const [resizing, setResizing] = useState(false);
@@ -48,9 +49,12 @@ export function PreviewPane({ surface, empty, output, consoleOpen, source, onNav
   const bodyRef = useRef<HTMLDivElement>(null);
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const generationRef = useRef(0);
+  const request = previewRunRequests[surface].value;
+  const handledRequests = useRef({ request, retryCount });
+  const automatic = embedMode.value || autoRunEnabled.value;
   const startedAt = useRef<number | null>(null);
   const eligibleGenerationRef = useRef<number | null>(null);
-  const documentRef = useRef<{ preview: PreviewDocument; source: SourceSnapshot } | null>(null);
+  const documentRef = useRef<{ preview: PreviewDocument; source: SourceSnapshot; trigger: RunTrigger } | null>(null);
   const drag = useRef<{ pointerId: number; y: number; height: number } | null>(null);
   const consoleId = useId();
   const headingId = useId();
@@ -66,12 +70,13 @@ export function PreviewPane({ surface, empty, output, consoleOpen, source, onNav
 
   const finishRun = useCallback(() => {
     const started = startedAt.current;
-    if (!documentRef.current || started === null) return;
+    if (started === null) return;
     startedAt.current = null;
     previewRunStatus[surface].value = { running: false, duration: performance.now() - started };
   }, [surface]);
 
   useEffect(() => () => {
+    generationRef.current++;
     previewRunStatus[surface].value = { running: false, duration: null };
   }, [surface]);
 
@@ -92,7 +97,7 @@ export function PreviewPane({ surface, empty, output, consoleOpen, source, onNav
       } else if (message.type === "preview-success") {
         const eligible = eligibleGenerationRef.current === generation;
         eligibleGenerationRef.current = null;
-        trackSuccessfulRun(surface, "auto", eligible);
+        trackSuccessfulRun(surface, activeDocument.trigger, eligible);
         setFinished(true);
         finishRun();
       } else if (message.type === "error") {
@@ -120,8 +125,13 @@ export function PreviewPane({ surface, empty, output, consoleOpen, source, onNav
   }, [surface, output, finishRun]);
 
   useEffect(() => {
-    let cancelled = false;
-    const timeout = setTimeout(() => {
+    const manual = request !== handledRequests.current.request;
+    const retry = retryCount !== handledRequests.current.retryCount;
+    handledRequests.current = { request, retryCount };
+    if (!automatic && !manual && !retry) return;
+
+    const trigger = manual ? "manual" : "auto";
+    const run = () => {
       const iframe = iframeRef.current;
       if (!iframe) return;
       const generation = ++generationRef.current;
@@ -129,33 +139,50 @@ export function PreviewPane({ surface, empty, output, consoleOpen, source, onNav
       startedAt.current = empty ? null : performance.now();
       previewRunStatus[surface].value = { running: !empty, duration: null };
       if (!empty && !embedMode.peek()) noteWorkspaceRun();
-      eligibleGenerationRef.current = isSuccessfulRunEligible("auto") ? generation : null;
+      eligibleGenerationRef.current = isSuccessfulRunEligible(trigger) ? generation : null;
       output.value = clearConsoleOnRun.peek() ? [] : output.peek().map(entry => entry.previous ? entry : { ...entry, previous: true });
       setFinished(false);
       if (empty) {
         iframe.srcdoc = "";
+        setHasPreview(false);
         setPreparing(false);
         return;
       }
       const showDocument = (preview: PreviewDocument) => {
-        if (cancelled) return;
-        documentRef.current = { preview, source };
+        if (generation !== generationRef.current) return;
+        documentRef.current = { preview, source, trigger };
         iframe.srcdoc = preview.html;
+        setHasPreview(true);
         setPreparing(false);
       };
-      const result = buildDocument(generation, schemeRef.current);
-      if (result instanceof Promise) {
-        setPreparing(true);
-        void result.then(showDocument);
-      } else {
-        showDocument(result);
+      const reportFailure = (error: unknown) => {
+        if (generation !== generationRef.current) return;
+        const message = error instanceof Error ? error.message : "Could not prepare the preview.";
+        output.value = [...output.peek(), { id: ++entryId, kind: "error" as const, errorType: "error" as const,
+          category: "runtime" as const, message, timestamp: Date.now() }].slice(-500);
+        setFinished(true);
+        setPreparing(false);
+        finishRun();
+      };
+      try {
+        const result = buildDocument(generation, schemeRef.current);
+        if (result instanceof Promise) {
+          setPreparing(true);
+          void result.then(showDocument, reportFailure);
+        } else {
+          showDocument(result);
+        }
+      } catch (error) {
+        reportFailure(error);
       }
-    }, autoRunDelay.peek());
-    return () => {
-      cancelled = true;
-      clearTimeout(timeout);
     };
-  }, [output, buildDocument, source, empty, retryCount, surface]);
+    if (manual || retry) {
+      run();
+      return;
+    }
+    const timeout = setTimeout(run, autoRunDelay.peek());
+    return () => clearTimeout(timeout);
+  }, [output, buildDocument, source, empty, request, retryCount, automatic, surface, finishRun]);
 
   function startResize(event: PointerEvent & { currentTarget: HTMLDivElement }) {
     if (event.button !== 0 || drag.current) return;
@@ -200,7 +227,9 @@ export function PreviewPane({ surface, empty, output, consoleOpen, source, onNav
           </svg>
           Preview
         </h2>
-        <span class="preview-pane__activity" role="status">{preparing ? "Preparing preview…" : "Updates as you edit"}</span>
+        <span class="preview-pane__activity" role="status">
+          {preparing ? "Preparing preview…" : automatic ? "Updates as you edit" : "Manual run"}
+        </span>
         <button type="button" class="ui-button ui-button--quiet preview-pane__theme"
           role="switch" aria-label="Dark preview" aria-checked={scheme === "dark"}
           title={scheme === "dark" ? "Use light preview" : "Use dark preview"}
@@ -220,19 +249,20 @@ export function PreviewPane({ surface, empty, output, consoleOpen, source, onNav
         </button>
       </div>
       <div class={`preview-pane__body${resizing ? " preview-pane__body--resizing" : ""}`} ref={bodyRef}>
-        {empty && <div class="preview-pane__empty">
+        {!hasPreview && <div class="preview-pane__empty">
           <strong>No preview yet</strong>
-          <p>{surface === "react" ? "Write a component in App.jsx or load the starter." : "Add HTML or load the starter to see a page here."}</p>
+          <p>{!automatic && !empty ? "Choose Run to update the preview." :
+            surface === "react" ? "Write a component in App.jsx or load the starter." : "Add HTML or load the starter to see a page here."}</p>
         </div>}
         <iframe
           ref={iframeRef}
           class="preview-pane__iframe"
-          hidden={empty}
+          hidden={!hasPreview}
           sandbox="allow-scripts allow-forms"
           style={{ colorScheme: scheme }}
           onLoad={() => {
             syncScheme();
-            finishRun();
+            if (documentRef.current) finishRun();
           }}
           title={surface === "react" ? "React preview" : "Web preview"}
         />

@@ -1,7 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { syntaxTheme } from "../../state/editor";
 import { editorFont, EDITOR_FONTS } from "../../state/settings";
-import { SYNTAX_THEMES } from "../../data/themes";
+import { SYNTAX_THEME_GROUPS } from "../../data/themes";
 import type { SyntaxThemeId } from "../../data/themes";
 import {
   renderScreenshot,
@@ -51,7 +51,7 @@ export function ScreenshotModal() {
     let current = true;
     void document.fonts.ready.then(() => {
       if (!current) return;
-      const canvas = renderScreenshot(session.code, options);
+      const canvas = renderScreenshot(session.code, options, session.language);
       canvas.style.width = "auto";
       canvas.style.height = "auto";
       preview.replaceChildren(canvas);
@@ -70,7 +70,7 @@ export function ScreenshotModal() {
   };
 
   const createPng = () => new Promise<Blob>((resolve, reject) => {
-    renderScreenshot(session.code, options).toBlob((blob) => {
+    renderScreenshot(session.code, options, session.language).toBlob((blob) => {
       if (blob) resolve(blob);
       else reject(new Error("Could not encode screenshot"));
     }, "image/png");
@@ -186,10 +186,10 @@ export function ScreenshotModal() {
                   )
                 }
               >
-                {SYNTAX_THEMES.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.label}
-                  </option>
+                {SYNTAX_THEME_GROUPS.map(({ label, themes }) => (
+                  <optgroup key={label} label={label}>
+                    {themes.map(theme => <option key={theme.id} value={theme.id}>{theme.label}</option>)}
+                  </optgroup>
                 ))}
               </select>
             </label>

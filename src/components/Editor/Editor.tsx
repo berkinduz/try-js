@@ -30,7 +30,9 @@ import { showToast } from "../Toast/Toast";
 import { modifierLabel } from "../../hooks/useKeyboard";
 import { ShareMenu } from "../Playgrounds/ShareMenu";
 import { FormatButton } from "./FormatButton";
-import { setSelection, clearSelection } from "../../state/selection";
+import { clearSelection } from "../../state/selection";
+import { updateEditorSelection } from "./editor-clipboard";
+import { CopyCodeButton } from "./EditorControls";
 import { EditorEmptyState } from "./EditorEmptyState";
 import { clearGalleryExample } from "../../utils/example-context";
 import "./Editor.css";
@@ -47,16 +49,6 @@ export function Editor({ navigation, onRun, onStop, showRun }: {
   const [editorFocused, setEditorFocused] = useState(false);
   const [runningNotice, setRunningNotice] = useState(false);
 
-  const handleSelectionChange = (update: { state: EditorState }) => {
-    const { from, to } = update.state.selection.main;
-    if (from === to) {
-      clearSelection();
-      return;
-    }
-    const text = update.state.sliceDoc(from, to);
-    setSelection(text, null);
-  };
-
   // Create editor on mount
   useLayoutEffect(() => {
     if (!containerRef.current) return;
@@ -69,7 +61,7 @@ export function Editor({ navigation, onRun, onStop, showRun }: {
           theme.value,
           syntaxTheme.value,
           (newCode) => setCode(newCode),
-          handleSelectionChange,
+          updateEditorSelection,
           (before, after) =>
             trackFirstMeaningfulEdit(language.value, before, after),
         )],
@@ -127,7 +119,7 @@ export function Editor({ navigation, onRun, onStop, showRun }: {
       view.setState(EditorState.create({
         doc: code.value,
         extensions: [sourceHighlight, ...createExtensions(language.value, theme.value, syntaxTheme.value, setCode,
-          handleSelectionChange, (before, after) => trackFirstMeaningfulEdit(language.value, before, after))],
+          updateEditorSelection, (before, after) => trackFirstMeaningfulEdit(language.value, before, after))],
       }));
     }
   }, [code.value]);
@@ -207,9 +199,8 @@ export function Editor({ navigation, onRun, onStop, showRun }: {
 
   return (
     <div class="editor-wrapper">
-      {showPlaceholder && <EditorEmptyState surface={language.value} onLoad={loadQuickExample} loadRef={quickExampleRef} />}
       <div class="workspace-pane-bar editor-actions">
-        <span class="editor-actions__title">{language.value === "typescript" ? "TypeScript" : "JavaScript"}</span>
+        <span class="editor-actions__title">{language.value === "typescript" ? "main.ts" : "main.js"}</span>
         <FormatButton />
         <ShareMenu />
         {showExecutionControl && <button type="button" class={`ui-button editor-run ${running ? "" : "ui-button--primary"}`}
@@ -222,7 +213,11 @@ export function Editor({ navigation, onRun, onStop, showRun }: {
           {running ? "Stop" : "Run"}
         </button>}
       </div>
-      <div ref={containerRef} class="editor-container" />
+      <div class="editor-body">
+        {showPlaceholder && <EditorEmptyState surface={language.value} onLoad={loadQuickExample} loadRef={quickExampleRef} />}
+        <div ref={containerRef} class="editor-container" />
+        <CopyCodeButton />
+      </div>
     </div>
   );
 }

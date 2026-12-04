@@ -1,16 +1,16 @@
 import { readFile } from "node:fs/promises";
 import { expect } from "@playwright/test";
-import { blockExternalRequests, copyFromShareMenu, editor, output, test } from "./browser-fixtures";
+import { blockExternalRequests, copyShareText, editor, output, test } from "./browser-fixtures";
 
-for (const { action, source } of [
-  { action: "Copy link", source: "const number = 2;\nconsole.log(number * 3);" },
-  { action: "Copy selection link", source: "2" },
-]) {
-  test(`the quick example's ${action} opens the intended source`, async ({ page, browser }) => {
+for (const { option, source } of [
+  { option: undefined, source: "const number = 2;\nconsole.log(number * 3);" },
+  { option: "Copy selection link", source: "2" },
+] as const) {
+  test(`the quick example's ${option ?? "Share action"} opens the intended source`, async ({ page, browser }) => {
     await page.goto("/");
     await page.getByRole("button", { name: "Load example", exact: true }).click();
     await expect(output(page)).toContainText("6");
-    const link = await copyFromShareMenu(page, action);
+    const link = await copyShareText(page, option);
 
     const recipient = await browser.newContext();
     try {
@@ -26,7 +26,7 @@ for (const { action, source } of [
 
 test("Share does not interrupt a keyboard choice made as the menu opens", async ({ page }) => {
   await page.goto("/");
-  const share = page.getByRole("button", { name: "Share", exact: true });
+  const share = page.getByRole("button", { name: "Share options", exact: true });
   const opening = await share.evaluateHandle((button) => ({
     firstActionWasFocused: new Promise<boolean>((resolve) => {
       const wrapper = button.parentElement!;
@@ -51,10 +51,10 @@ test("Share does not interrupt a keyboard choice made as the menu opens", async 
   await expect(page.getByRole("dialog", { name: "Export as image" }).getByRole("button", { name: "Close" })).toBeFocused();
 });
 
-test("the PNG dialog keeps keyboard focus inside and restores the Share button on dismissal", async ({ page }) => {
+test("the PNG dialog keeps keyboard focus inside and restores Share options on dismissal", async ({ page }) => {
   await page.goto("/");
   await editor(page).fill('console.log("image focus")');
-  const share = page.getByRole("button", { name: "Share", exact: true });
+  const share = page.getByRole("button", { name: "Share options", exact: true });
   await share.click();
   await page.getByRole("button", { name: "Export as image" }).click();
 
@@ -80,7 +80,7 @@ test("the PNG dialog keeps keyboard focus inside and restores the Share button o
 test("the PNG dialog downloads a valid image after changing export options", async ({ page }) => {
   await page.goto("/");
   await editor(page).fill('console.log("image download")');
-  await page.getByRole("button", { name: "Share", exact: true }).click();
+  await page.getByRole("button", { name: "Share options", exact: true }).click();
   await page.getByRole("button", { name: "Export as image" }).click();
   await page.getByRole("combobox", { name: "Padding" }).selectOption("wide");
 
@@ -175,8 +175,12 @@ test.describe("320px touch viewport", () => {
       expect(target?.width).toBeGreaterThanOrEqual(44);
       expect(target?.height).toBeGreaterThanOrEqual(44);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
-      await share.tap();
-      await expect(page.getByRole("button", { name: "Copy link", exact: true })).toBeInViewport();
+      const options = page.getByRole("button", { name: "Share options", exact: true });
+      const toggle = await options.boundingBox();
+      expect(toggle?.width).toBeGreaterThanOrEqual(44);
+      expect(toggle?.height).toBeGreaterThanOrEqual(44);
+      await options.tap();
+      await expect(page.getByRole("button", { name: "Copy embed code", exact: true })).toBeInViewport();
     });
   }
 });

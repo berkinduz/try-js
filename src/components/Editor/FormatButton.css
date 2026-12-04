@@ -1,33 +1,6 @@
 .format-code-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   flex-shrink: 0;
-  gap: var(--space-1);
-  height: 26px;
-  padding: 0 var(--space-2);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--text-primary);
-  font-family: var(--font-sans);
-  font-size: var(--text-sm);
-  font-weight: 500;
-  line-height: var(--leading-none);
-  white-space: nowrap;
-  cursor: pointer;
+  color: var(--text-muted);
 }
 
-.format-code-button:hover:not(:disabled) {
-  background: var(--bg-tertiary);
-}
-
-.format-code-button:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
-}
-
-.format-code-button:disabled {
-  opacity: 0.65;
-  cursor: wait;
-}
+.format-code-button[aria-busy="true"] { cursor: wait; }

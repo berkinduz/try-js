@@ -96,11 +96,13 @@ export function SplitPane({ left, right }: Props) {
         role="separator"
         tabIndex={0}
         aria-label="Editor width"
+        title="Drag to resize or double-click to reset"
         aria-controls={editorId}
         aria-orientation="vertical"
         aria-valuemin={percent(min)}
         aria-valuemax={percent(max)}
         aria-valuenow={percent(ratio)}
+        onDblClick={() => setSplitRatio(0.5)}
         onKeyDown={resizeWithKeyboard}
         onPointerDown={startDrag}
         onPointerMove={moveDrag}
