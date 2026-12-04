@@ -39,7 +39,15 @@ async function mountPage() {
     render(<SnippetDetailPage slug={path.slice("/snippets/".length)} />, root);
   } else {
     const { App } = await import("./app");
-    render(<App />, root);
+    // App owns the Suspense fallback. The prerendered skeleton has no VNode tree.
+    const startup = root.firstElementChild;
+    root.replaceChildren();
+    try {
+      render(<App />, root);
+    } catch (error) {
+      if (startup) root.replaceChildren(startup);
+      throw error;
+    }
   }
 }
 

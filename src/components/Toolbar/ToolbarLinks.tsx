@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "preact/hooks";
+import { useState, useLayoutEffect, useRef } from "preact/hooks";
 import { trackSupportClick } from "../../utils/analytics";
 import "./Toolbar.css";
 
@@ -10,7 +10,7 @@ export function ToolbarLinks() {
   const menuRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!menuOpen) return;
     const handleClick = (e: MouseEvent) => {
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) {

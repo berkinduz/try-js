@@ -136,7 +136,7 @@ export function JsPlayground() {
             )}
           </button>
         </div>
-        <span class="sr-only" role="status">{status}</span>
+        <span class="sr-only" role="status" aria-label="Console activity">{status}</span>
         <div style={{ flex: 1, minHeight: 0, overflow: "hidden" }}>
           <div id={editorPanelId} hidden={mobileTab !== "editor"} style={{ height: "100%" }}>
             <Editor navigation={navigation} />

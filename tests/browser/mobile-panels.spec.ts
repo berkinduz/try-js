@@ -8,7 +8,8 @@ test("successful mobile output is signalled without leaving the code editor", as
   const editorButton = page.getByRole("button", { name: "Editor", exact: true });
   const consoleButton = page.getByRole("button", { name: "Console", exact: true });
   await editor(page).fill('console.log("mobile result")');
-  await expect(page.getByRole("status")).toHaveText("1 console entry");
+  await expect(page.getByRole("status", { name: "Console activity" })).toHaveText("1 console entry");
+  await expect(page.locator("#startup-status")).toHaveCount(0);
   await expect(editor(page)).toBeFocused();
   await expect(consoleButton).toHaveAttribute("aria-pressed", "false");
   await expect(consoleButton).toContainText("1");
