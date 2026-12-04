@@ -5,6 +5,7 @@
   --editor-gutter-bg: var(--gray-100);
   --editor-gutter-fg: var(--gray-600);
   --editor-active-line: var(--gray-100);
+  --editor-selection: color-mix(in srgb, var(--editor-fg) 18%, transparent);
   --editor-error: var(--error-light);
   --editor-warning: var(--warning-light);
 }
@@ -15,12 +16,12 @@
   --editor-gutter-bg: var(--gray-950);
   --editor-gutter-fg: var(--gray-400);
   --editor-active-line: var(--gray-900);
+  --editor-selection: color-mix(in srgb, var(--editor-fg) 22%, transparent);
   --editor-error: var(--error-dark);
   --editor-warning: var(--warning-dark);
 }
 
 [data-syntax-mode] {
-  --editor-selection: color-mix(in srgb, var(--editor-fg) 14%, transparent);
   --editor-bracket-match: color-mix(in srgb, var(--editor-fg) 10%, transparent);
   --code-bool: var(--code-number);
   --code-null: var(--code-number);

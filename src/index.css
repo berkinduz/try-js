@@ -81,9 +81,15 @@ button:disabled {
 }
 
 /* Selection */
-::selection {
+:where(:not(.cm-editor, .cm-editor *))::selection {
   background: var(--text-primary);
   color: var(--bg-primary);
+}
+
+/* Keep each syntax token's own foreground while CodeMirror draws the code selection. */
+.cm-editor::selection,
+.cm-editor ::selection {
+  color: var(--editor-token-fg, currentColor);
 }
 
 /* Embed mode */

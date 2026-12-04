@@ -84,12 +84,6 @@ function baseEditorTheme(isDark: boolean) {
       "&.cm-focused .cm-selectionLayer .cm-selectionBackground": {
         backgroundColor: "var(--editor-selection) !important",
       },
-      ".cm-content ::selection": {
-        backgroundColor: "var(--editor-selection)",
-      },
-      ".cm-line::selection, .cm-line > span::selection": {
-        backgroundColor: "var(--editor-selection)",
-      },
       ".cm-selectionMatch": {
         backgroundColor: "var(--editor-selection)",
       },
@@ -266,27 +260,35 @@ function baseEditorTheme(isDark: boolean) {
   );
 }
 
+function tokenForeground(name: string) {
+  // Highlight pseudo-elements inherit this property from the syntax mark itself.
+  return {
+    "--editor-token-fg": `var(--code-${name}, var(--editor-fg))`,
+    color: "var(--editor-token-fg)",
+  };
+}
+
 const syntaxHighlight = syntaxHighlighting(HighlightStyle.define([
-  { tag: tags.keyword, color: "var(--code-keyword, var(--editor-fg))" },
-  { tag: tags.comment, color: "var(--code-comment, var(--editor-fg))", fontStyle: "italic" },
-  { tag: tags.string, color: "var(--code-string, var(--editor-fg))" },
-  { tag: tags.number, color: "var(--code-number, var(--editor-fg))" },
-  { tag: tags.bool, color: "var(--code-bool, var(--editor-fg))" },
-  { tag: tags.null, color: "var(--code-null, var(--editor-fg))" },
-  { tag: tags.function(tags.variableName), color: "var(--code-function, var(--editor-fg))" },
-  { tag: tags.definition(tags.variableName), color: "var(--code-definition, var(--editor-fg))" },
-  { tag: tags.typeName, color: "var(--code-type-name, var(--editor-fg))" },
-  { tag: tags.propertyName, color: "var(--code-property-name, var(--editor-fg))" },
-  { tag: tags.operator, color: "var(--code-operator, var(--editor-fg))" },
-  { tag: tags.punctuation, color: "var(--code-punctuation, var(--editor-fg))" },
-  { tag: tags.className, color: "var(--code-class-name, var(--editor-fg))" },
-  { tag: tags.regexp, color: "var(--code-regexp, var(--editor-fg))" },
-  { tag: tags.tagName, color: "var(--code-tag-name, var(--editor-fg))" },
-  { tag: tags.attributeName, color: "var(--code-attribute-name, var(--editor-fg))" },
-  { tag: tags.variableName, color: "var(--code-variable-name, var(--editor-fg))" },
-  { tag: tags.atom, color: "var(--code-atom, var(--editor-fg))" },
-  { tag: tags.meta, color: "var(--code-meta, var(--editor-fg))" },
-  { tag: tags.self, color: "var(--code-self, var(--editor-fg))" },
+  { tag: tags.keyword, ...tokenForeground("keyword") },
+  { tag: tags.comment, ...tokenForeground("comment"), fontStyle: "italic" },
+  { tag: tags.string, ...tokenForeground("string") },
+  { tag: tags.number, ...tokenForeground("number") },
+  { tag: tags.bool, ...tokenForeground("bool") },
+  { tag: tags.null, ...tokenForeground("null") },
+  { tag: tags.function(tags.variableName), ...tokenForeground("function") },
+  { tag: tags.definition(tags.variableName), ...tokenForeground("definition") },
+  { tag: tags.typeName, ...tokenForeground("type-name") },
+  { tag: tags.propertyName, ...tokenForeground("property-name") },
+  { tag: tags.operator, ...tokenForeground("operator") },
+  { tag: tags.punctuation, ...tokenForeground("punctuation") },
+  { tag: tags.className, ...tokenForeground("class-name") },
+  { tag: tags.regexp, ...tokenForeground("regexp") },
+  { tag: tags.tagName, ...tokenForeground("tag-name") },
+  { tag: tags.attributeName, ...tokenForeground("attribute-name") },
+  { tag: tags.variableName, ...tokenForeground("variable-name") },
+  { tag: tags.atom, ...tokenForeground("atom") },
+  { tag: tags.meta, ...tokenForeground("meta") },
+  { tag: tags.self, ...tokenForeground("self") },
 ]));
 
 const lightEditorTheme = baseEditorTheme(false);
