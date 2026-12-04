@@ -1,0 +1,8 @@
+{
+  "emptyJavaScriptWorkerRequests": 0,
+  "afterSimpleEvaluationWorkerRequests": 0,
+  "afterSemanticCompletionWorkerRequests": 1,
+  "typescriptWorkerBytes": 6191275,
+  "saveFromFocusedEditorAt1024": true,
+  "compilerCompletionUnique": true
+}

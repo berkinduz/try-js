@@ -1,0 +1,47 @@
+[
+  {
+    "name": "JavaScript sample, live output and keyboard exit",
+    "passed": true,
+    "elapsedMs": 2073
+  },
+  {
+    "name": "Gallery loader exposes usable recovery for a replaced scratch draft",
+    "passed": true,
+    "elapsedMs": 597
+  },
+  {
+    "name": "First save by pointer, long Unicode name, rename, duplicate, export and delete Undo",
+    "passed": true,
+    "elapsedMs": 900
+  },
+  {
+    "name": "Clipboard denial exposes a one-click JSON fallback",
+    "passed": true,
+    "elapsedMs": 532
+  },
+  {
+    "name": "Pending module run can be stopped and another run succeeds",
+    "passed": true,
+    "elapsedMs": 516
+  },
+  {
+    "name": "An unsupported share link leaves the workspace reachable",
+    "passed": true,
+    "elapsedMs": 931
+  },
+  {
+    "name": "Web console drawer, clear and subsequent output",
+    "passed": true,
+    "elapsedMs": 2118
+  },
+  {
+    "name": "Reset restores a live example and return links keep the experience connected",
+    "passed": true,
+    "elapsedMs": 1513
+  },
+  {
+    "name": "Short-screen Help stays within the viewport and dismisses",
+    "passed": true,
+    "elapsedMs": 402
+  }
+]

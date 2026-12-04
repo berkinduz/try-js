@@ -968,7 +968,56 @@
   {
     "name": "js-clipboard-unavailable",
     "theme": "light",
-    "violations": [],
+    "violations": [
+      {
+        "id": "scrollable-region-focusable",
+        "impact": "serious",
+        "tags": [
+          "cat.keyboard",
+          "wcag2a",
+          "wcag211",
+          "wcag213",
+          "TTv5",
+          "TT4.a",
+          "EN-301-549",
+          "EN-9.2.1.1",
+          "EN-9.2.1.3",
+          "RGAAv4",
+          "RGAA-7.3.2"
+        ],
+        "description": "Ensure elements that have scrollable content are accessible by keyboard in Safari",
+        "help": "Scrollable region must have keyboard access",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/scrollable-region-focusable?application=playwright",
+        "nodes": [
+          {
+            "any": [
+              {
+                "id": "focusable-content",
+                "data": null,
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element should have focusable content"
+              },
+              {
+                "id": "focusable-element",
+                "data": null,
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element should be focusable"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<ul id=\"cm-ac-f6xi\" role=\"listbox\" aria-expanded=\"true\" aria-label=\"Completions\" class=\"cm-completionListIncompleteBottom\">",
+            "target": [
+              "#cm-ac-f6xi"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element should have focusable content\n  Element should be focusable"
+          }
+        ]
+      }
+    ],
     "incomplete": [
       {
         "id": "aria-valid-attr-value",
@@ -1051,6 +1100,1062 @@
         "help": "Elements must meet minimum color contrast ratio thresholds",
         "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=playwright",
         "nodes": [
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "9.8pt (13px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscured",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<div class=\"cm-tooltip-autocomplete cm-tooltip cm-tooltip-below\" style=\"position: fixed; top: 122px; left: 333.625px;\">",
+                    "target": [
+                      ".cm-tooltip-autocomplete"
+                    ]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it's partially obscured by another element"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<span class=\"cm-completionLabel\">AnalyserNode</span>",
+            "target": [
+              "#cm-ac-f6xi-7 > .cm-completionLabel"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "9.8pt (13px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscured",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<div class=\"cm-tooltip-autocomplete cm-tooltip cm-tooltip-below\" style=\"position: fixed; top: 122px; left: 333.625px;\">",
+                    "target": [
+                      ".cm-tooltip-autocomplete"
+                    ]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it's partially obscured by another element"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<span class=\"cm-completionLabel\">Animation</span>",
+            "target": [
+              "#cm-ac-f6xi-8 > .cm-completionLabel"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "9.8pt (13px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscured",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<div class=\"cm-tooltip-autocomplete cm-tooltip cm-tooltip-below\" style=\"position: fixed; top: 122px; left: 333.625px;\">",
+                    "target": [
+                      ".cm-tooltip-autocomplete"
+                    ]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it's partially obscured by another element"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<span class=\"cm-completionLabel\">AnimationEffect</span>",
+            "target": [
+              "#cm-ac-f6xi-9 > .cm-completionLabel"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "9.8pt (13px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscured",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<div class=\"cm-tooltip-autocomplete cm-tooltip cm-tooltip-below\" style=\"position: fixed; top: 122px; left: 333.625px;\">",
+                    "target": [
+                      ".cm-tooltip-autocomplete"
+                    ]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it's partially obscured by another element"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<span class=\"cm-completionLabel\">AnimationEvent</span>",
+            "target": [
+              "#cm-ac-f6xi-10 > .cm-completionLabel"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "9.8pt (13px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscured",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<div class=\"cm-tooltip-autocomplete cm-tooltip cm-tooltip-below\" style=\"position: fixed; top: 122px; left: 333.625px;\">",
+                    "target": [
+                      ".cm-tooltip-autocomplete"
+                    ]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it's partially obscured by another element"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<span class=\"cm-completionLabel\">AnimationPlaybackEvent</span>",
+            "target": [
+              "#cm-ac-f6xi-11 > .cm-completionLabel"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "9.8pt (13px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscured",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<div class=\"cm-tooltip-autocomplete cm-tooltip cm-tooltip-below\" style=\"position: fixed; top: 122px; left: 333.625px;\">",
+                    "target": [
+                      ".cm-tooltip-autocomplete"
+                    ]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it's partially obscured by another element"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<span class=\"cm-completionLabel\">AnimationTimeline</span>",
+            "target": [
+              "#cm-ac-f6xi-12 > .cm-completionLabel"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "9.8pt (13px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscured",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<div class=\"cm-tooltip-autocomplete cm-tooltip cm-tooltip-below\" style=\"position: fixed; top: 122px; left: 333.625px;\">",
+                    "target": [
+                      ".cm-tooltip-autocomplete"
+                    ]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it's partially obscured by another element"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<span class=\"cm-completionLabel\">any</span>",
+            "target": [
+              "#cm-ac-f6xi-13 > .cm-completionLabel"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "9.8pt (13px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscured",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<div class=\"cm-tooltip-autocomplete cm-tooltip cm-tooltip-below\" style=\"position: fixed; top: 122px; left: 333.625px;\">",
+                    "target": [
+                      ".cm-tooltip-autocomplete"
+                    ]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it's partially obscured by another element"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<span class=\"cm-completionLabel\">Array</span>",
+            "target": [
+              "#cm-ac-f6xi-14 > .cm-completionLabel"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "9.8pt (13px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscured",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<div class=\"cm-tooltip-autocomplete cm-tooltip cm-tooltip-below\" style=\"position: fixed; top: 122px; left: 333.625px;\">",
+                    "target": [
+                      ".cm-tooltip-autocomplete"
+                    ]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it's partially obscured by another element"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<span class=\"cm-completionLabel\">ArrayBuffer</span>",
+            "target": [
+              "#cm-ac-f6xi-15 > .cm-completionLabel"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "9.8pt (13px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscured",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<div class=\"cm-tooltip-autocomplete cm-tooltip cm-tooltip-below\" style=\"position: fixed; top: 122px; left: 333.625px;\">",
+                    "target": [
+                      ".cm-tooltip-autocomplete"
+                    ]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it's partially obscured by another element"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<span class=\"cm-completionLabel\">as</span>",
+            "target": [
+              "#cm-ac-f6xi-16 > .cm-completionLabel"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "9.8pt (13px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscured",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<div class=\"cm-tooltip-autocomplete cm-tooltip cm-tooltip-below\" style=\"position: fixed; top: 122px; left: 333.625px;\">",
+                    "target": [
+                      ".cm-tooltip-autocomplete"
+                    ]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it's partially obscured by another element"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<span class=\"cm-completionLabel\">asserts</span>",
+            "target": [
+              "#cm-ac-f6xi-17 > .cm-completionLabel"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "9.8pt (13px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscured",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<div class=\"cm-tooltip-autocomplete cm-tooltip cm-tooltip-below\" style=\"position: fixed; top: 122px; left: 333.625px;\">",
+                    "target": [
+                      ".cm-tooltip-autocomplete"
+                    ]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it's partially obscured by another element"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<span class=\"cm-completionLabel\">async</span>",
+            "target": [
+              "#cm-ac-f6xi-18 > .cm-completionLabel"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "9.8pt (13px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscured",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<div class=\"cm-tooltip-autocomplete cm-tooltip cm-tooltip-below\" style=\"position: fixed; top: 122px; left: 333.625px;\">",
+                    "target": [
+                      ".cm-tooltip-autocomplete"
+                    ]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it's partially obscured by another element"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<span class=\"cm-completionLabel\">atob</span>",
+            "target": [
+              "#cm-ac-f6xi-19 > .cm-completionLabel"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "9.8pt (13px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscured",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<div class=\"cm-tooltip-autocomplete cm-tooltip cm-tooltip-below\" style=\"position: fixed; top: 122px; left: 333.625px;\">",
+                    "target": [
+                      ".cm-tooltip-autocomplete"
+                    ]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it's partially obscured by another element"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<span class=\"cm-completionLabel\">Atomics</span>",
+            "target": [
+              "#cm-ac-f6xi-20 > .cm-completionLabel"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "9.8pt (13px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscured",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<div class=\"cm-tooltip-autocomplete cm-tooltip cm-tooltip-below\" style=\"position: fixed; top: 122px; left: 333.625px;\">",
+                    "target": [
+                      ".cm-tooltip-autocomplete"
+                    ]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it's partially obscured by another element"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<span class=\"cm-completionLabel\">Attr</span>",
+            "target": [
+              "#cm-ac-f6xi-21 > .cm-completionLabel"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "9.8pt (13px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscured",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<div class=\"cm-tooltip-autocomplete cm-tooltip cm-tooltip-below\" style=\"position: fixed; top: 122px; left: 333.625px;\">",
+                    "target": [
+                      ".cm-tooltip-autocomplete"
+                    ]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it's partially obscured by another element"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<span class=\"cm-completionLabel\">Audio</span>",
+            "target": [
+              "#cm-ac-f6xi-22 > .cm-completionLabel"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "9.8pt (13px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscured",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<div class=\"cm-tooltip-autocomplete cm-tooltip cm-tooltip-below\" style=\"position: fixed; top: 122px; left: 333.625px;\">",
+                    "target": [
+                      ".cm-tooltip-autocomplete"
+                    ]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it's partially obscured by another element"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<span class=\"cm-completionLabel\">AudioBuffer</span>",
+            "target": [
+              "#cm-ac-f6xi-23 > .cm-completionLabel"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "9.8pt (13px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscured",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<div class=\"cm-tooltip-autocomplete cm-tooltip cm-tooltip-below\" style=\"position: fixed; top: 122px; left: 333.625px;\">",
+                    "target": [
+                      ".cm-tooltip-autocomplete"
+                    ]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it's partially obscured by another element"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<span class=\"cm-completionLabel\">AudioBufferSourceNode</span>",
+            "target": [
+              "#cm-ac-f6xi-24 > .cm-completionLabel"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "9.8pt (13px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscured",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<div class=\"cm-tooltip-autocomplete cm-tooltip cm-tooltip-below\" style=\"position: fixed; top: 122px; left: 333.625px;\">",
+                    "target": [
+                      ".cm-tooltip-autocomplete"
+                    ]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it's partially obscured by another element"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<span class=\"cm-completionLabel\">AudioContext</span>",
+            "target": [
+              "#cm-ac-f6xi-25 > .cm-completionLabel"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "9.8pt (13px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscured",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<div class=\"cm-tooltip-autocomplete cm-tooltip cm-tooltip-below\" style=\"position: fixed; top: 122px; left: 333.625px;\">",
+                    "target": [
+                      ".cm-tooltip-autocomplete"
+                    ]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it's partially obscured by another element"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<span class=\"cm-completionLabel\">AudioData</span>",
+            "target": [
+              "#cm-ac-f6xi-26 > .cm-completionLabel"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "9.8pt (13px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscured",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<div class=\"cm-tooltip-autocomplete cm-tooltip cm-tooltip-below\" style=\"position: fixed; top: 122px; left: 333.625px;\">",
+                    "target": [
+                      ".cm-tooltip-autocomplete"
+                    ]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it's partially obscured by another element"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<span class=\"cm-completionLabel\">AudioDecoder</span>",
+            "target": [
+              "#cm-ac-f6xi-27 > .cm-completionLabel"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "9.8pt (13px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscured",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<div class=\"cm-tooltip-autocomplete cm-tooltip cm-tooltip-below\" style=\"position: fixed; top: 122px; left: 333.625px;\">",
+                    "target": [
+                      ".cm-tooltip-autocomplete"
+                    ]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it's partially obscured by another element"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<span class=\"cm-completionLabel\">AudioDestinationNode</span>",
+            "target": [
+              "#cm-ac-f6xi-28 > .cm-completionLabel"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "9.8pt (13px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscured",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<div class=\"cm-tooltip-autocomplete cm-tooltip cm-tooltip-below\" style=\"position: fixed; top: 122px; left: 333.625px;\">",
+                    "target": [
+                      ".cm-tooltip-autocomplete"
+                    ]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it's partially obscured by another element"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<span class=\"cm-completionLabel\">AudioEncoder</span>",
+            "target": [
+              "#cm-ac-f6xi-29 > .cm-completionLabel"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "9.8pt (13px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscured",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<div class=\"cm-tooltip-autocomplete cm-tooltip cm-tooltip-below\" style=\"position: fixed; top: 122px; left: 333.625px;\">",
+                    "target": [
+                      ".cm-tooltip-autocomplete"
+                    ]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it's partially obscured by another element"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<span class=\"cm-completionLabel\">AudioListener</span>",
+            "target": [
+              "#cm-ac-f6xi-30 > .cm-completionLabel"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "9.8pt (13px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscured",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<div class=\"cm-tooltip-autocomplete cm-tooltip cm-tooltip-below\" style=\"position: fixed; top: 122px; left: 333.625px;\">",
+                    "target": [
+                      ".cm-tooltip-autocomplete"
+                    ]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it's partially obscured by another element"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<span class=\"cm-completionLabel\">AudioNode</span>",
+            "target": [
+              "#cm-ac-f6xi-31 > .cm-completionLabel"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "9.8pt (13px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscured",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<div class=\"cm-tooltip-autocomplete cm-tooltip cm-tooltip-below\" style=\"position: fixed; top: 122px; left: 333.625px;\">",
+                    "target": [
+                      ".cm-tooltip-autocomplete"
+                    ]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it's partially obscured by another element"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<span class=\"cm-completionLabel\">AudioParam</span>",
+            "target": [
+              "#cm-ac-f6xi-32 > .cm-completionLabel"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "9.8pt (13px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscured",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<div class=\"cm-tooltip-autocomplete cm-tooltip cm-tooltip-below\" style=\"position: fixed; top: 122px; left: 333.625px;\">",
+                    "target": [
+                      ".cm-tooltip-autocomplete"
+                    ]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it's partially obscured by another element"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<span class=\"cm-completionLabel\">AudioParamMap</span>",
+            "target": [
+              "#cm-ac-f6xi-33 > .cm-completionLabel"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "9.8pt (13px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscured",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<div class=\"cm-tooltip-autocomplete cm-tooltip cm-tooltip-below\" style=\"position: fixed; top: 122px; left: 333.625px;\">",
+                    "target": [
+                      ".cm-tooltip-autocomplete"
+                    ]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it's partially obscured by another element"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<span class=\"cm-completionLabel\">AudioScheduledSourceNode</span>",
+            "target": [
+              "#cm-ac-f6xi-34 > .cm-completionLabel"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "9.8pt (13px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscured",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<div class=\"cm-tooltip-autocomplete cm-tooltip cm-tooltip-below\" style=\"position: fixed; top: 122px; left: 333.625px;\">",
+                    "target": [
+                      ".cm-tooltip-autocomplete"
+                    ]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it's partially obscured by another element"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<span class=\"cm-completionLabel\">AudioWorklet</span>",
+            "target": [
+              "#cm-ac-f6xi-35 > .cm-completionLabel"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "9.8pt (13px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscured",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<div class=\"cm-tooltip-autocomplete cm-tooltip cm-tooltip-below\" style=\"position: fixed; top: 122px; left: 333.625px;\">",
+                    "target": [
+                      ".cm-tooltip-autocomplete"
+                    ]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it's partially obscured by another element"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<span class=\"cm-completionLabel\">AudioWorkletNode</span>",
+            "target": [
+              "#cm-ac-f6xi-36 > .cm-completionLabel"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "9.8pt (13px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscured",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<div class=\"cm-tooltip-autocomplete cm-tooltip cm-tooltip-below\" style=\"position: fixed; top: 122px; left: 333.625px;\">",
+                    "target": [
+                      ".cm-tooltip-autocomplete"
+                    ]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it's partially obscured by another element"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<span class=\"cm-completionLabel\">AuthenticatorAssertionResponse</span>",
+            "target": [
+              "#cm-ac-f6xi-37 > .cm-completionLabel"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "9.8pt (13px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscured",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<div class=\"cm-tooltip-autocomplete cm-tooltip cm-tooltip-below\" style=\"position: fixed; top: 122px; left: 333.625px;\">",
+                    "target": [
+                      ".cm-tooltip-autocomplete"
+                    ]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it's partially obscured by another element"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<span class=\"cm-completionLabel\">AuthenticatorAttestationResponse</span>",
+            "target": [
+              "#cm-ac-f6xi-38 > .cm-completionLabel"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "9.8pt (13px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscured",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<div class=\"cm-tooltip-autocomplete cm-tooltip cm-tooltip-below\" style=\"position: fixed; top: 122px; left: 333.625px;\">",
+                    "target": [
+                      ".cm-tooltip-autocomplete"
+                    ]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it's partially obscured by another element"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<span class=\"cm-completionLabel\">AuthenticatorResponse</span>",
+            "target": [
+              "#cm-ac-f6xi-39 > .cm-completionLabel"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+          },
           {
             "any": [
               {
@@ -1235,6 +2340,54 @@
             "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.35 (foreground color: #ffffff, background color: #f85149, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1"
           }
         ]
+      },
+      {
+        "id": "scrollable-region-focusable",
+        "impact": "serious",
+        "tags": [
+          "cat.keyboard",
+          "wcag2a",
+          "wcag211",
+          "wcag213",
+          "TTv5",
+          "TT4.a",
+          "EN-301-549",
+          "EN-9.2.1.1",
+          "EN-9.2.1.3",
+          "RGAAv4",
+          "RGAA-7.3.2"
+        ],
+        "description": "Ensure elements that have scrollable content are accessible by keyboard in Safari",
+        "help": "Scrollable region must have keyboard access",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/scrollable-region-focusable?application=playwright",
+        "nodes": [
+          {
+            "any": [
+              {
+                "id": "focusable-content",
+                "data": null,
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element should have focusable content"
+              },
+              {
+                "id": "focusable-element",
+                "data": null,
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element should be focusable"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<ul id=\"cm-ac-sr1q\" role=\"listbox\" aria-expanded=\"true\" aria-label=\"Completions\" class=\"cm-completionListIncompleteBottom\">",
+            "target": [
+              "#cm-ac-sr1q"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element should have focusable content\n  Element should be focusable"
+          }
+        ]
       }
     ],
     "incomplete": [
@@ -1324,21 +2477,32 @@
               {
                 "id": "color-contrast",
                 "data": {
-                  "messageKey": "nonBmp"
+                  "contrastRatio": 0,
+                  "fontSize": "9.8pt (13px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscured",
+                  "expectedContrastRatio": "4.5:1"
                 },
-                "relatedNodes": [],
+                "relatedNodes": [
+                  {
+                    "html": "<div class=\"cm-tooltip-autocomplete cm-tooltip cm-tooltip-below\" style=\"position: fixed; top: 122px; left: 333.625px;\">",
+                    "target": [
+                      ".cm-tooltip-autocomplete"
+                    ]
+                  }
+                ],
                 "impact": "serious",
-                "message": "Element content contains only non-text characters"
+                "message": "Element's background color could not be determined because it's partially obscured by another element"
               }
             ],
             "all": [],
             "none": [],
             "impact": "serious",
-            "html": "<span aria-hidden=\"true\" class=\"statusbar__shortcut-icon\">⌘</span>",
+            "html": "<span class=\"cm-completionLabel\">AnalyserNode</span>",
             "target": [
-              ".statusbar__shortcut-icon"
+              "#cm-ac-sr1q-7 > .cm-completionLabel"
             ],
-            "failureSummary": "Fix any of the following:\n  Element content contains only non-text characters"
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
           },
           {
             "any": [
@@ -1346,31 +2510,31 @@
                 "id": "color-contrast",
                 "data": {
                   "contrastRatio": 0,
-                  "fontSize": "8.3pt (11px)",
+                  "fontSize": "9.8pt (13px)",
                   "fontWeight": "normal",
-                  "messageKey": "bgImage",
+                  "messageKey": "elmPartiallyObscured",
                   "expectedContrastRatio": "4.5:1"
                 },
                 "relatedNodes": [
                   {
-                    "html": "<select title=\"Editor font\" aria-label=\"Editor font\" class=\"statusbar__select\"><option value=\"geist-mono\">Geist Mono</option><option value=\"fira-code\">Fira Code</option><option value=\"jetbrains-mono\">JetBrains Mono</option></select>",
+                    "html": "<div class=\"cm-tooltip-autocomplete cm-tooltip cm-tooltip-below\" style=\"position: fixed; top: 122px; left: 333.625px;\">",
                     "target": [
-                      "select[title=\"Editor font\"]"
+                      ".cm-tooltip-autocomplete"
                     ]
                   }
                 ],
                 "impact": "serious",
-                "message": "Element's background color could not be determined due to a background image"
+                "message": "Element's background color could not be determined because it's partially obscured by another element"
               }
             ],
             "all": [],
             "none": [],
             "impact": "serious",
-            "html": "<select title=\"Editor font\" aria-label=\"Editor font\" class=\"statusbar__select\"><option value=\"geist-mono\">Geist Mono</option><option value=\"fira-code\">Fira Code</option><option value=\"jetbrains-mono\">JetBrains Mono</option></select>",
+            "html": "<span class=\"cm-completionLabel\">Animation</span>",
             "target": [
-              "select[title=\"Editor font\"]"
+              "#cm-ac-sr1q-8 > .cm-completionLabel"
             ],
-            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background image"
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
           },
           {
             "any": [
@@ -1378,159 +2542,992 @@
                 "id": "color-contrast",
                 "data": {
                   "contrastRatio": 0,
-                  "fontSize": "8.3pt (11px)",
+                  "fontSize": "9.8pt (13px)",
                   "fontWeight": "normal",
-                  "messageKey": "bgImage",
+                  "messageKey": "elmPartiallyObscured",
                   "expectedContrastRatio": "4.5:1"
                 },
                 "relatedNodes": [
                   {
-                    "html": "<select title=\"Syntax theme\" aria-label=\"Syntax theme\" class=\"statusbar__select\">",
+                    "html": "<div class=\"cm-tooltip-autocomplete cm-tooltip cm-tooltip-below\" style=\"position: fixed; top: 122px; left: 333.625px;\">",
                     "target": [
-                      "select[title=\"Syntax theme\"]"
+                      ".cm-tooltip-autocomplete"
                     ]
                   }
                 ],
                 "impact": "serious",
-                "message": "Element's background color could not be determined due to a background image"
+                "message": "Element's background color could not be determined because it's partially obscured by another element"
               }
             ],
             "all": [],
             "none": [],
             "impact": "serious",
-            "html": "<select title=\"Syntax theme\" aria-label=\"Syntax theme\" class=\"statusbar__select\">",
+            "html": "<span class=\"cm-completionLabel\">AnimationEffect</span>",
             "target": [
-              "select[title=\"Syntax theme\"]"
+              "#cm-ac-sr1q-9 > .cm-completionLabel"
             ],
-            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background image"
-          }
-        ]
-      },
-      {
-        "id": "label-content-name-mismatch",
-        "impact": "serious",
-        "tags": [
-          "cat.semantics",
-          "wcag21a",
-          "wcag253",
-          "EN-301-549",
-          "EN-9.2.5.3",
-          "RGAAv4",
-          "RGAA-6.1.5"
-        ],
-        "description": "Ensure that elements labelled through their content must have their visible text as part of their accessible name",
-        "help": "Elements must have their visible text as part of their accessible name",
-        "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/label-content-name-mismatch?application=playwright",
-        "nodes": [
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+          },
           {
             "any": [
               {
-                "id": "label-content-name-mismatch",
-                "data": null,
-                "relatedNodes": [],
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "9.8pt (13px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscured",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<div class=\"cm-tooltip-autocomplete cm-tooltip cm-tooltip-below\" style=\"position: fixed; top: 122px; left: 333.625px;\">",
+                    "target": [
+                      ".cm-tooltip-autocomplete"
+                    ]
+                  }
+                ],
                 "impact": "serious",
-                "message": "Unable to determine if the visible text is part of the accessible name"
+                "message": "Element's background color could not be determined because it's partially obscured by another element"
               }
             ],
             "all": [],
             "none": [],
             "impact": "serious",
-            "html": "<button type=\"button\" title=\"Keyboard shortcuts\" aria-label=\"Keyboard shortcuts\" class=\"statusbar__shortcut-btn\"><span aria-hidden=\"true\" class=\"statusbar__shortcut-icon\">⌘</span></button>",
+            "html": "<span class=\"cm-completionLabel\">AnimationEvent</span>",
             "target": [
-              ".statusbar__shortcut-btn"
+              "#cm-ac-sr1q-10 > .cm-completionLabel"
             ],
-            "failureSummary": "Fix any of the following:\n  Unable to determine if the visible text is part of the accessible name"
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "name": "js-resized-pane",
-    "theme": "light",
-    "violations": [],
-    "incomplete": [
-      {
-        "id": "aria-valid-attr-value",
-        "impact": "critical",
-        "tags": [
-          "cat.aria",
-          "wcag2a",
-          "wcag412",
-          "EN-301-549",
-          "EN-9.4.1.2",
-          "RGAAv4",
-          "RGAA-7.1.1"
-        ],
-        "description": "Ensure all ARIA attributes have valid values",
-        "help": "ARIA attributes must conform to valid values",
-        "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/aria-valid-attr-value?application=playwright",
-        "nodes": [
-          {
-            "any": [],
-            "all": [
-              {
-                "id": "aria-valid-attr-value",
-                "data": {
-                  "messageKey": "controlsWithinPopup",
-                  "needsReview": "aria-controls=\"playground-dialog\""
-                },
-                "relatedNodes": [],
-                "impact": "critical",
-                "message": "Unable to determine if aria-controls referenced ID exists on the page while using aria-haspopup: aria-controls=\"playground-dialog\""
-              }
-            ],
-            "none": [],
-            "impact": "critical",
-            "html": "<button id=\"playground-library\" type=\"button\" aria-haspopup=\"dialog\" aria-expanded=\"false\" aria-controls=\"playground-dialog\" class=\"playgrounds-trigger\">",
-            "target": [
-              "#playground-library"
-            ],
-            "failureSummary": "Fix all of the following:\n  Unable to determine if aria-controls referenced ID exists on the page while using aria-haspopup: aria-controls=\"playground-dialog\""
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
           },
           {
-            "any": [],
-            "all": [
+            "any": [
               {
-                "id": "aria-valid-attr-value",
+                "id": "color-contrast",
                 "data": {
-                  "messageKey": "controlsWithinPopup",
-                  "needsReview": "aria-controls=\"P0-4\""
+                  "contrastRatio": 0,
+                  "fontSize": "9.8pt (13px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscured",
+                  "expectedContrastRatio": "4.5:1"
                 },
-                "relatedNodes": [],
-                "impact": "critical",
-                "message": "Unable to determine if aria-controls referenced ID exists on the page while using aria-haspopup: aria-controls=\"P0-4\""
+                "relatedNodes": [
+                  {
+                    "html": "<div class=\"cm-tooltip-autocomplete cm-tooltip cm-tooltip-below\" style=\"position: fixed; top: 122px; left: 333.625px;\">",
+                    "target": [
+                      ".cm-tooltip-autocomplete"
+                    ]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it's partially obscured by another element"
               }
             ],
+            "all": [],
             "none": [],
-            "impact": "critical",
-            "html": "<button type=\"button\" aria-expanded=\"false\" aria-controls=\"P0-4\" aria-haspopup=\"dialog\" class=\"usage-feedback__trigger\">Help improve TryJS · 5 sec</button>",
+            "impact": "serious",
+            "html": "<span class=\"cm-completionLabel\">AnimationPlaybackEvent</span>",
             "target": [
-              ".usage-feedback__trigger"
+              "#cm-ac-sr1q-11 > .cm-completionLabel"
             ],
-            "failureSummary": "Fix all of the following:\n  Unable to determine if aria-controls referenced ID exists on the page while using aria-haspopup: aria-controls=\"P0-4\""
-          }
-        ]
-      },
-      {
-        "id": "color-contrast",
-        "impact": "serious",
-        "tags": [
-          "cat.color",
-          "wcag2aa",
-          "wcag143",
-          "TTv5",
-          "TT13.c",
-          "EN-301-549",
-          "EN-9.1.4.3",
-          "ACT",
-          "RGAAv4",
-          "RGAA-3.2.1"
-        ],
-        "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
-        "help": "Elements must meet minimum color contrast ratio thresholds",
-        "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=playwright",
-        "nodes": [
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "9.8pt (13px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscured",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<div class=\"cm-tooltip-autocomplete cm-tooltip cm-tooltip-below\" style=\"position: fixed; top: 122px; left: 333.625px;\">",
+                    "target": [
+                      ".cm-tooltip-autocomplete"
+                    ]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it's partially obscured by another element"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<span class=\"cm-completionLabel\">AnimationTimeline</span>",
+            "target": [
+              "#cm-ac-sr1q-12 > .cm-completionLabel"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "9.8pt (13px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscured",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<div class=\"cm-tooltip-autocomplete cm-tooltip cm-tooltip-below\" style=\"position: fixed; top: 122px; left: 333.625px;\">",
+                    "target": [
+                      ".cm-tooltip-autocomplete"
+                    ]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it's partially obscured by another element"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<span class=\"cm-completionLabel\">any</span>",
+            "target": [
+              "#cm-ac-sr1q-13 > .cm-completionLabel"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "9.8pt (13px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscured",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<div class=\"cm-tooltip-autocomplete cm-tooltip cm-tooltip-below\" style=\"position: fixed; top: 122px; left: 333.625px;\">",
+                    "target": [
+                      ".cm-tooltip-autocomplete"
+                    ]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it's partially obscured by another element"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<span class=\"cm-completionLabel\">Array</span>",
+            "target": [
+              "#cm-ac-sr1q-14 > .cm-completionLabel"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "9.8pt (13px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscured",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<div class=\"cm-tooltip-autocomplete cm-tooltip cm-tooltip-below\" style=\"position: fixed; top: 122px; left: 333.625px;\">",
+                    "target": [
+                      ".cm-tooltip-autocomplete"
+                    ]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it's partially obscured by another element"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<span class=\"cm-completionLabel\">ArrayBuffer</span>",
+            "target": [
+              "#cm-ac-sr1q-15 > .cm-completionLabel"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "9.8pt (13px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscured",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<div class=\"cm-tooltip-autocomplete cm-tooltip cm-tooltip-below\" style=\"position: fixed; top: 122px; left: 333.625px;\">",
+                    "target": [
+                      ".cm-tooltip-autocomplete"
+                    ]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it's partially obscured by another element"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<span class=\"cm-completionLabel\">as</span>",
+            "target": [
+              "#cm-ac-sr1q-16 > .cm-completionLabel"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "9.8pt (13px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscured",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<div class=\"cm-tooltip-autocomplete cm-tooltip cm-tooltip-below\" style=\"position: fixed; top: 122px; left: 333.625px;\">",
+                    "target": [
+                      ".cm-tooltip-autocomplete"
+                    ]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it's partially obscured by another element"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<span class=\"cm-completionLabel\">asserts</span>",
+            "target": [
+              "#cm-ac-sr1q-17 > .cm-completionLabel"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "9.8pt (13px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscured",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<div class=\"cm-tooltip-autocomplete cm-tooltip cm-tooltip-below\" style=\"position: fixed; top: 122px; left: 333.625px;\">",
+                    "target": [
+                      ".cm-tooltip-autocomplete"
+                    ]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it's partially obscured by another element"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<span class=\"cm-completionLabel\">async</span>",
+            "target": [
+              "#cm-ac-sr1q-18 > .cm-completionLabel"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "9.8pt (13px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscured",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<div class=\"cm-tooltip-autocomplete cm-tooltip cm-tooltip-below\" style=\"position: fixed; top: 122px; left: 333.625px;\">",
+                    "target": [
+                      ".cm-tooltip-autocomplete"
+                    ]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it's partially obscured by another element"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<span class=\"cm-completionLabel\">atob</span>",
+            "target": [
+              "#cm-ac-sr1q-19 > .cm-completionLabel"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "9.8pt (13px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscured",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<div class=\"cm-tooltip-autocomplete cm-tooltip cm-tooltip-below\" style=\"position: fixed; top: 122px; left: 333.625px;\">",
+                    "target": [
+                      ".cm-tooltip-autocomplete"
+                    ]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it's partially obscured by another element"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<span class=\"cm-completionLabel\">Atomics</span>",
+            "target": [
+              "#cm-ac-sr1q-20 > .cm-completionLabel"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "9.8pt (13px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscured",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<div class=\"cm-tooltip-autocomplete cm-tooltip cm-tooltip-below\" style=\"position: fixed; top: 122px; left: 333.625px;\">",
+                    "target": [
+                      ".cm-tooltip-autocomplete"
+                    ]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it's partially obscured by another element"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<span class=\"cm-completionLabel\">Attr</span>",
+            "target": [
+              "#cm-ac-sr1q-21 > .cm-completionLabel"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "9.8pt (13px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscured",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<div class=\"cm-tooltip-autocomplete cm-tooltip cm-tooltip-below\" style=\"position: fixed; top: 122px; left: 333.625px;\">",
+                    "target": [
+                      ".cm-tooltip-autocomplete"
+                    ]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it's partially obscured by another element"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<span class=\"cm-completionLabel\">Audio</span>",
+            "target": [
+              "#cm-ac-sr1q-22 > .cm-completionLabel"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "9.8pt (13px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscured",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<div class=\"cm-tooltip-autocomplete cm-tooltip cm-tooltip-below\" style=\"position: fixed; top: 122px; left: 333.625px;\">",
+                    "target": [
+                      ".cm-tooltip-autocomplete"
+                    ]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it's partially obscured by another element"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<span class=\"cm-completionLabel\">AudioBuffer</span>",
+            "target": [
+              "#cm-ac-sr1q-23 > .cm-completionLabel"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "9.8pt (13px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscured",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<div class=\"cm-tooltip-autocomplete cm-tooltip cm-tooltip-below\" style=\"position: fixed; top: 122px; left: 333.625px;\">",
+                    "target": [
+                      ".cm-tooltip-autocomplete"
+                    ]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it's partially obscured by another element"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<span class=\"cm-completionLabel\">AudioBufferSourceNode</span>",
+            "target": [
+              "#cm-ac-sr1q-24 > .cm-completionLabel"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "9.8pt (13px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscured",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<div class=\"cm-tooltip-autocomplete cm-tooltip cm-tooltip-below\" style=\"position: fixed; top: 122px; left: 333.625px;\">",
+                    "target": [
+                      ".cm-tooltip-autocomplete"
+                    ]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it's partially obscured by another element"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<span class=\"cm-completionLabel\">AudioContext</span>",
+            "target": [
+              "#cm-ac-sr1q-25 > .cm-completionLabel"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "9.8pt (13px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscured",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<div class=\"cm-tooltip-autocomplete cm-tooltip cm-tooltip-below\" style=\"position: fixed; top: 122px; left: 333.625px;\">",
+                    "target": [
+                      ".cm-tooltip-autocomplete"
+                    ]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it's partially obscured by another element"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<span class=\"cm-completionLabel\">AudioData</span>",
+            "target": [
+              "#cm-ac-sr1q-26 > .cm-completionLabel"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "9.8pt (13px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscured",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<div class=\"cm-tooltip-autocomplete cm-tooltip cm-tooltip-below\" style=\"position: fixed; top: 122px; left: 333.625px;\">",
+                    "target": [
+                      ".cm-tooltip-autocomplete"
+                    ]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it's partially obscured by another element"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<span class=\"cm-completionLabel\">AudioDecoder</span>",
+            "target": [
+              "#cm-ac-sr1q-27 > .cm-completionLabel"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "9.8pt (13px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscured",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<div class=\"cm-tooltip-autocomplete cm-tooltip cm-tooltip-below\" style=\"position: fixed; top: 122px; left: 333.625px;\">",
+                    "target": [
+                      ".cm-tooltip-autocomplete"
+                    ]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it's partially obscured by another element"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<span class=\"cm-completionLabel\">AudioDestinationNode</span>",
+            "target": [
+              "#cm-ac-sr1q-28 > .cm-completionLabel"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "9.8pt (13px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscured",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<div class=\"cm-tooltip-autocomplete cm-tooltip cm-tooltip-below\" style=\"position: fixed; top: 122px; left: 333.625px;\">",
+                    "target": [
+                      ".cm-tooltip-autocomplete"
+                    ]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it's partially obscured by another element"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<span class=\"cm-completionLabel\">AudioEncoder</span>",
+            "target": [
+              "#cm-ac-sr1q-29 > .cm-completionLabel"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "9.8pt (13px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscured",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<div class=\"cm-tooltip-autocomplete cm-tooltip cm-tooltip-below\" style=\"position: fixed; top: 122px; left: 333.625px;\">",
+                    "target": [
+                      ".cm-tooltip-autocomplete"
+                    ]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it's partially obscured by another element"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<span class=\"cm-completionLabel\">AudioListener</span>",
+            "target": [
+              "#cm-ac-sr1q-30 > .cm-completionLabel"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "9.8pt (13px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscured",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<div class=\"cm-tooltip-autocomplete cm-tooltip cm-tooltip-below\" style=\"position: fixed; top: 122px; left: 333.625px;\">",
+                    "target": [
+                      ".cm-tooltip-autocomplete"
+                    ]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it's partially obscured by another element"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<span class=\"cm-completionLabel\">AudioNode</span>",
+            "target": [
+              "#cm-ac-sr1q-31 > .cm-completionLabel"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "9.8pt (13px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscured",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<div class=\"cm-tooltip-autocomplete cm-tooltip cm-tooltip-below\" style=\"position: fixed; top: 122px; left: 333.625px;\">",
+                    "target": [
+                      ".cm-tooltip-autocomplete"
+                    ]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it's partially obscured by another element"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<span class=\"cm-completionLabel\">AudioParam</span>",
+            "target": [
+              "#cm-ac-sr1q-32 > .cm-completionLabel"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "9.8pt (13px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscured",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<div class=\"cm-tooltip-autocomplete cm-tooltip cm-tooltip-below\" style=\"position: fixed; top: 122px; left: 333.625px;\">",
+                    "target": [
+                      ".cm-tooltip-autocomplete"
+                    ]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it's partially obscured by another element"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<span class=\"cm-completionLabel\">AudioParamMap</span>",
+            "target": [
+              "#cm-ac-sr1q-33 > .cm-completionLabel"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "9.8pt (13px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscured",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<div class=\"cm-tooltip-autocomplete cm-tooltip cm-tooltip-below\" style=\"position: fixed; top: 122px; left: 333.625px;\">",
+                    "target": [
+                      ".cm-tooltip-autocomplete"
+                    ]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it's partially obscured by another element"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<span class=\"cm-completionLabel\">AudioScheduledSourceNode</span>",
+            "target": [
+              "#cm-ac-sr1q-34 > .cm-completionLabel"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "9.8pt (13px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscured",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<div class=\"cm-tooltip-autocomplete cm-tooltip cm-tooltip-below\" style=\"position: fixed; top: 122px; left: 333.625px;\">",
+                    "target": [
+                      ".cm-tooltip-autocomplete"
+                    ]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it's partially obscured by another element"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<span class=\"cm-completionLabel\">AudioWorklet</span>",
+            "target": [
+              "#cm-ac-sr1q-35 > .cm-completionLabel"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "9.8pt (13px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscured",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<div class=\"cm-tooltip-autocomplete cm-tooltip cm-tooltip-below\" style=\"position: fixed; top: 122px; left: 333.625px;\">",
+                    "target": [
+                      ".cm-tooltip-autocomplete"
+                    ]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it's partially obscured by another element"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<span class=\"cm-completionLabel\">AudioWorkletNode</span>",
+            "target": [
+              "#cm-ac-sr1q-36 > .cm-completionLabel"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "9.8pt (13px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscured",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<div class=\"cm-tooltip-autocomplete cm-tooltip cm-tooltip-below\" style=\"position: fixed; top: 122px; left: 333.625px;\">",
+                    "target": [
+                      ".cm-tooltip-autocomplete"
+                    ]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it's partially obscured by another element"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<span class=\"cm-completionLabel\">AuthenticatorAssertionResponse</span>",
+            "target": [
+              "#cm-ac-sr1q-37 > .cm-completionLabel"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "9.8pt (13px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscured",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<div class=\"cm-tooltip-autocomplete cm-tooltip cm-tooltip-below\" style=\"position: fixed; top: 122px; left: 333.625px;\">",
+                    "target": [
+                      ".cm-tooltip-autocomplete"
+                    ]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it's partially obscured by another element"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<span class=\"cm-completionLabel\">AuthenticatorAttestationResponse</span>",
+            "target": [
+              "#cm-ac-sr1q-38 > .cm-completionLabel"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "9.8pt (13px)",
+                  "fontWeight": "normal",
+                  "messageKey": "elmPartiallyObscured",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<div class=\"cm-tooltip-autocomplete cm-tooltip cm-tooltip-below\" style=\"position: fixed; top: 122px; left: 333.625px;\">",
+                    "target": [
+                      ".cm-tooltip-autocomplete"
+                    ]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it's partially obscured by another element"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<span class=\"cm-completionLabel\">AuthenticatorResponse</span>",
+            "target": [
+              "#cm-ac-sr1q-39 > .cm-completionLabel"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+          },
           {
             "any": [
               {
@@ -1870,7 +3867,7 @@
     ]
   },
   {
-    "name": "js-feedback-complete",
+    "name": "js-resized-pane",
     "theme": "light",
     "violations": [],
     "incomplete": [
@@ -1911,6 +3908,28 @@
               "#playground-library"
             ],
             "failureSummary": "Fix all of the following:\n  Unable to determine if aria-controls referenced ID exists on the page while using aria-haspopup: aria-controls=\"playground-dialog\""
+          },
+          {
+            "any": [],
+            "all": [
+              {
+                "id": "aria-valid-attr-value",
+                "data": {
+                  "messageKey": "controlsWithinPopup",
+                  "needsReview": "aria-controls=\"P0-4\""
+                },
+                "relatedNodes": [],
+                "impact": "critical",
+                "message": "Unable to determine if aria-controls referenced ID exists on the page while using aria-haspopup: aria-controls=\"P0-4\""
+              }
+            ],
+            "none": [],
+            "impact": "critical",
+            "html": "<button type=\"button\" aria-expanded=\"false\" aria-controls=\"P0-4\" aria-haspopup=\"dialog\" class=\"usage-feedback__trigger\">Help improve TryJS · 5 sec</button>",
+            "target": [
+              ".usage-feedback__trigger"
+            ],
+            "failureSummary": "Fix all of the following:\n  Unable to determine if aria-controls referenced ID exists on the page while using aria-haspopup: aria-controls=\"P0-4\""
           }
         ]
       },
@@ -2306,7 +4325,7 @@
     ]
   },
   {
-    "name": "web-starter",
+    "name": "js-feedback-complete",
     "theme": "light",
     "violations": [],
     "incomplete": [
@@ -2686,14 +4705,1339 @@
     ]
   },
   {
-    "name": "embed-typescript",
+    "name": "web-starter",
     "theme": "light",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "aria-valid-attr-value",
+        "impact": "critical",
+        "tags": [
+          "cat.aria",
+          "wcag2a",
+          "wcag412",
+          "EN-301-549",
+          "EN-9.4.1.2",
+          "RGAAv4",
+          "RGAA-7.1.1"
+        ],
+        "description": "Ensure all ARIA attributes have valid values",
+        "help": "ARIA attributes must conform to valid values",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/aria-valid-attr-value?application=playwright",
+        "nodes": [
+          {
+            "any": [],
+            "all": [
+              {
+                "id": "aria-valid-attr-value",
+                "data": {
+                  "messageKey": "controlsWithinPopup",
+                  "needsReview": "aria-controls=\"playground-dialog\""
+                },
+                "relatedNodes": [],
+                "impact": "critical",
+                "message": "Unable to determine if aria-controls referenced ID exists on the page while using aria-haspopup: aria-controls=\"playground-dialog\""
+              }
+            ],
+            "none": [],
+            "impact": "critical",
+            "html": "<button id=\"playground-library\" type=\"button\" aria-haspopup=\"dialog\" aria-expanded=\"false\" aria-controls=\"playground-dialog\" class=\"playgrounds-trigger\">",
+            "target": [
+              "#playground-library"
+            ],
+            "failureSummary": "Fix all of the following:\n  Unable to determine if aria-controls referenced ID exists on the page while using aria-haspopup: aria-controls=\"playground-dialog\""
+          }
+        ]
+      },
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "tags": [
+          "cat.color",
+          "wcag2aa",
+          "wcag143",
+          "TTv5",
+          "TT13.c",
+          "EN-301-549",
+          "EN-9.1.4.3",
+          "ACT",
+          "RGAAv4",
+          "RGAA-3.2.1"
+        ],
+        "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=playwright",
+        "nodes": [
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "messageKey": "nonBmp"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element content contains only non-text characters"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<span aria-hidden=\"true\" class=\"statusbar__shortcut-icon\">⌘</span>",
+            "target": [
+              ".statusbar__shortcut-icon"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element content contains only non-text characters"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "8.3pt (11px)",
+                  "fontWeight": "normal",
+                  "messageKey": "bgImage",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<select title=\"Editor font\" aria-label=\"Editor font\" class=\"statusbar__select\"><option value=\"geist-mono\">Geist Mono</option><option value=\"fira-code\">Fira Code</option><option value=\"jetbrains-mono\">JetBrains Mono</option></select>",
+                    "target": [
+                      "select[title=\"Editor font\"]"
+                    ]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element's background color could not be determined due to a background image"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<select title=\"Editor font\" aria-label=\"Editor font\" class=\"statusbar__select\"><option value=\"geist-mono\">Geist Mono</option><option value=\"fira-code\">Fira Code</option><option value=\"jetbrains-mono\">JetBrains Mono</option></select>",
+            "target": [
+              "select[title=\"Editor font\"]"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background image"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "8.3pt (11px)",
+                  "fontWeight": "normal",
+                  "messageKey": "bgImage",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<select title=\"Syntax theme\" aria-label=\"Syntax theme\" class=\"statusbar__select\">",
+                    "target": [
+                      "select[title=\"Syntax theme\"]"
+                    ]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element's background color could not be determined due to a background image"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<select title=\"Syntax theme\" aria-label=\"Syntax theme\" class=\"statusbar__select\">",
+            "target": [
+              "select[title=\"Syntax theme\"]"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background image"
+          }
+        ]
+      },
+      {
+        "id": "label-content-name-mismatch",
+        "impact": "serious",
+        "tags": [
+          "cat.semantics",
+          "wcag21a",
+          "wcag253",
+          "EN-301-549",
+          "EN-9.2.5.3",
+          "RGAAv4",
+          "RGAA-6.1.5"
+        ],
+        "description": "Ensure that elements labelled through their content must have their visible text as part of their accessible name",
+        "help": "Elements must have their visible text as part of their accessible name",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/label-content-name-mismatch?application=playwright",
+        "nodes": [
+          {
+            "any": [
+              {
+                "id": "label-content-name-mismatch",
+                "data": null,
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Unable to determine if the visible text is part of the accessible name"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<button type=\"button\" title=\"Keyboard shortcuts\" aria-label=\"Keyboard shortcuts\" class=\"statusbar__shortcut-btn\"><span aria-hidden=\"true\" class=\"statusbar__shortcut-icon\">⌘</span></button>",
+            "target": [
+              ".statusbar__shortcut-btn"
+            ],
+            "failureSummary": "Fix any of the following:\n  Unable to determine if the visible text is part of the accessible name"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "js-share-selection",
+    "theme": "dark",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "aria-valid-attr-value",
+        "impact": "critical",
+        "tags": [
+          "cat.aria",
+          "wcag2a",
+          "wcag412",
+          "EN-301-549",
+          "EN-9.4.1.2",
+          "RGAAv4",
+          "RGAA-7.1.1"
+        ],
+        "description": "Ensure all ARIA attributes have valid values",
+        "help": "ARIA attributes must conform to valid values",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/aria-valid-attr-value?application=playwright",
+        "nodes": [
+          {
+            "any": [],
+            "all": [
+              {
+                "id": "aria-valid-attr-value",
+                "data": {
+                  "messageKey": "controlsWithinPopup",
+                  "needsReview": "aria-controls=\"playground-dialog\""
+                },
+                "relatedNodes": [],
+                "impact": "critical",
+                "message": "Unable to determine if aria-controls referenced ID exists on the page while using aria-haspopup: aria-controls=\"playground-dialog\""
+              }
+            ],
+            "none": [],
+            "impact": "critical",
+            "html": "<button id=\"playground-library\" type=\"button\" aria-haspopup=\"dialog\" aria-expanded=\"false\" aria-controls=\"playground-dialog\" class=\"playgrounds-trigger\">",
+            "target": [
+              "#playground-library"
+            ],
+            "failureSummary": "Fix all of the following:\n  Unable to determine if aria-controls referenced ID exists on the page while using aria-haspopup: aria-controls=\"playground-dialog\""
+          }
+        ]
+      },
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "tags": [
+          "cat.color",
+          "wcag2aa",
+          "wcag143",
+          "TTv5",
+          "TT13.c",
+          "EN-301-549",
+          "EN-9.1.4.3",
+          "ACT",
+          "RGAAv4",
+          "RGAA-3.2.1"
+        ],
+        "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=playwright",
+        "nodes": [
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "10.5pt (14px)",
+                  "fontWeight": "normal",
+                  "messageKey": "bgOverlap",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it is overlapped by another element"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<span class=\"ͼ5\">const</span>",
+            "target": [
+              ".ͼ5"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "10.5pt (14px)",
+                  "fontWeight": "normal",
+                  "messageKey": "bgOverlap",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it is overlapped by another element"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<span class=\"ͼc\">answer</span>",
+            "target": [
+              ".ͼc"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "10.5pt (14px)",
+                  "fontWeight": "normal",
+                  "messageKey": "bgOverlap",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it is overlapped by another element"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<span class=\"ͼ8\">42</span>",
+            "target": [
+              ".ͼ8"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "10.5pt (14px)",
+                  "fontWeight": "normal",
+                  "messageKey": "bgOverlap",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it is overlapped by another element"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<span class=\"ͼl\">console</span>",
+            "target": [
+              ".ͼl:nth-child(1)"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "10.5pt (14px)",
+                  "fontWeight": "normal",
+                  "messageKey": "bgOverlap",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it is overlapped by another element"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<span class=\"ͼe\">log</span>",
+            "target": [
+              ".ͼe"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "10.5pt (14px)",
+                  "fontWeight": "normal",
+                  "messageKey": "bgOverlap",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it is overlapped by another element"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<span class=\"ͼl\">answer</span>",
+            "target": [
+              ".ͼl:nth-child(5)"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "messageKey": "nonBmp"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element content contains only non-text characters"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<span aria-hidden=\"true\" class=\"statusbar__shortcut-icon\">⌘</span>",
+            "target": [
+              ".statusbar__shortcut-icon"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element content contains only non-text characters"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "8.3pt (11px)",
+                  "fontWeight": "normal",
+                  "messageKey": "bgImage",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<select title=\"Editor font\" aria-label=\"Editor font\" class=\"statusbar__select\"><option value=\"geist-mono\">Geist Mono</option><option value=\"fira-code\">Fira Code</option><option value=\"jetbrains-mono\">JetBrains Mono</option></select>",
+                    "target": [
+                      "select[title=\"Editor font\"]"
+                    ]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element's background color could not be determined due to a background image"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<select title=\"Editor font\" aria-label=\"Editor font\" class=\"statusbar__select\"><option value=\"geist-mono\">Geist Mono</option><option value=\"fira-code\">Fira Code</option><option value=\"jetbrains-mono\">JetBrains Mono</option></select>",
+            "target": [
+              "select[title=\"Editor font\"]"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background image"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "8.3pt (11px)",
+                  "fontWeight": "normal",
+                  "messageKey": "bgImage",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<select title=\"Syntax theme\" aria-label=\"Syntax theme\" class=\"statusbar__select\">",
+                    "target": [
+                      "select[title=\"Syntax theme\"]"
+                    ]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element's background color could not be determined due to a background image"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<select title=\"Syntax theme\" aria-label=\"Syntax theme\" class=\"statusbar__select\">",
+            "target": [
+              "select[title=\"Syntax theme\"]"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background image"
+          }
+        ]
+      },
+      {
+        "id": "label-content-name-mismatch",
+        "impact": "serious",
+        "tags": [
+          "cat.semantics",
+          "wcag21a",
+          "wcag253",
+          "EN-301-549",
+          "EN-9.2.5.3",
+          "RGAAv4",
+          "RGAA-6.1.5"
+        ],
+        "description": "Ensure that elements labelled through their content must have their visible text as part of their accessible name",
+        "help": "Elements must have their visible text as part of their accessible name",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/label-content-name-mismatch?application=playwright",
+        "nodes": [
+          {
+            "any": [
+              {
+                "id": "label-content-name-mismatch",
+                "data": null,
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Unable to determine if the visible text is part of the accessible name"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<button type=\"button\" title=\"Keyboard shortcuts\" aria-label=\"Keyboard shortcuts\" class=\"statusbar__shortcut-btn\"><span aria-hidden=\"true\" class=\"statusbar__shortcut-icon\">⌘</span></button>",
+            "target": [
+              ".statusbar__shortcut-btn"
+            ],
+            "failureSummary": "Fix any of the following:\n  Unable to determine if the visible text is part of the accessible name"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "js-share-selection",
+    "theme": "light",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "aria-valid-attr-value",
+        "impact": "critical",
+        "tags": [
+          "cat.aria",
+          "wcag2a",
+          "wcag412",
+          "EN-301-549",
+          "EN-9.4.1.2",
+          "RGAAv4",
+          "RGAA-7.1.1"
+        ],
+        "description": "Ensure all ARIA attributes have valid values",
+        "help": "ARIA attributes must conform to valid values",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/aria-valid-attr-value?application=playwright",
+        "nodes": [
+          {
+            "any": [],
+            "all": [
+              {
+                "id": "aria-valid-attr-value",
+                "data": {
+                  "messageKey": "controlsWithinPopup",
+                  "needsReview": "aria-controls=\"playground-dialog\""
+                },
+                "relatedNodes": [],
+                "impact": "critical",
+                "message": "Unable to determine if aria-controls referenced ID exists on the page while using aria-haspopup: aria-controls=\"playground-dialog\""
+              }
+            ],
+            "none": [],
+            "impact": "critical",
+            "html": "<button id=\"playground-library\" type=\"button\" aria-haspopup=\"dialog\" aria-expanded=\"false\" aria-controls=\"playground-dialog\" class=\"playgrounds-trigger\">",
+            "target": [
+              "#playground-library"
+            ],
+            "failureSummary": "Fix all of the following:\n  Unable to determine if aria-controls referenced ID exists on the page while using aria-haspopup: aria-controls=\"playground-dialog\""
+          }
+        ]
+      },
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "tags": [
+          "cat.color",
+          "wcag2aa",
+          "wcag143",
+          "TTv5",
+          "TT13.c",
+          "EN-301-549",
+          "EN-9.1.4.3",
+          "ACT",
+          "RGAAv4",
+          "RGAA-3.2.1"
+        ],
+        "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=playwright",
+        "nodes": [
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "10.5pt (14px)",
+                  "fontWeight": "normal",
+                  "messageKey": "bgOverlap",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it is overlapped by another element"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<span class=\"ͼ1t\">const</span>",
+            "target": [
+              ".ͼ1t"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "10.5pt (14px)",
+                  "fontWeight": "normal",
+                  "messageKey": "bgOverlap",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it is overlapped by another element"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<span class=\"ͼ20\">answer</span>",
+            "target": [
+              ".ͼ20"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "10.5pt (14px)",
+                  "fontWeight": "normal",
+                  "messageKey": "bgOverlap",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it is overlapped by another element"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<span class=\"ͼ1w\">42</span>",
+            "target": [
+              ".ͼ1w"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "10.5pt (14px)",
+                  "fontWeight": "normal",
+                  "messageKey": "bgOverlap",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it is overlapped by another element"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<div class=\"cm-line cm-activeLine\">console<span class=\"ͼ23\">.</span><span class=\"ͼ22\">log</span><span class=\"ͼ24\">(</span>answer<span class=\"ͼ24\">)</span><span class=\"ͼ24\">;</span></div>",
+            "target": [
+              ".cm-activeLine"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "10.5pt (14px)",
+                  "fontWeight": "normal",
+                  "messageKey": "bgOverlap",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it is overlapped by another element"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<span class=\"ͼ22\">log</span>",
+            "target": [
+              ".ͼ22"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "messageKey": "nonBmp"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element content contains only non-text characters"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<span aria-hidden=\"true\" class=\"statusbar__shortcut-icon\">⌘</span>",
+            "target": [
+              ".statusbar__shortcut-icon"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element content contains only non-text characters"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "8.3pt (11px)",
+                  "fontWeight": "normal",
+                  "messageKey": "bgImage",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<select title=\"Editor font\" aria-label=\"Editor font\" class=\"statusbar__select\"><option value=\"geist-mono\">Geist Mono</option><option value=\"fira-code\">Fira Code</option><option value=\"jetbrains-mono\">JetBrains Mono</option></select>",
+                    "target": [
+                      "select[title=\"Editor font\"]"
+                    ]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element's background color could not be determined due to a background image"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<select title=\"Editor font\" aria-label=\"Editor font\" class=\"statusbar__select\"><option value=\"geist-mono\">Geist Mono</option><option value=\"fira-code\">Fira Code</option><option value=\"jetbrains-mono\">JetBrains Mono</option></select>",
+            "target": [
+              "select[title=\"Editor font\"]"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background image"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "8.3pt (11px)",
+                  "fontWeight": "normal",
+                  "messageKey": "bgImage",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<select title=\"Syntax theme\" aria-label=\"Syntax theme\" class=\"statusbar__select\">",
+                    "target": [
+                      "select[title=\"Syntax theme\"]"
+                    ]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element's background color could not be determined due to a background image"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<select title=\"Syntax theme\" aria-label=\"Syntax theme\" class=\"statusbar__select\">",
+            "target": [
+              "select[title=\"Syntax theme\"]"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background image"
+          }
+        ]
+      },
+      {
+        "id": "label-content-name-mismatch",
+        "impact": "serious",
+        "tags": [
+          "cat.semantics",
+          "wcag21a",
+          "wcag253",
+          "EN-301-549",
+          "EN-9.2.5.3",
+          "RGAAv4",
+          "RGAA-6.1.5"
+        ],
+        "description": "Ensure that elements labelled through their content must have their visible text as part of their accessible name",
+        "help": "Elements must have their visible text as part of their accessible name",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/label-content-name-mismatch?application=playwright",
+        "nodes": [
+          {
+            "any": [
+              {
+                "id": "label-content-name-mismatch",
+                "data": null,
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Unable to determine if the visible text is part of the accessible name"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<button type=\"button\" title=\"Keyboard shortcuts\" aria-label=\"Keyboard shortcuts\" class=\"statusbar__shortcut-btn\"><span aria-hidden=\"true\" class=\"statusbar__shortcut-icon\">⌘</span></button>",
+            "target": [
+              ".statusbar__shortcut-btn"
+            ],
+            "failureSummary": "Fix any of the following:\n  Unable to determine if the visible text is part of the accessible name"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "react-starter-empty",
+    "theme": "dark",
+    "violations": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "tags": [
+          "cat.color",
+          "wcag2aa",
+          "wcag143",
+          "TTv5",
+          "TT13.c",
+          "EN-301-549",
+          "EN-9.1.4.3",
+          "ACT",
+          "RGAAv4",
+          "RGAA-3.2.1"
+        ],
+        "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=playwright",
+        "nodes": [
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#e74c3c",
+                  "bgColor": "#ffffff",
+                  "contrastRatio": 3.82,
+                  "fontSize": "9.8pt (13px)",
+                  "fontWeight": "normal",
+                  "messageKey": null,
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has insufficient color contrast of 3.82 (foreground color: #e74c3c, background color: #ffffff, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<pre style=\"color: rgb(231, 76, 60); font-family: monospace; padding: 1rem; white-space: pre-wrap;\">Export a React component as the default export.</pre>",
+            "target": [
+              "iframe",
+              "pre"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.82 (foreground color: #e74c3c, background color: #ffffff, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1"
+          }
+        ]
+      }
+    ],
+    "incomplete": [
+      {
+        "id": "aria-valid-attr-value",
+        "impact": "critical",
+        "tags": [
+          "cat.aria",
+          "wcag2a",
+          "wcag412",
+          "EN-301-549",
+          "EN-9.4.1.2",
+          "RGAAv4",
+          "RGAA-7.1.1"
+        ],
+        "description": "Ensure all ARIA attributes have valid values",
+        "help": "ARIA attributes must conform to valid values",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/aria-valid-attr-value?application=playwright",
+        "nodes": [
+          {
+            "any": [],
+            "all": [
+              {
+                "id": "aria-valid-attr-value",
+                "data": {
+                  "messageKey": "controlsWithinPopup",
+                  "needsReview": "aria-controls=\"playground-dialog\""
+                },
+                "relatedNodes": [],
+                "impact": "critical",
+                "message": "Unable to determine if aria-controls referenced ID exists on the page while using aria-haspopup: aria-controls=\"playground-dialog\""
+              }
+            ],
+            "none": [],
+            "impact": "critical",
+            "html": "<button id=\"playground-library\" type=\"button\" aria-haspopup=\"dialog\" aria-expanded=\"false\" aria-controls=\"playground-dialog\" class=\"playgrounds-trigger\">",
+            "target": [
+              "#playground-library"
+            ],
+            "failureSummary": "Fix all of the following:\n  Unable to determine if aria-controls referenced ID exists on the page while using aria-haspopup: aria-controls=\"playground-dialog\""
+          }
+        ]
+      },
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "tags": [
+          "cat.color",
+          "wcag2aa",
+          "wcag143",
+          "TTv5",
+          "TT13.c",
+          "EN-301-549",
+          "EN-9.1.4.3",
+          "ACT",
+          "RGAAv4",
+          "RGAA-3.2.1"
+        ],
+        "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=playwright",
+        "nodes": [
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "10.5pt (14px)",
+                  "fontWeight": "normal",
+                  "messageKey": "shortTextContent",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element content is too short to determine if it is actual text content"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<div class=\"cm-gutterElement cm-activeLineGutter\" style=\"height: 19.5938px; margin-top: 12px;\">1</div>",
+            "target": [
+              ".react-editor__container:nth-child(2) > .cm-editor.ͼ1.ͼ3 > .cm-scroller > .cm-gutters.cm-gutters-before[aria-hidden=\"true\"] > .cm-lineNumbers.cm-gutter > .cm-activeLineGutter.cm-gutterElement"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element content is too short to determine if it is actual text content"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "messageKey": "nonBmp"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element content contains only non-text characters"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<span aria-hidden=\"true\" class=\"statusbar__shortcut-icon\">⌘</span>",
+            "target": [
+              ".statusbar__shortcut-icon"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element content contains only non-text characters"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "8.3pt (11px)",
+                  "fontWeight": "normal",
+                  "messageKey": "bgImage",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<select title=\"Editor font\" aria-label=\"Editor font\" class=\"statusbar__select\"><option value=\"geist-mono\">Geist Mono</option><option value=\"fira-code\">Fira Code</option><option value=\"jetbrains-mono\">JetBrains Mono</option></select>",
+                    "target": [
+                      "select[title=\"Editor font\"]"
+                    ]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element's background color could not be determined due to a background image"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<select title=\"Editor font\" aria-label=\"Editor font\" class=\"statusbar__select\"><option value=\"geist-mono\">Geist Mono</option><option value=\"fira-code\">Fira Code</option><option value=\"jetbrains-mono\">JetBrains Mono</option></select>",
+            "target": [
+              "select[title=\"Editor font\"]"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background image"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "8.3pt (11px)",
+                  "fontWeight": "normal",
+                  "messageKey": "bgImage",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<select title=\"Syntax theme\" aria-label=\"Syntax theme\" class=\"statusbar__select\">",
+                    "target": [
+                      "select[title=\"Syntax theme\"]"
+                    ]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element's background color could not be determined due to a background image"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<select title=\"Syntax theme\" aria-label=\"Syntax theme\" class=\"statusbar__select\">",
+            "target": [
+              "select[title=\"Syntax theme\"]"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background image"
+          }
+        ]
+      },
+      {
+        "id": "label-content-name-mismatch",
+        "impact": "serious",
+        "tags": [
+          "cat.semantics",
+          "wcag21a",
+          "wcag253",
+          "EN-301-549",
+          "EN-9.2.5.3",
+          "RGAAv4",
+          "RGAA-6.1.5"
+        ],
+        "description": "Ensure that elements labelled through their content must have their visible text as part of their accessible name",
+        "help": "Elements must have their visible text as part of their accessible name",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/label-content-name-mismatch?application=playwright",
+        "nodes": [
+          {
+            "any": [
+              {
+                "id": "label-content-name-mismatch",
+                "data": null,
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Unable to determine if the visible text is part of the accessible name"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<button type=\"button\" title=\"Keyboard shortcuts\" aria-label=\"Keyboard shortcuts\" class=\"statusbar__shortcut-btn\"><span aria-hidden=\"true\" class=\"statusbar__shortcut-icon\">⌘</span></button>",
+            "target": [
+              ".statusbar__shortcut-btn"
+            ],
+            "failureSummary": "Fix any of the following:\n  Unable to determine if the visible text is part of the accessible name"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "react-starter-empty",
+    "theme": "light",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "aria-valid-attr-value",
+        "impact": "critical",
+        "tags": [
+          "cat.aria",
+          "wcag2a",
+          "wcag412",
+          "EN-301-549",
+          "EN-9.4.1.2",
+          "RGAAv4",
+          "RGAA-7.1.1"
+        ],
+        "description": "Ensure all ARIA attributes have valid values",
+        "help": "ARIA attributes must conform to valid values",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/aria-valid-attr-value?application=playwright",
+        "nodes": [
+          {
+            "any": [],
+            "all": [
+              {
+                "id": "aria-valid-attr-value",
+                "data": {
+                  "messageKey": "controlsWithinPopup",
+                  "needsReview": "aria-controls=\"playground-dialog\""
+                },
+                "relatedNodes": [],
+                "impact": "critical",
+                "message": "Unable to determine if aria-controls referenced ID exists on the page while using aria-haspopup: aria-controls=\"playground-dialog\""
+              }
+            ],
+            "none": [],
+            "impact": "critical",
+            "html": "<button id=\"playground-library\" type=\"button\" aria-haspopup=\"dialog\" aria-expanded=\"false\" aria-controls=\"playground-dialog\" class=\"playgrounds-trigger\">",
+            "target": [
+              "#playground-library"
+            ],
+            "failureSummary": "Fix all of the following:\n  Unable to determine if aria-controls referenced ID exists on the page while using aria-haspopup: aria-controls=\"playground-dialog\""
+          }
+        ]
+      },
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "tags": [
+          "cat.color",
+          "wcag2aa",
+          "wcag143",
+          "TTv5",
+          "TT13.c",
+          "EN-301-549",
+          "EN-9.1.4.3",
+          "ACT",
+          "RGAAv4",
+          "RGAA-3.2.1"
+        ],
+        "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=playwright",
+        "nodes": [
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "10.5pt (14px)",
+                  "fontWeight": "normal",
+                  "messageKey": "shortTextContent",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element content is too short to determine if it is actual text content"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<div class=\"cm-gutterElement cm-activeLineGutter\" style=\"height: 19.5938px; margin-top: 12px;\">1</div>",
+            "target": [
+              ".react-editor__container:nth-child(2) > .cm-editor.ͼ1.ͼ2 > .cm-scroller > .cm-gutters.cm-gutters-before[aria-hidden=\"true\"] > .cm-lineNumbers.cm-gutter > .cm-activeLineGutter.cm-gutterElement"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element content is too short to determine if it is actual text content"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "messageKey": "nonBmp"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element content contains only non-text characters"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<span aria-hidden=\"true\" class=\"statusbar__shortcut-icon\">⌘</span>",
+            "target": [
+              ".statusbar__shortcut-icon"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element content contains only non-text characters"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "8.3pt (11px)",
+                  "fontWeight": "normal",
+                  "messageKey": "bgImage",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<select title=\"Editor font\" aria-label=\"Editor font\" class=\"statusbar__select\"><option value=\"geist-mono\">Geist Mono</option><option value=\"fira-code\">Fira Code</option><option value=\"jetbrains-mono\">JetBrains Mono</option></select>",
+                    "target": [
+                      "select[title=\"Editor font\"]"
+                    ]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element's background color could not be determined due to a background image"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<select title=\"Editor font\" aria-label=\"Editor font\" class=\"statusbar__select\"><option value=\"geist-mono\">Geist Mono</option><option value=\"fira-code\">Fira Code</option><option value=\"jetbrains-mono\">JetBrains Mono</option></select>",
+            "target": [
+              "select[title=\"Editor font\"]"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background image"
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "8.3pt (11px)",
+                  "fontWeight": "normal",
+                  "messageKey": "bgImage",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<select title=\"Syntax theme\" aria-label=\"Syntax theme\" class=\"statusbar__select\">",
+                    "target": [
+                      "select[title=\"Syntax theme\"]"
+                    ]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element's background color could not be determined due to a background image"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<select title=\"Syntax theme\" aria-label=\"Syntax theme\" class=\"statusbar__select\">",
+            "target": [
+              "select[title=\"Syntax theme\"]"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background image"
+          }
+        ]
+      },
+      {
+        "id": "label-content-name-mismatch",
+        "impact": "serious",
+        "tags": [
+          "cat.semantics",
+          "wcag21a",
+          "wcag253",
+          "EN-301-549",
+          "EN-9.2.5.3",
+          "RGAAv4",
+          "RGAA-6.1.5"
+        ],
+        "description": "Ensure that elements labelled through their content must have their visible text as part of their accessible name",
+        "help": "Elements must have their visible text as part of their accessible name",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/label-content-name-mismatch?application=playwright",
+        "nodes": [
+          {
+            "any": [
+              {
+                "id": "label-content-name-mismatch",
+                "data": null,
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Unable to determine if the visible text is part of the accessible name"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<button type=\"button\" title=\"Keyboard shortcuts\" aria-label=\"Keyboard shortcuts\" class=\"statusbar__shortcut-btn\"><span aria-hidden=\"true\" class=\"statusbar__shortcut-icon\">⌘</span></button>",
+            "target": [
+              ".statusbar__shortcut-btn"
+            ],
+            "failureSummary": "Fix any of the following:\n  Unable to determine if the visible text is part of the accessible name"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "embed-typescript",
+    "theme": "dark",
     "violations": [],
     "incomplete": []
   },
   {
     "name": "embed-typescript",
-    "theme": "dark",
+    "theme": "light",
     "violations": [],
     "incomplete": []
   }

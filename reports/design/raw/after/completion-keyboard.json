@@ -1,0 +1,90 @@
+[
+  {
+    "width": 1024,
+    "height": 179,
+    "theme": "dark",
+    "contentHeight": 179,
+    "keyboardSelection": "clear(): void",
+    "selectedIconUsesAccentText": true,
+    "selectedBackground": "rgb(240, 208, 0)",
+    "themeAccent": "#f0d000",
+    "violations": 0
+  },
+  {
+    "width": 1024,
+    "height": 179,
+    "theme": "light",
+    "contentHeight": 179,
+    "keyboardSelection": "clear(): void",
+    "selectedIconUsesAccentText": true,
+    "selectedBackground": "rgb(240, 208, 0)",
+    "themeAccent": "#f0d000",
+    "violations": 0
+  },
+  {
+    "width": 1440,
+    "height": 179,
+    "theme": "dark",
+    "contentHeight": 179,
+    "keyboardSelection": "clear(): void",
+    "selectedIconUsesAccentText": true,
+    "selectedBackground": "rgb(240, 208, 0)",
+    "themeAccent": "#f0d000",
+    "violations": 0
+  },
+  {
+    "width": 1440,
+    "height": 179,
+    "theme": "light",
+    "contentHeight": 179,
+    "keyboardSelection": "clear(): void",
+    "selectedIconUsesAccentText": true,
+    "selectedBackground": "rgb(240, 208, 0)",
+    "themeAccent": "#f0d000",
+    "violations": 0
+  },
+  {
+    "width": 1920,
+    "height": 179,
+    "theme": "dark",
+    "contentHeight": 179,
+    "keyboardSelection": "clear(): void",
+    "selectedIconUsesAccentText": true,
+    "selectedBackground": "rgb(240, 208, 0)",
+    "themeAccent": "#f0d000",
+    "violations": 0
+  },
+  {
+    "width": 1920,
+    "height": 179,
+    "theme": "light",
+    "contentHeight": 179,
+    "keyboardSelection": "clear(): void",
+    "selectedIconUsesAccentText": true,
+    "selectedBackground": "rgb(240, 208, 0)",
+    "themeAccent": "#f0d000",
+    "violations": 0
+  },
+  {
+    "width": 375,
+    "height": 179,
+    "theme": "dark",
+    "contentHeight": 179,
+    "keyboardSelection": "clear(): void",
+    "selectedIconUsesAccentText": true,
+    "selectedBackground": "rgb(240, 208, 0)",
+    "themeAccent": "#f0d000",
+    "violations": 0
+  },
+  {
+    "width": 375,
+    "height": 179,
+    "theme": "light",
+    "contentHeight": 179,
+    "keyboardSelection": "clear(): void",
+    "selectedIconUsesAccentText": true,
+    "selectedBackground": "rgb(240, 208, 0)",
+    "themeAccent": "#f0d000",
+    "violations": 0
+  }
+]

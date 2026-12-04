@@ -1,0 +1,5 @@
+
+> js-park@1.0.0 verify:seo
+> node scripts/verify-seo.mjs http://127.0.0.1:4384
+
+✓ SEO verified: 39 HTML documents, canonical URLs, structured data, internal links, social image and sitemap, live 404s and redirects

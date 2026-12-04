@@ -1,0 +1,7 @@
+
+> js-park@1.0.0 verify:embed
+> node scripts/verify-embed.mjs http://127.0.0.1:4384
+
+Embed policy verified at http://127.0.0.1:4384
+  regular routes -> SAMEORIGIN + frame-ancestors 'self'
+  /embed        -> no X-Frame-Options + frame-ancestors *

@@ -1,0 +1,282 @@
+[
+  {
+    "width": 1440,
+    "height": 900,
+    "theme": "dark",
+    "name": "library-search-empty",
+    "documentWidth": 1440
+  },
+  {
+    "width": 1440,
+    "height": 900,
+    "theme": "light",
+    "name": "library-search-empty",
+    "documentWidth": 1440
+  },
+  {
+    "width": 1440,
+    "height": 900,
+    "theme": "dark",
+    "name": "js-completions",
+    "documentWidth": 1440
+  },
+  {
+    "width": 1440,
+    "height": 900,
+    "theme": "light",
+    "name": "js-completions",
+    "documentWidth": 1440
+  },
+  {
+    "width": 1440,
+    "height": 900,
+    "theme": "light",
+    "name": "ts-worker-unavailable",
+    "documentWidth": 1440
+  },
+  {
+    "width": 1440,
+    "height": 900,
+    "theme": "dark",
+    "name": "ts-worker-unavailable",
+    "documentWidth": 1440
+  },
+  {
+    "width": 1440,
+    "height": 900,
+    "theme": "light",
+    "name": "js-png-long-selection",
+    "documentWidth": 1440
+  },
+  {
+    "width": 1440,
+    "height": 900,
+    "theme": "dark",
+    "name": "js-png-long-selection",
+    "documentWidth": 1440
+  },
+  {
+    "width": 1280,
+    "height": 800,
+    "theme": "light",
+    "name": "library-search-empty",
+    "documentWidth": 1280
+  },
+  {
+    "width": 1280,
+    "height": 800,
+    "theme": "dark",
+    "name": "library-search-empty",
+    "documentWidth": 1280
+  },
+  {
+    "width": 1280,
+    "height": 800,
+    "theme": "light",
+    "name": "js-completions",
+    "documentWidth": 1280
+  },
+  {
+    "width": 1280,
+    "height": 800,
+    "theme": "dark",
+    "name": "js-completions",
+    "documentWidth": 1280
+  },
+  {
+    "width": 1280,
+    "height": 800,
+    "theme": "dark",
+    "name": "ts-worker-unavailable",
+    "documentWidth": 1280
+  },
+  {
+    "width": 1280,
+    "height": 800,
+    "theme": "light",
+    "name": "ts-worker-unavailable",
+    "documentWidth": 1280
+  },
+  {
+    "width": 1280,
+    "height": 800,
+    "theme": "dark",
+    "name": "js-png-long-selection",
+    "documentWidth": 1280
+  },
+  {
+    "width": 1280,
+    "height": 800,
+    "theme": "light",
+    "name": "js-png-long-selection",
+    "documentWidth": 1280
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "theme": "dark",
+    "name": "library-search-empty",
+    "documentWidth": 1920
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "theme": "light",
+    "name": "library-search-empty",
+    "documentWidth": 1920
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "theme": "dark",
+    "name": "js-completions",
+    "documentWidth": 1920
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "theme": "light",
+    "name": "js-completions",
+    "documentWidth": 1920
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "theme": "dark",
+    "name": "ts-worker-unavailable",
+    "documentWidth": 1920
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "theme": "dark",
+    "name": "js-png-long-selection",
+    "documentWidth": 1920
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "theme": "light",
+    "name": "ts-worker-unavailable",
+    "documentWidth": 1920
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "theme": "light",
+    "name": "js-png-long-selection",
+    "documentWidth": 1920
+  },
+  {
+    "width": 1024,
+    "height": 768,
+    "theme": "dark",
+    "name": "library-search-empty",
+    "documentWidth": 1024
+  },
+  {
+    "width": 1024,
+    "height": 768,
+    "theme": "dark",
+    "name": "js-completions",
+    "documentWidth": 1024
+  },
+  {
+    "width": 1024,
+    "height": 768,
+    "theme": "light",
+    "name": "library-search-empty",
+    "documentWidth": 1024
+  },
+  {
+    "width": 1024,
+    "height": 768,
+    "theme": "light",
+    "name": "js-completions",
+    "documentWidth": 1024
+  },
+  {
+    "width": 1024,
+    "height": 768,
+    "theme": "dark",
+    "name": "ts-worker-unavailable",
+    "documentWidth": 1024
+  },
+  {
+    "width": 1024,
+    "height": 768,
+    "theme": "dark",
+    "name": "js-png-long-selection",
+    "documentWidth": 1024
+  },
+  {
+    "width": 1024,
+    "height": 768,
+    "theme": "light",
+    "name": "ts-worker-unavailable",
+    "documentWidth": 1024
+  },
+  {
+    "width": 375,
+    "height": 812,
+    "theme": "dark",
+    "name": "library-search-empty",
+    "documentWidth": 375
+  },
+  {
+    "width": 1024,
+    "height": 768,
+    "theme": "light",
+    "name": "js-png-long-selection",
+    "documentWidth": 1024
+  },
+  {
+    "width": 375,
+    "height": 812,
+    "theme": "dark",
+    "name": "js-completions",
+    "documentWidth": 375
+  },
+  {
+    "width": 375,
+    "height": 812,
+    "theme": "light",
+    "name": "library-search-empty",
+    "documentWidth": 375
+  },
+  {
+    "width": 375,
+    "height": 812,
+    "theme": "light",
+    "name": "js-completions",
+    "documentWidth": 375
+  },
+  {
+    "width": 375,
+    "height": 812,
+    "theme": "dark",
+    "name": "ts-worker-unavailable",
+    "documentWidth": 375
+  },
+  {
+    "width": 375,
+    "height": 812,
+    "theme": "dark",
+    "name": "js-png-long-selection",
+    "documentWidth": 375
+  },
+  {
+    "width": 375,
+    "height": 812,
+    "theme": "light",
+    "name": "ts-worker-unavailable",
+    "documentWidth": 375
+  },
+  {
+    "width": 375,
+    "height": 812,
+    "theme": "light",
+    "name": "js-png-long-selection",
+    "documentWidth": 375
+  }
+]

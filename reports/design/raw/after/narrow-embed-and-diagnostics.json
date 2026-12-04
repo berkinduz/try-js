@@ -1,0 +1,104 @@
+{
+  "observations": [
+    {
+      "width": 1024,
+      "height": 768,
+      "theme": "dark",
+      "consoleWidth": 200,
+      "clearButtonRightInset": 12,
+      "clearToEmpty": true
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "theme": "light",
+      "consoleWidth": 200,
+      "clearButtonRightInset": 12,
+      "clearToEmpty": true
+    },
+    {
+      "width": 1280,
+      "height": 800,
+      "theme": "dark",
+      "consoleWidth": 199.984375,
+      "clearButtonRightInset": 12,
+      "clearToEmpty": true
+    },
+    {
+      "width": 1280,
+      "height": 800,
+      "theme": "light",
+      "consoleWidth": 199.984375,
+      "clearButtonRightInset": 12,
+      "clearToEmpty": true
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "theme": "dark",
+      "consoleWidth": 200,
+      "clearButtonRightInset": 12,
+      "clearToEmpty": true
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "theme": "light",
+      "consoleWidth": 200,
+      "clearButtonRightInset": 12,
+      "clearToEmpty": true
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "theme": "dark",
+      "consoleWidth": 200,
+      "clearButtonRightInset": 12,
+      "clearToEmpty": true
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "theme": "light",
+      "consoleWidth": 200,
+      "clearButtonRightInset": 12,
+      "clearToEmpty": true
+    },
+    {
+      "width": 375,
+      "height": 812,
+      "theme": "dark",
+      "consoleWidth": 375,
+      "clearButtonRightInset": 12,
+      "clearToEmpty": true
+    },
+    {
+      "width": 375,
+      "height": 812,
+      "theme": "light",
+      "consoleWidth": 375,
+      "clearButtonRightInset": 12,
+      "clearToEmpty": true
+    }
+  ],
+  "contrast": [
+    {
+      "theme": "dark",
+      "foreground": "rgb(230, 237, 243)",
+      "decoration": "rgb(240, 208, 0)",
+      "background": "rgb(32, 31, 29)",
+      "backgroundImage": "none",
+      "textRatio": 13.94,
+      "underlineRatio": 10.77
+    },
+    {
+      "theme": "light",
+      "foreground": "rgb(31, 35, 40)",
+      "decoration": "rgb(112, 92, 0)",
+      "background": "rgb(252, 250, 243)",
+      "backgroundImage": "none",
+      "textRatio": 15.13,
+      "underlineRatio": 6.24
+    }
+  ]
+}

@@ -1,0 +1,4730 @@
+{
+  "method": "Pixel comparison of like-for-like viewport captures. Intentional changes reviewed against the baseline.",
+  "before": 944,
+  "after": 944,
+  "pairs": 944,
+  "onlyBefore": [],
+  "onlyAfter": [],
+  "comparison": [
+    {
+      "state": "1024-dark/embed-react.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 61.54
+    },
+    {
+      "state": "1024-dark/embed-typescript.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.97
+    },
+    {
+      "state": "1024-dark/embed-web.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 61.53
+    },
+    {
+      "state": "1024-dark/embed.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.97
+    },
+    {
+      "state": "1024-dark/example-live-active.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.9
+    },
+    {
+      "state": "1024-dark/example-source-and-related.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 100.0
+    },
+    {
+      "state": "1024-dark/examples-filters.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.97
+    },
+    {
+      "state": "1024-dark/examples-no-results.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.97
+    },
+    {
+      "state": "1024-dark/features-demo-check-code.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.99
+    },
+    {
+      "state": "1024-dark/features-demo-react-state.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 87.84
+    },
+    {
+      "state": "1024-dark/features-demo-share-repro.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.99
+    },
+    {
+      "state": "1024-dark/features-details.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.99
+    },
+    {
+      "state": "1024-dark/features.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.43
+    },
+    {
+      "state": "1024-dark/home.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.94
+    },
+    {
+      "state": "1024-dark/invalid-shared-link.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.94
+    },
+    {
+      "state": "1024-dark/js-clipboard-unavailable.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.94
+    },
+    {
+      "state": "1024-dark/js-completions.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.73
+    },
+    {
+      "state": "1024-dark/js-console-error.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.94
+    },
+    {
+      "state": "1024-dark/js-console-inspector.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.94
+    },
+    {
+      "state": "1024-dark/js-delete-undo.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 98.31
+    },
+    {
+      "state": "1024-dark/js-feedback-complete.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.29
+    },
+    {
+      "state": "1024-dark/js-feedback-question.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.94
+    },
+    {
+      "state": "1024-dark/js-gallery-empty.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 100.0
+    },
+    {
+      "state": "1024-dark/js-gallery.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.92
+    },
+    {
+      "state": "1024-dark/js-help.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.94
+    },
+    {
+      "state": "1024-dark/js-image-export.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.53
+    },
+    {
+      "state": "1024-dark/js-library-empty.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.93
+    },
+    {
+      "state": "1024-dark/js-library-import-error.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.94
+    },
+    {
+      "state": "1024-dark/js-named-active.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 98.41
+    },
+    {
+      "state": "1024-dark/js-named-unsaved.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 98.15
+    },
+    {
+      "state": "1024-dark/js-png-long-selection.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.99
+    },
+    {
+      "state": "1024-dark/js-quick-example.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.94
+    },
+    {
+      "state": "1024-dark/js-rename-dialog.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 100.0
+    },
+    {
+      "state": "1024-dark/js-resized-pane.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.6
+    },
+    {
+      "state": "1024-dark/js-save-dialog.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.47
+    },
+    {
+      "state": "1024-dark/js-saved-library.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.67
+    },
+    {
+      "state": "1024-dark/js-share-menu.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.94
+    },
+    {
+      "state": "1024-dark/js-share-selection.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.94
+    },
+    {
+      "state": "1024-dark/js-shortcuts.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.94
+    },
+    {
+      "state": "1024-dark/js-theme-font-vim.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.94
+    },
+    {
+      "state": "1024-dark/js-toolbar-menu.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.94
+    },
+    {
+      "state": "1024-dark/js-unsaved-confirmation.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.66
+    },
+    {
+      "state": "1024-dark/library-search-empty.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.87
+    },
+    {
+      "state": "1024-dark/react-css.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 66.33
+    },
+    {
+      "state": "1024-dark/react-preview-interaction.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 67.91
+    },
+    {
+      "state": "1024-dark/react-starter-empty.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 100.0
+    },
+    {
+      "state": "1024-dark/react.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 67.92
+    },
+    {
+      "state": "1024-dark/shared-document.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.94
+    },
+    {
+      "state": "1024-dark/snippets--async-await.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.88
+    },
+    {
+      "state": "1024-dark/snippets--async-iterators.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.91
+    },
+    {
+      "state": "1024-dark/snippets--canvas-drawing.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 86.69
+    },
+    {
+      "state": "1024-dark/snippets--closures.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.89
+    },
+    {
+      "state": "1024-dark/snippets--css-container-queries.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 86.68
+    },
+    {
+      "state": "1024-dark/snippets--debounce-search.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 86.7
+    },
+    {
+      "state": "1024-dark/snippets--debounce-vs-throttle.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.89
+    },
+    {
+      "state": "1024-dark/snippets--deduplicate-objects.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.9
+    },
+    {
+      "state": "1024-dark/snippets--deep-clone.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.92
+    },
+    {
+      "state": "1024-dark/snippets--destructuring.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.9
+    },
+    {
+      "state": "1024-dark/snippets--discriminated-unions.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.84
+    },
+    {
+      "state": "1024-dark/snippets--event-loop.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.88
+    },
+    {
+      "state": "1024-dark/snippets--for-of-vs-for-in.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.9
+    },
+    {
+      "state": "1024-dark/snippets--generics.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.87
+    },
+    {
+      "state": "1024-dark/snippets--group-array-by-property.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.88
+    },
+    {
+      "state": "1024-dark/snippets--hoisting.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.91
+    },
+    {
+      "state": "1024-dark/snippets--map-filter-reduce.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.88
+    },
+    {
+      "state": "1024-dark/snippets--map-set.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.9
+    },
+    {
+      "state": "1024-dark/snippets--memoization.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.86
+    },
+    {
+      "state": "1024-dark/snippets--nullish-coalescing.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.89
+    },
+    {
+      "state": "1024-dark/snippets--optional-chaining.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.86
+    },
+    {
+      "state": "1024-dark/snippets--promise-all.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.89
+    },
+    {
+      "state": "1024-dark/snippets--promise-race-allsettled.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.88
+    },
+    {
+      "state": "1024-dark/snippets--react-form-actions.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 86.7
+    },
+    {
+      "state": "1024-dark/snippets--react-optimistic-ui.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 86.69
+    },
+    {
+      "state": "1024-dark/snippets--spread-rest.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.86
+    },
+    {
+      "state": "1024-dark/snippets--this-keyword.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.91
+    },
+    {
+      "state": "1024-dark/snippets--type-guards.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.84
+    },
+    {
+      "state": "1024-dark/snippets--typescript-result.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.89
+    },
+    {
+      "state": "1024-dark/snippets--utility-types.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.86
+    },
+    {
+      "state": "1024-dark/snippets--vue-reactivity.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 86.7
+    },
+    {
+      "state": "1024-dark/snippets--zod-validation.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.85
+    },
+    {
+      "state": "1024-dark/snippets.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.97
+    },
+    {
+      "state": "1024-dark/storage-unavailable.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.93
+    },
+    {
+      "state": "1024-dark/ts-diagnostic.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.99
+    },
+    {
+      "state": "1024-dark/ts-empty.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.99
+    },
+    {
+      "state": "1024-dark/ts-worker-unavailable.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.99
+    },
+    {
+      "state": "1024-dark/unknown-design-route.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.71
+    },
+    {
+      "state": "1024-dark/web-css.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 100.0
+    },
+    {
+      "state": "1024-dark/web-js.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 66.34
+    },
+    {
+      "state": "1024-dark/web-preview-console.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 71.43
+    },
+    {
+      "state": "1024-dark/web-share-menu.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 74.96
+    },
+    {
+      "state": "1024-dark/web-starter.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 85.3
+    },
+    {
+      "state": "1024-dark/web.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 100.0
+    },
+    {
+      "state": "1024-dark/workspace-load-error.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.28
+    },
+    {
+      "state": "1024-dark/workspace-loading.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 100.0
+    },
+    {
+      "state": "1024-light/embed-react.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 61.52
+    },
+    {
+      "state": "1024-light/embed-typescript.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.96
+    },
+    {
+      "state": "1024-light/embed-web.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 61.52
+    },
+    {
+      "state": "1024-light/embed.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.96
+    },
+    {
+      "state": "1024-light/example-live-active.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.87
+    },
+    {
+      "state": "1024-light/example-source-and-related.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 100.0
+    },
+    {
+      "state": "1024-light/examples-filters.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.97
+    },
+    {
+      "state": "1024-light/examples-no-results.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.96
+    },
+    {
+      "state": "1024-light/features-demo-check-code.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.99
+    },
+    {
+      "state": "1024-light/features-demo-react-state.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 87.84
+    },
+    {
+      "state": "1024-light/features-demo-share-repro.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.99
+    },
+    {
+      "state": "1024-light/features-details.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.99
+    },
+    {
+      "state": "1024-light/features.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.43
+    },
+    {
+      "state": "1024-light/home.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.94
+    },
+    {
+      "state": "1024-light/invalid-shared-link.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.94
+    },
+    {
+      "state": "1024-light/js-clipboard-unavailable.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.94
+    },
+    {
+      "state": "1024-light/js-completions.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.73
+    },
+    {
+      "state": "1024-light/js-console-error.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 98.62
+    },
+    {
+      "state": "1024-light/js-console-inspector.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 98.77
+    },
+    {
+      "state": "1024-light/js-delete-undo.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 98.13
+    },
+    {
+      "state": "1024-light/js-feedback-complete.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.18
+    },
+    {
+      "state": "1024-light/js-feedback-question.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.94
+    },
+    {
+      "state": "1024-light/js-gallery-empty.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 100.0
+    },
+    {
+      "state": "1024-light/js-gallery.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.94
+    },
+    {
+      "state": "1024-light/js-help.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.94
+    },
+    {
+      "state": "1024-light/js-image-export.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.54
+    },
+    {
+      "state": "1024-light/js-library-empty.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.93
+    },
+    {
+      "state": "1024-light/js-library-import-error.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.94
+    },
+    {
+      "state": "1024-light/js-named-active.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 98.11
+    },
+    {
+      "state": "1024-light/js-named-unsaved.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 97.85
+    },
+    {
+      "state": "1024-light/js-png-long-selection.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.95
+    },
+    {
+      "state": "1024-light/js-quick-example.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.94
+    },
+    {
+      "state": "1024-light/js-rename-dialog.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.68
+    },
+    {
+      "state": "1024-light/js-resized-pane.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.6
+    },
+    {
+      "state": "1024-light/js-save-dialog.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.47
+    },
+    {
+      "state": "1024-light/js-saved-library.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.66
+    },
+    {
+      "state": "1024-light/js-share-menu.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 98.62
+    },
+    {
+      "state": "1024-light/js-share-selection.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.94
+    },
+    {
+      "state": "1024-light/js-shortcuts.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.94
+    },
+    {
+      "state": "1024-light/js-theme-font-vim.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.94
+    },
+    {
+      "state": "1024-light/js-toolbar-menu.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.94
+    },
+    {
+      "state": "1024-light/js-unsaved-confirmation.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.66
+    },
+    {
+      "state": "1024-light/library-search-empty.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.87
+    },
+    {
+      "state": "1024-light/react-css.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 66.33
+    },
+    {
+      "state": "1024-light/react-preview-interaction.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 67.91
+    },
+    {
+      "state": "1024-light/react-starter-empty.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 100.0
+    },
+    {
+      "state": "1024-light/react.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 67.92
+    },
+    {
+      "state": "1024-light/shared-document.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.94
+    },
+    {
+      "state": "1024-light/snippets--async-await.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.87
+    },
+    {
+      "state": "1024-light/snippets--async-iterators.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.91
+    },
+    {
+      "state": "1024-light/snippets--canvas-drawing.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 86.69
+    },
+    {
+      "state": "1024-light/snippets--closures.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.88
+    },
+    {
+      "state": "1024-light/snippets--css-container-queries.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 86.67
+    },
+    {
+      "state": "1024-light/snippets--debounce-search.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 86.7
+    },
+    {
+      "state": "1024-light/snippets--debounce-vs-throttle.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.88
+    },
+    {
+      "state": "1024-light/snippets--deduplicate-objects.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.89
+    },
+    {
+      "state": "1024-light/snippets--deep-clone.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.92
+    },
+    {
+      "state": "1024-light/snippets--destructuring.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.9
+    },
+    {
+      "state": "1024-light/snippets--discriminated-unions.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.84
+    },
+    {
+      "state": "1024-light/snippets--event-loop.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.87
+    },
+    {
+      "state": "1024-light/snippets--for-of-vs-for-in.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.9
+    },
+    {
+      "state": "1024-light/snippets--generics.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.87
+    },
+    {
+      "state": "1024-light/snippets--group-array-by-property.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.88
+    },
+    {
+      "state": "1024-light/snippets--hoisting.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.91
+    },
+    {
+      "state": "1024-light/snippets--map-filter-reduce.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.88
+    },
+    {
+      "state": "1024-light/snippets--map-set.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.9
+    },
+    {
+      "state": "1024-light/snippets--memoization.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.86
+    },
+    {
+      "state": "1024-light/snippets--nullish-coalescing.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.89
+    },
+    {
+      "state": "1024-light/snippets--optional-chaining.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.86
+    },
+    {
+      "state": "1024-light/snippets--promise-all.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.89
+    },
+    {
+      "state": "1024-light/snippets--promise-race-allsettled.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.88
+    },
+    {
+      "state": "1024-light/snippets--react-form-actions.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 86.69
+    },
+    {
+      "state": "1024-light/snippets--react-optimistic-ui.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 86.69
+    },
+    {
+      "state": "1024-light/snippets--spread-rest.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.85
+    },
+    {
+      "state": "1024-light/snippets--this-keyword.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.9
+    },
+    {
+      "state": "1024-light/snippets--type-guards.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.84
+    },
+    {
+      "state": "1024-light/snippets--typescript-result.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.89
+    },
+    {
+      "state": "1024-light/snippets--utility-types.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.86
+    },
+    {
+      "state": "1024-light/snippets--vue-reactivity.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 86.7
+    },
+    {
+      "state": "1024-light/snippets--zod-validation.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.84
+    },
+    {
+      "state": "1024-light/snippets.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.97
+    },
+    {
+      "state": "1024-light/storage-unavailable.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.93
+    },
+    {
+      "state": "1024-light/ts-diagnostic.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.99
+    },
+    {
+      "state": "1024-light/ts-empty.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.99
+    },
+    {
+      "state": "1024-light/ts-worker-unavailable.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 98.13
+    },
+    {
+      "state": "1024-light/unknown-design-route.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.71
+    },
+    {
+      "state": "1024-light/web-css.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 100.0
+    },
+    {
+      "state": "1024-light/web-js.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 66.34
+    },
+    {
+      "state": "1024-light/web-preview-console.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 71.43
+    },
+    {
+      "state": "1024-light/web-share-menu.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 74.96
+    },
+    {
+      "state": "1024-light/web-starter.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 85.3
+    },
+    {
+      "state": "1024-light/web.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 100.0
+    },
+    {
+      "state": "1024-light/workspace-load-error.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.24
+    },
+    {
+      "state": "1024-light/workspace-loading.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 100.0
+    },
+    {
+      "state": "1280-dark/embed-react.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 61.26
+    },
+    {
+      "state": "1280-dark/embed-typescript.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.98
+    },
+    {
+      "state": "1280-dark/embed-web.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 61.26
+    },
+    {
+      "state": "1280-dark/embed.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.98
+    },
+    {
+      "state": "1280-dark/example-live-active.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.87
+    },
+    {
+      "state": "1280-dark/example-source-and-related.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 100.0
+    },
+    {
+      "state": "1280-dark/examples-filters.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.97
+    },
+    {
+      "state": "1280-dark/examples-no-results.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.97
+    },
+    {
+      "state": "1280-dark/features-demo-check-code.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.91
+    },
+    {
+      "state": "1280-dark/features-demo-react-state.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 88.18
+    },
+    {
+      "state": "1280-dark/features-demo-share-repro.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.92
+    },
+    {
+      "state": "1280-dark/features-details.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.72
+    },
+    {
+      "state": "1280-dark/features.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.84
+    },
+    {
+      "state": "1280-dark/home.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.96
+    },
+    {
+      "state": "1280-dark/invalid-shared-link.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.96
+    },
+    {
+      "state": "1280-dark/js-clipboard-unavailable.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.96
+    },
+    {
+      "state": "1280-dark/js-completions.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.79
+    },
+    {
+      "state": "1280-dark/js-console-error.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.96
+    },
+    {
+      "state": "1280-dark/js-console-inspector.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.96
+    },
+    {
+      "state": "1280-dark/js-delete-undo.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 98.7
+    },
+    {
+      "state": "1280-dark/js-feedback-complete.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.46
+    },
+    {
+      "state": "1280-dark/js-feedback-question.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.96
+    },
+    {
+      "state": "1280-dark/js-gallery-empty.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 100.0
+    },
+    {
+      "state": "1280-dark/js-gallery.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.95
+    },
+    {
+      "state": "1280-dark/js-help.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.96
+    },
+    {
+      "state": "1280-dark/js-image-export.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.99
+    },
+    {
+      "state": "1280-dark/js-library-empty.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.94
+    },
+    {
+      "state": "1280-dark/js-library-import-error.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.95
+    },
+    {
+      "state": "1280-dark/js-named-active.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 98.78
+    },
+    {
+      "state": "1280-dark/js-named-unsaved.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 98.58
+    },
+    {
+      "state": "1280-dark/js-png-long-selection.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.99
+    },
+    {
+      "state": "1280-dark/js-quick-example.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.96
+    },
+    {
+      "state": "1280-dark/js-rename-dialog.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.76
+    },
+    {
+      "state": "1280-dark/js-resized-pane.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.68
+    },
+    {
+      "state": "1280-dark/js-save-dialog.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.6
+    },
+    {
+      "state": "1280-dark/js-saved-library.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.74
+    },
+    {
+      "state": "1280-dark/js-share-menu.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.96
+    },
+    {
+      "state": "1280-dark/js-share-selection.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.96
+    },
+    {
+      "state": "1280-dark/js-shortcuts.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.96
+    },
+    {
+      "state": "1280-dark/js-theme-font-vim.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.96
+    },
+    {
+      "state": "1280-dark/js-toolbar-menu.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.96
+    },
+    {
+      "state": "1280-dark/js-unsaved-confirmation.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.74
+    },
+    {
+      "state": "1280-dark/library-search-empty.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.9
+    },
+    {
+      "state": "1280-dark/react-css.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 65.86
+    },
+    {
+      "state": "1280-dark/react-preview-interaction.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 67.07
+    },
+    {
+      "state": "1280-dark/react-starter-empty.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 100.0
+    },
+    {
+      "state": "1280-dark/react.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 67.08
+    },
+    {
+      "state": "1280-dark/shared-document.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.96
+    },
+    {
+      "state": "1280-dark/snippets--async-await.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.81
+    },
+    {
+      "state": "1280-dark/snippets--async-iterators.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.9
+    },
+    {
+      "state": "1280-dark/snippets--canvas-drawing.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 86.42
+    },
+    {
+      "state": "1280-dark/snippets--closures.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.84
+    },
+    {
+      "state": "1280-dark/snippets--css-container-queries.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 86.43
+    },
+    {
+      "state": "1280-dark/snippets--debounce-search.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 86.45
+    },
+    {
+      "state": "1280-dark/snippets--debounce-vs-throttle.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.87
+    },
+    {
+      "state": "1280-dark/snippets--deduplicate-objects.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.89
+    },
+    {
+      "state": "1280-dark/snippets--deep-clone.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.86
+    },
+    {
+      "state": "1280-dark/snippets--destructuring.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.9
+    },
+    {
+      "state": "1280-dark/snippets--discriminated-unions.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.81
+    },
+    {
+      "state": "1280-dark/snippets--event-loop.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.85
+    },
+    {
+      "state": "1280-dark/snippets--for-of-vs-for-in.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.88
+    },
+    {
+      "state": "1280-dark/snippets--generics.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.83
+    },
+    {
+      "state": "1280-dark/snippets--group-array-by-property.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.84
+    },
+    {
+      "state": "1280-dark/snippets--hoisting.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.91
+    },
+    {
+      "state": "1280-dark/snippets--map-filter-reduce.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.87
+    },
+    {
+      "state": "1280-dark/snippets--map-set.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.9
+    },
+    {
+      "state": "1280-dark/snippets--memoization.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.82
+    },
+    {
+      "state": "1280-dark/snippets--nullish-coalescing.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.9
+    },
+    {
+      "state": "1280-dark/snippets--optional-chaining.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.82
+    },
+    {
+      "state": "1280-dark/snippets--promise-all.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.85
+    },
+    {
+      "state": "1280-dark/snippets--promise-race-allsettled.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.82
+    },
+    {
+      "state": "1280-dark/snippets--react-form-actions.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 86.46
+    },
+    {
+      "state": "1280-dark/snippets--react-optimistic-ui.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 86.44
+    },
+    {
+      "state": "1280-dark/snippets--spread-rest.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.83
+    },
+    {
+      "state": "1280-dark/snippets--this-keyword.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.86
+    },
+    {
+      "state": "1280-dark/snippets--type-guards.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.81
+    },
+    {
+      "state": "1280-dark/snippets--typescript-result.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.87
+    },
+    {
+      "state": "1280-dark/snippets--utility-types.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.84
+    },
+    {
+      "state": "1280-dark/snippets--vue-reactivity.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 86.46
+    },
+    {
+      "state": "1280-dark/snippets--zod-validation.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.81
+    },
+    {
+      "state": "1280-dark/snippets.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.97
+    },
+    {
+      "state": "1280-dark/storage-unavailable.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.94
+    },
+    {
+      "state": "1280-dark/ts-diagnostic.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.99
+    },
+    {
+      "state": "1280-dark/ts-empty.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 100.0
+    },
+    {
+      "state": "1280-dark/ts-worker-unavailable.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.99
+    },
+    {
+      "state": "1280-dark/unknown-design-route.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.91
+    },
+    {
+      "state": "1280-dark/web-css.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 100.0
+    },
+    {
+      "state": "1280-dark/web-js.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 65.86
+    },
+    {
+      "state": "1280-dark/web-preview-console.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 69.5
+    },
+    {
+      "state": "1280-dark/web-share-menu.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 72.22
+    },
+    {
+      "state": "1280-dark/web-starter.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 88.08
+    },
+    {
+      "state": "1280-dark/web.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 100.0
+    },
+    {
+      "state": "1280-dark/workspace-load-error.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.44
+    },
+    {
+      "state": "1280-dark/workspace-loading.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 100.0
+    },
+    {
+      "state": "1280-light/embed-react.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 61.25
+    },
+    {
+      "state": "1280-light/embed-typescript.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.97
+    },
+    {
+      "state": "1280-light/embed-web.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 61.25
+    },
+    {
+      "state": "1280-light/embed.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.97
+    },
+    {
+      "state": "1280-light/example-live-active.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.88
+    },
+    {
+      "state": "1280-light/example-source-and-related.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 100.0
+    },
+    {
+      "state": "1280-light/examples-filters.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.97
+    },
+    {
+      "state": "1280-light/examples-no-results.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.97
+    },
+    {
+      "state": "1280-light/features-demo-check-code.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.92
+    },
+    {
+      "state": "1280-light/features-demo-react-state.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 88.18
+    },
+    {
+      "state": "1280-light/features-demo-share-repro.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.92
+    },
+    {
+      "state": "1280-light/features-details.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.72
+    },
+    {
+      "state": "1280-light/features.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.84
+    },
+    {
+      "state": "1280-light/home.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.96
+    },
+    {
+      "state": "1280-light/invalid-shared-link.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.96
+    },
+    {
+      "state": "1280-light/js-clipboard-unavailable.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.95
+    },
+    {
+      "state": "1280-light/js-completions.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.79
+    },
+    {
+      "state": "1280-light/js-console-error.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 98.63
+    },
+    {
+      "state": "1280-light/js-console-inspector.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 98.79
+    },
+    {
+      "state": "1280-light/js-delete-undo.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 98.57
+    },
+    {
+      "state": "1280-light/js-feedback-complete.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.37
+    },
+    {
+      "state": "1280-light/js-feedback-question.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.96
+    },
+    {
+      "state": "1280-light/js-gallery-empty.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 100.0
+    },
+    {
+      "state": "1280-light/js-gallery.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.96
+    },
+    {
+      "state": "1280-light/js-help.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.96
+    },
+    {
+      "state": "1280-light/js-image-export.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.65
+    },
+    {
+      "state": "1280-light/js-library-empty.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.94
+    },
+    {
+      "state": "1280-light/js-library-import-error.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.95
+    },
+    {
+      "state": "1280-light/js-named-active.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 98.55
+    },
+    {
+      "state": "1280-light/js-named-unsaved.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 98.35
+    },
+    {
+      "state": "1280-light/js-png-long-selection.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.94
+    },
+    {
+      "state": "1280-light/js-quick-example.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.96
+    },
+    {
+      "state": "1280-light/js-rename-dialog.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 100.0
+    },
+    {
+      "state": "1280-light/js-resized-pane.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.68
+    },
+    {
+      "state": "1280-light/js-save-dialog.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.59
+    },
+    {
+      "state": "1280-light/js-saved-library.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.74
+    },
+    {
+      "state": "1280-light/js-share-menu.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 98.63
+    },
+    {
+      "state": "1280-light/js-share-selection.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.96
+    },
+    {
+      "state": "1280-light/js-shortcuts.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.96
+    },
+    {
+      "state": "1280-light/js-theme-font-vim.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.96
+    },
+    {
+      "state": "1280-light/js-toolbar-menu.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.96
+    },
+    {
+      "state": "1280-light/js-unsaved-confirmation.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.74
+    },
+    {
+      "state": "1280-light/library-search-empty.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.9
+    },
+    {
+      "state": "1280-light/react-css.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 65.86
+    },
+    {
+      "state": "1280-light/react-preview-interaction.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 67.07
+    },
+    {
+      "state": "1280-light/react-starter-empty.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 100.0
+    },
+    {
+      "state": "1280-light/react.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 67.08
+    },
+    {
+      "state": "1280-light/shared-document.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.96
+    },
+    {
+      "state": "1280-light/snippets--async-await.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.79
+    },
+    {
+      "state": "1280-light/snippets--async-iterators.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.9
+    },
+    {
+      "state": "1280-light/snippets--canvas-drawing.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 86.4
+    },
+    {
+      "state": "1280-light/snippets--closures.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.83
+    },
+    {
+      "state": "1280-light/snippets--css-container-queries.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 86.42
+    },
+    {
+      "state": "1280-light/snippets--debounce-search.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 86.43
+    },
+    {
+      "state": "1280-light/snippets--debounce-vs-throttle.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.85
+    },
+    {
+      "state": "1280-light/snippets--deduplicate-objects.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.88
+    },
+    {
+      "state": "1280-light/snippets--deep-clone.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.85
+    },
+    {
+      "state": "1280-light/snippets--destructuring.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.89
+    },
+    {
+      "state": "1280-light/snippets--discriminated-unions.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.79
+    },
+    {
+      "state": "1280-light/snippets--event-loop.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.83
+    },
+    {
+      "state": "1280-light/snippets--for-of-vs-for-in.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.86
+    },
+    {
+      "state": "1280-light/snippets--generics.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.82
+    },
+    {
+      "state": "1280-light/snippets--group-array-by-property.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.82
+    },
+    {
+      "state": "1280-light/snippets--hoisting.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.91
+    },
+    {
+      "state": "1280-light/snippets--map-filter-reduce.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.85
+    },
+    {
+      "state": "1280-light/snippets--map-set.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.9
+    },
+    {
+      "state": "1280-light/snippets--memoization.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.8
+    },
+    {
+      "state": "1280-light/snippets--nullish-coalescing.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.9
+    },
+    {
+      "state": "1280-light/snippets--optional-chaining.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.8
+    },
+    {
+      "state": "1280-light/snippets--promise-all.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.83
+    },
+    {
+      "state": "1280-light/snippets--promise-race-allsettled.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.8
+    },
+    {
+      "state": "1280-light/snippets--react-form-actions.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 86.45
+    },
+    {
+      "state": "1280-light/snippets--react-optimistic-ui.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 86.43
+    },
+    {
+      "state": "1280-light/snippets--spread-rest.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.81
+    },
+    {
+      "state": "1280-light/snippets--this-keyword.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.83
+    },
+    {
+      "state": "1280-light/snippets--type-guards.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.8
+    },
+    {
+      "state": "1280-light/snippets--typescript-result.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.86
+    },
+    {
+      "state": "1280-light/snippets--utility-types.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.83
+    },
+    {
+      "state": "1280-light/snippets--vue-reactivity.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 86.45
+    },
+    {
+      "state": "1280-light/snippets--zod-validation.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.79
+    },
+    {
+      "state": "1280-light/snippets.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.97
+    },
+    {
+      "state": "1280-light/storage-unavailable.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.94
+    },
+    {
+      "state": "1280-light/ts-diagnostic.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.99
+    },
+    {
+      "state": "1280-light/ts-empty.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 100.0
+    },
+    {
+      "state": "1280-light/ts-worker-unavailable.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 98.15
+    },
+    {
+      "state": "1280-light/unknown-design-route.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.91
+    },
+    {
+      "state": "1280-light/web-css.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 100.0
+    },
+    {
+      "state": "1280-light/web-js.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 65.86
+    },
+    {
+      "state": "1280-light/web-preview-console.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 69.5
+    },
+    {
+      "state": "1280-light/web-share-menu.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 72.22
+    },
+    {
+      "state": "1280-light/web-starter.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 88.08
+    },
+    {
+      "state": "1280-light/web.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 100.0
+    },
+    {
+      "state": "1280-light/workspace-load-error.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.42
+    },
+    {
+      "state": "1280-light/workspace-loading.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 100.0
+    },
+    {
+      "state": "1440-dark/embed-react.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 60.57
+    },
+    {
+      "state": "1440-dark/embed-typescript.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.98
+    },
+    {
+      "state": "1440-dark/embed-web.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 60.57
+    },
+    {
+      "state": "1440-dark/embed.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.98
+    },
+    {
+      "state": "1440-dark/example-live-active.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.89
+    },
+    {
+      "state": "1440-dark/example-source-and-related.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.99
+    },
+    {
+      "state": "1440-dark/examples-filters.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.98
+    },
+    {
+      "state": "1440-dark/examples-no-results.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.98
+    },
+    {
+      "state": "1440-dark/features-demo-check-code.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.82
+    },
+    {
+      "state": "1440-dark/features-demo-react-state.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 90.56
+    },
+    {
+      "state": "1440-dark/features-demo-share-repro.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.83
+    },
+    {
+      "state": "1440-dark/features-details.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.64
+    },
+    {
+      "state": "1440-dark/features.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.88
+    },
+    {
+      "state": "1440-dark/home.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.96
+    },
+    {
+      "state": "1440-dark/invalid-shared-link.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.97
+    },
+    {
+      "state": "1440-dark/js-clipboard-unavailable.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.96
+    },
+    {
+      "state": "1440-dark/js-completions.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.83
+    },
+    {
+      "state": "1440-dark/js-console-error.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.97
+    },
+    {
+      "state": "1440-dark/js-console-inspector.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.96
+    },
+    {
+      "state": "1440-dark/js-delete-undo.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 98.98
+    },
+    {
+      "state": "1440-dark/js-feedback-complete.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.57
+    },
+    {
+      "state": "1440-dark/js-feedback-invite.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.47
+    },
+    {
+      "state": "1440-dark/js-feedback-question.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.96
+    },
+    {
+      "state": "1440-dark/js-gallery-empty.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 100.0
+    },
+    {
+      "state": "1440-dark/js-gallery.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.94
+    },
+    {
+      "state": "1440-dark/js-help.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.96
+    },
+    {
+      "state": "1440-dark/js-image-export.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 100.0
+    },
+    {
+      "state": "1440-dark/js-library-empty.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.96
+    },
+    {
+      "state": "1440-dark/js-library-import-error.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.96
+    },
+    {
+      "state": "1440-dark/js-named-active.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.03
+    },
+    {
+      "state": "1440-dark/js-named-unsaved.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 98.88
+    },
+    {
+      "state": "1440-dark/js-png-long-selection.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.99
+    },
+    {
+      "state": "1440-dark/js-quick-example.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.97
+    },
+    {
+      "state": "1440-dark/js-rename-dialog.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 100.0
+    },
+    {
+      "state": "1440-dark/js-resized-pane.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.72
+    },
+    {
+      "state": "1440-dark/js-save-dialog.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.68
+    },
+    {
+      "state": "1440-dark/js-saved-library.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.79
+    },
+    {
+      "state": "1440-dark/js-share-menu.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.97
+    },
+    {
+      "state": "1440-dark/js-share-selection.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.97
+    },
+    {
+      "state": "1440-dark/js-shortcuts.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.96
+    },
+    {
+      "state": "1440-dark/js-theme-font-vim.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.97
+    },
+    {
+      "state": "1440-dark/js-toolbar-menu.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.96
+    },
+    {
+      "state": "1440-dark/js-unsaved-confirmation.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.79
+    },
+    {
+      "state": "1440-dark/library-search-empty.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.92
+    },
+    {
+      "state": "1440-dark/react-css.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 64.66
+    },
+    {
+      "state": "1440-dark/react-preview-interaction.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 65.62
+    },
+    {
+      "state": "1440-dark/react-runtime-unavailable.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 69.4
+    },
+    {
+      "state": "1440-dark/react-starter-empty.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 100.0
+    },
+    {
+      "state": "1440-dark/react.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 65.62
+    },
+    {
+      "state": "1440-dark/shared-document.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.97
+    },
+    {
+      "state": "1440-dark/snippets--async-await.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.85
+    },
+    {
+      "state": "1440-dark/snippets--async-iterators.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.92
+    },
+    {
+      "state": "1440-dark/snippets--canvas-drawing.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 85.27
+    },
+    {
+      "state": "1440-dark/snippets--closures.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.88
+    },
+    {
+      "state": "1440-dark/snippets--css-container-queries.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 85.28
+    },
+    {
+      "state": "1440-dark/snippets--debounce-search.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 85.3
+    },
+    {
+      "state": "1440-dark/snippets--debounce-vs-throttle.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.9
+    },
+    {
+      "state": "1440-dark/snippets--deduplicate-objects.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.91
+    },
+    {
+      "state": "1440-dark/snippets--deep-clone.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.89
+    },
+    {
+      "state": "1440-dark/snippets--destructuring.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.92
+    },
+    {
+      "state": "1440-dark/snippets--discriminated-unions.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.85
+    },
+    {
+      "state": "1440-dark/snippets--event-loop.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.88
+    },
+    {
+      "state": "1440-dark/snippets--for-of-vs-for-in.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.9
+    },
+    {
+      "state": "1440-dark/snippets--generics.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.87
+    },
+    {
+      "state": "1440-dark/snippets--group-array-by-property.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.87
+    },
+    {
+      "state": "1440-dark/snippets--hoisting.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.93
+    },
+    {
+      "state": "1440-dark/snippets--map-filter-reduce.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.89
+    },
+    {
+      "state": "1440-dark/snippets--map-set.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.92
+    },
+    {
+      "state": "1440-dark/snippets--memoization.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.85
+    },
+    {
+      "state": "1440-dark/snippets--nullish-coalescing.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.92
+    },
+    {
+      "state": "1440-dark/snippets--optional-chaining.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.86
+    },
+    {
+      "state": "1440-dark/snippets--promise-all.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.88
+    },
+    {
+      "state": "1440-dark/snippets--promise-race-allsettled.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.86
+    },
+    {
+      "state": "1440-dark/snippets--react-form-actions.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 85.31
+    },
+    {
+      "state": "1440-dark/snippets--react-optimistic-ui.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 85.29
+    },
+    {
+      "state": "1440-dark/snippets--spread-rest.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.86
+    },
+    {
+      "state": "1440-dark/snippets--this-keyword.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.88
+    },
+    {
+      "state": "1440-dark/snippets--type-guards.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.85
+    },
+    {
+      "state": "1440-dark/snippets--typescript-result.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.9
+    },
+    {
+      "state": "1440-dark/snippets--utility-types.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.88
+    },
+    {
+      "state": "1440-dark/snippets--vue-reactivity.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 85.31
+    },
+    {
+      "state": "1440-dark/snippets--zod-validation.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.85
+    },
+    {
+      "state": "1440-dark/snippets.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.98
+    },
+    {
+      "state": "1440-dark/storage-unavailable.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.96
+    },
+    {
+      "state": "1440-dark/ts-diagnostic.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 100.0
+    },
+    {
+      "state": "1440-dark/ts-empty.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 100.0
+    },
+    {
+      "state": "1440-dark/ts-worker-unavailable.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.99
+    },
+    {
+      "state": "1440-dark/unknown-design-route.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.93
+    },
+    {
+      "state": "1440-dark/web-css.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 100.0
+    },
+    {
+      "state": "1440-dark/web-js.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 64.66
+    },
+    {
+      "state": "1440-dark/web-preview-console.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 67.9
+    },
+    {
+      "state": "1440-dark/web-share-menu.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 70.04
+    },
+    {
+      "state": "1440-dark/web-starter.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 89.04
+    },
+    {
+      "state": "1440-dark/web.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 100.0
+    },
+    {
+      "state": "1440-dark/workspace-load-error.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.56
+    },
+    {
+      "state": "1440-dark/workspace-loading.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 100.0
+    },
+    {
+      "state": "1440-light/embed-react.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 60.56
+    },
+    {
+      "state": "1440-light/embed-typescript.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.97
+    },
+    {
+      "state": "1440-light/embed-web.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 60.56
+    },
+    {
+      "state": "1440-light/embed.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.97
+    },
+    {
+      "state": "1440-light/example-live-active.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.9
+    },
+    {
+      "state": "1440-light/example-source-and-related.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.99
+    },
+    {
+      "state": "1440-light/examples-filters.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.98
+    },
+    {
+      "state": "1440-light/examples-no-results.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.98
+    },
+    {
+      "state": "1440-light/features-demo-check-code.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.83
+    },
+    {
+      "state": "1440-light/features-demo-react-state.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 90.55
+    },
+    {
+      "state": "1440-light/features-demo-share-repro.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.83
+    },
+    {
+      "state": "1440-light/features-details.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.64
+    },
+    {
+      "state": "1440-light/features.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.88
+    },
+    {
+      "state": "1440-light/home.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.96
+    },
+    {
+      "state": "1440-light/invalid-shared-link.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.97
+    },
+    {
+      "state": "1440-light/js-clipboard-unavailable.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.96
+    },
+    {
+      "state": "1440-light/js-completions.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.84
+    },
+    {
+      "state": "1440-light/js-console-error.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 98.77
+    },
+    {
+      "state": "1440-light/js-console-inspector.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 98.92
+    },
+    {
+      "state": "1440-light/js-delete-undo.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 98.87
+    },
+    {
+      "state": "1440-light/js-feedback-complete.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.5
+    },
+    {
+      "state": "1440-light/js-feedback-invite.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.47
+    },
+    {
+      "state": "1440-light/js-feedback-question.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.96
+    },
+    {
+      "state": "1440-light/js-gallery-empty.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 100.0
+    },
+    {
+      "state": "1440-light/js-gallery.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.99
+    },
+    {
+      "state": "1440-light/js-help.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.96
+    },
+    {
+      "state": "1440-light/js-image-export.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.9
+    },
+    {
+      "state": "1440-light/js-library-empty.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.96
+    },
+    {
+      "state": "1440-light/js-library-import-error.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.96
+    },
+    {
+      "state": "1440-light/js-named-active.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 98.85
+    },
+    {
+      "state": "1440-light/js-named-unsaved.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 98.69
+    },
+    {
+      "state": "1440-light/js-png-long-selection.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.93
+    },
+    {
+      "state": "1440-light/js-quick-example.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.97
+    },
+    {
+      "state": "1440-light/js-rename-dialog.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 100.0
+    },
+    {
+      "state": "1440-light/js-resized-pane.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.72
+    },
+    {
+      "state": "1440-light/js-save-dialog.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.68
+    },
+    {
+      "state": "1440-light/js-saved-library.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.79
+    },
+    {
+      "state": "1440-light/js-share-menu.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 98.77
+    },
+    {
+      "state": "1440-light/js-share-selection.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.96
+    },
+    {
+      "state": "1440-light/js-shortcuts.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.96
+    },
+    {
+      "state": "1440-light/js-theme-font-vim.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.96
+    },
+    {
+      "state": "1440-light/js-toolbar-menu.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.96
+    },
+    {
+      "state": "1440-light/js-unsaved-confirmation.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.8
+    },
+    {
+      "state": "1440-light/library-search-empty.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.92
+    },
+    {
+      "state": "1440-light/react-css.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 64.66
+    },
+    {
+      "state": "1440-light/react-preview-interaction.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 65.62
+    },
+    {
+      "state": "1440-light/react-runtime-unavailable.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 69.4
+    },
+    {
+      "state": "1440-light/react-starter-empty.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 100.0
+    },
+    {
+      "state": "1440-light/react.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 65.62
+    },
+    {
+      "state": "1440-light/shared-document.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.96
+    },
+    {
+      "state": "1440-light/snippets--async-await.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.83
+    },
+    {
+      "state": "1440-light/snippets--async-iterators.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.92
+    },
+    {
+      "state": "1440-light/snippets--canvas-drawing.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 85.26
+    },
+    {
+      "state": "1440-light/snippets--closures.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.86
+    },
+    {
+      "state": "1440-light/snippets--css-container-queries.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 85.27
+    },
+    {
+      "state": "1440-light/snippets--debounce-search.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 85.28
+    },
+    {
+      "state": "1440-light/snippets--debounce-vs-throttle.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.88
+    },
+    {
+      "state": "1440-light/snippets--deduplicate-objects.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.9
+    },
+    {
+      "state": "1440-light/snippets--deep-clone.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.88
+    },
+    {
+      "state": "1440-light/snippets--destructuring.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.92
+    },
+    {
+      "state": "1440-light/snippets--discriminated-unions.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.84
+    },
+    {
+      "state": "1440-light/snippets--event-loop.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.87
+    },
+    {
+      "state": "1440-light/snippets--for-of-vs-for-in.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.89
+    },
+    {
+      "state": "1440-light/snippets--generics.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.85
+    },
+    {
+      "state": "1440-light/snippets--group-array-by-property.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.86
+    },
+    {
+      "state": "1440-light/snippets--hoisting.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.93
+    },
+    {
+      "state": "1440-light/snippets--map-filter-reduce.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.88
+    },
+    {
+      "state": "1440-light/snippets--map-set.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.92
+    },
+    {
+      "state": "1440-light/snippets--memoization.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.84
+    },
+    {
+      "state": "1440-light/snippets--nullish-coalescing.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.92
+    },
+    {
+      "state": "1440-light/snippets--optional-chaining.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.84
+    },
+    {
+      "state": "1440-light/snippets--promise-all.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.87
+    },
+    {
+      "state": "1440-light/snippets--promise-race-allsettled.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.85
+    },
+    {
+      "state": "1440-light/snippets--react-form-actions.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 85.29
+    },
+    {
+      "state": "1440-light/snippets--react-optimistic-ui.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 85.28
+    },
+    {
+      "state": "1440-light/snippets--spread-rest.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.85
+    },
+    {
+      "state": "1440-light/snippets--this-keyword.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.87
+    },
+    {
+      "state": "1440-light/snippets--type-guards.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.84
+    },
+    {
+      "state": "1440-light/snippets--typescript-result.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.89
+    },
+    {
+      "state": "1440-light/snippets--utility-types.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.86
+    },
+    {
+      "state": "1440-light/snippets--vue-reactivity.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 85.29
+    },
+    {
+      "state": "1440-light/snippets--zod-validation.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.83
+    },
+    {
+      "state": "1440-light/snippets.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.98
+    },
+    {
+      "state": "1440-light/storage-unavailable.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.96
+    },
+    {
+      "state": "1440-light/ts-diagnostic.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 98.25
+    },
+    {
+      "state": "1440-light/ts-empty.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 100.0
+    },
+    {
+      "state": "1440-light/ts-worker-unavailable.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 98.33
+    },
+    {
+      "state": "1440-light/unknown-design-route.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.93
+    },
+    {
+      "state": "1440-light/web-css.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 100.0
+    },
+    {
+      "state": "1440-light/web-js.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 64.66
+    },
+    {
+      "state": "1440-light/web-preview-console.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 67.9
+    },
+    {
+      "state": "1440-light/web-share-menu.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 70.04
+    },
+    {
+      "state": "1440-light/web-starter.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 89.04
+    },
+    {
+      "state": "1440-light/web.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 100.0
+    },
+    {
+      "state": "1440-light/workspace-load-error.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.54
+    },
+    {
+      "state": "1440-light/workspace-loading.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 100.0
+    },
+    {
+      "state": "1920-dark/embed-react.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 59.63
+    },
+    {
+      "state": "1920-dark/embed-typescript.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.99
+    },
+    {
+      "state": "1920-dark/embed-web.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 59.63
+    },
+    {
+      "state": "1920-dark/embed.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.99
+    },
+    {
+      "state": "1920-dark/example-live-active.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.94
+    },
+    {
+      "state": "1920-dark/example-source-and-related.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.99
+    },
+    {
+      "state": "1920-dark/examples-filters.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.98
+    },
+    {
+      "state": "1920-dark/examples-no-results.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.98
+    },
+    {
+      "state": "1920-dark/features-demo-check-code.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.93
+    },
+    {
+      "state": "1920-dark/features-demo-react-state.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 94.14
+    },
+    {
+      "state": "1920-dark/features-demo-share-repro.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.93
+    },
+    {
+      "state": "1920-dark/features-details.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.75
+    },
+    {
+      "state": "1920-dark/features.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.93
+    },
+    {
+      "state": "1920-dark/home.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.98
+    },
+    {
+      "state": "1920-dark/invalid-shared-link.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.98
+    },
+    {
+      "state": "1920-dark/js-clipboard-unavailable.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.98
+    },
+    {
+      "state": "1920-dark/js-completions.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.9
+    },
+    {
+      "state": "1920-dark/js-console-error.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.98
+    },
+    {
+      "state": "1920-dark/js-console-inspector.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.98
+    },
+    {
+      "state": "1920-dark/js-delete-undo.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.36
+    },
+    {
+      "state": "1920-dark/js-feedback-complete.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.73
+    },
+    {
+      "state": "1920-dark/js-feedback-question.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.98
+    },
+    {
+      "state": "1920-dark/js-gallery-empty.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 100.0
+    },
+    {
+      "state": "1920-dark/js-gallery.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 100.0
+    },
+    {
+      "state": "1920-dark/js-help.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.98
+    },
+    {
+      "state": "1920-dark/js-image-export.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 100.0
+    },
+    {
+      "state": "1920-dark/js-library-empty.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.97
+    },
+    {
+      "state": "1920-dark/js-library-import-error.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.97
+    },
+    {
+      "state": "1920-dark/js-named-active.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.4
+    },
+    {
+      "state": "1920-dark/js-named-unsaved.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.3
+    },
+    {
+      "state": "1920-dark/js-png-long-selection.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.99
+    },
+    {
+      "state": "1920-dark/js-quick-example.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.98
+    },
+    {
+      "state": "1920-dark/js-rename-dialog.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.88
+    },
+    {
+      "state": "1920-dark/js-resized-pane.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.79
+    },
+    {
+      "state": "1920-dark/js-save-dialog.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.8
+    },
+    {
+      "state": "1920-dark/js-saved-library.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.87
+    },
+    {
+      "state": "1920-dark/js-share-menu.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.98
+    },
+    {
+      "state": "1920-dark/js-share-selection.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.98
+    },
+    {
+      "state": "1920-dark/js-shortcuts.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.98
+    },
+    {
+      "state": "1920-dark/js-theme-font-vim.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.98
+    },
+    {
+      "state": "1920-dark/js-toolbar-menu.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.98
+    },
+    {
+      "state": "1920-dark/js-unsaved-confirmation.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.87
+    },
+    {
+      "state": "1920-dark/library-search-empty.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.95
+    },
+    {
+      "state": "1920-dark/react-css.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 63.04
+    },
+    {
+      "state": "1920-dark/react-preview-interaction.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 63.64
+    },
+    {
+      "state": "1920-dark/react-starter-empty.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 100.0
+    },
+    {
+      "state": "1920-dark/react.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 63.65
+    },
+    {
+      "state": "1920-dark/shared-document.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.98
+    },
+    {
+      "state": "1920-dark/snippets--async-await.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.9
+    },
+    {
+      "state": "1920-dark/snippets--async-iterators.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.95
+    },
+    {
+      "state": "1920-dark/snippets--canvas-drawing.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 89.61
+    },
+    {
+      "state": "1920-dark/snippets--closures.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.92
+    },
+    {
+      "state": "1920-dark/snippets--css-container-queries.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 89.62
+    },
+    {
+      "state": "1920-dark/snippets--debounce-search.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 89.63
+    },
+    {
+      "state": "1920-dark/snippets--debounce-vs-throttle.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.93
+    },
+    {
+      "state": "1920-dark/snippets--deduplicate-objects.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.94
+    },
+    {
+      "state": "1920-dark/snippets--deep-clone.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.92
+    },
+    {
+      "state": "1920-dark/snippets--destructuring.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.95
+    },
+    {
+      "state": "1920-dark/snippets--discriminated-unions.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.9
+    },
+    {
+      "state": "1920-dark/snippets--event-loop.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.92
+    },
+    {
+      "state": "1920-dark/snippets--for-of-vs-for-in.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.93
+    },
+    {
+      "state": "1920-dark/snippets--generics.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.91
+    },
+    {
+      "state": "1920-dark/snippets--group-array-by-property.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.91
+    },
+    {
+      "state": "1920-dark/snippets--hoisting.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.96
+    },
+    {
+      "state": "1920-dark/snippets--map-filter-reduce.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.92
+    },
+    {
+      "state": "1920-dark/snippets--map-set.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.95
+    },
+    {
+      "state": "1920-dark/snippets--memoization.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.9
+    },
+    {
+      "state": "1920-dark/snippets--nullish-coalescing.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.95
+    },
+    {
+      "state": "1920-dark/snippets--optional-chaining.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.9
+    },
+    {
+      "state": "1920-dark/snippets--promise-all.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.92
+    },
+    {
+      "state": "1920-dark/snippets--promise-race-allsettled.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.9
+    },
+    {
+      "state": "1920-dark/snippets--react-form-actions.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 89.64
+    },
+    {
+      "state": "1920-dark/snippets--react-optimistic-ui.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 89.63
+    },
+    {
+      "state": "1920-dark/snippets--spread-rest.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.91
+    },
+    {
+      "state": "1920-dark/snippets--this-keyword.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.92
+    },
+    {
+      "state": "1920-dark/snippets--type-guards.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.9
+    },
+    {
+      "state": "1920-dark/snippets--typescript-result.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.93
+    },
+    {
+      "state": "1920-dark/snippets--utility-types.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.91
+    },
+    {
+      "state": "1920-dark/snippets--vue-reactivity.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 89.64
+    },
+    {
+      "state": "1920-dark/snippets--zod-validation.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.9
+    },
+    {
+      "state": "1920-dark/snippets.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.98
+    },
+    {
+      "state": "1920-dark/storage-unavailable.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.97
+    },
+    {
+      "state": "1920-dark/ts-diagnostic.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 100.0
+    },
+    {
+      "state": "1920-dark/ts-empty.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 100.0
+    },
+    {
+      "state": "1920-dark/ts-worker-unavailable.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 100.0
+    },
+    {
+      "state": "1920-dark/unknown-design-route.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.95
+    },
+    {
+      "state": "1920-dark/web-css.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 100.0
+    },
+    {
+      "state": "1920-dark/web-js.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 63.04
+    },
+    {
+      "state": "1920-dark/web-preview-console.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 65.74
+    },
+    {
+      "state": "1920-dark/web-share-menu.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 67.08
+    },
+    {
+      "state": "1920-dark/web-starter.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 91.41
+    },
+    {
+      "state": "1920-dark/web.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 100.0
+    },
+    {
+      "state": "1920-dark/workspace-load-error.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.73
+    },
+    {
+      "state": "1920-dark/workspace-loading.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 100.0
+    },
+    {
+      "state": "1920-light/embed-react.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 59.62
+    },
+    {
+      "state": "1920-light/embed-typescript.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.98
+    },
+    {
+      "state": "1920-light/embed-web.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 59.62
+    },
+    {
+      "state": "1920-light/embed.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.98
+    },
+    {
+      "state": "1920-light/example-live-active.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.94
+    },
+    {
+      "state": "1920-light/example-source-and-related.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.99
+    },
+    {
+      "state": "1920-light/examples-filters.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.98
+    },
+    {
+      "state": "1920-light/examples-no-results.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.98
+    },
+    {
+      "state": "1920-light/features-demo-check-code.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.93
+    },
+    {
+      "state": "1920-light/features-demo-react-state.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 94.14
+    },
+    {
+      "state": "1920-light/features-demo-share-repro.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.93
+    },
+    {
+      "state": "1920-light/features-details.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.75
+    },
+    {
+      "state": "1920-light/features.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.93
+    },
+    {
+      "state": "1920-light/home.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.98
+    },
+    {
+      "state": "1920-light/invalid-shared-link.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.98
+    },
+    {
+      "state": "1920-light/js-clipboard-unavailable.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.98
+    },
+    {
+      "state": "1920-light/js-completions.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.9
+    },
+    {
+      "state": "1920-light/js-console-error.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 98.95
+    },
+    {
+      "state": "1920-light/js-console-inspector.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.08
+    },
+    {
+      "state": "1920-light/js-delete-undo.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.29
+    },
+    {
+      "state": "1920-light/js-feedback-complete.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.69
+    },
+    {
+      "state": "1920-light/js-feedback-question.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.98
+    },
+    {
+      "state": "1920-light/js-gallery-empty.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 100.0
+    },
+    {
+      "state": "1920-light/js-gallery.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.95
+    },
+    {
+      "state": "1920-light/js-help.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.98
+    },
+    {
+      "state": "1920-light/js-image-export.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.82
+    },
+    {
+      "state": "1920-light/js-library-empty.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.97
+    },
+    {
+      "state": "1920-light/js-library-import-error.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.97
+    },
+    {
+      "state": "1920-light/js-named-active.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.28
+    },
+    {
+      "state": "1920-light/js-named-unsaved.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.19
+    },
+    {
+      "state": "1920-light/js-png-long-selection.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.92
+    },
+    {
+      "state": "1920-light/js-quick-example.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.98
+    },
+    {
+      "state": "1920-light/js-rename-dialog.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.88
+    },
+    {
+      "state": "1920-light/js-resized-pane.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.79
+    },
+    {
+      "state": "1920-light/js-save-dialog.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.8
+    },
+    {
+      "state": "1920-light/js-saved-library.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.87
+    },
+    {
+      "state": "1920-light/js-share-menu.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 98.95
+    },
+    {
+      "state": "1920-light/js-share-selection.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.98
+    },
+    {
+      "state": "1920-light/js-shortcuts.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.98
+    },
+    {
+      "state": "1920-light/js-theme-font-vim.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.98
+    },
+    {
+      "state": "1920-light/js-toolbar-menu.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.98
+    },
+    {
+      "state": "1920-light/js-unsaved-confirmation.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.87
+    },
+    {
+      "state": "1920-light/library-search-empty.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.95
+    },
+    {
+      "state": "1920-light/react-css.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 63.04
+    },
+    {
+      "state": "1920-light/react-preview-interaction.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 63.64
+    },
+    {
+      "state": "1920-light/react-starter-empty.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 100.0
+    },
+    {
+      "state": "1920-light/react.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 63.64
+    },
+    {
+      "state": "1920-light/shared-document.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.98
+    },
+    {
+      "state": "1920-light/snippets--async-await.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.88
+    },
+    {
+      "state": "1920-light/snippets--async-iterators.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.95
+    },
+    {
+      "state": "1920-light/snippets--canvas-drawing.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 89.6
+    },
+    {
+      "state": "1920-light/snippets--closures.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.9
+    },
+    {
+      "state": "1920-light/snippets--css-container-queries.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 89.61
+    },
+    {
+      "state": "1920-light/snippets--debounce-search.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 89.61
+    },
+    {
+      "state": "1920-light/snippets--debounce-vs-throttle.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.91
+    },
+    {
+      "state": "1920-light/snippets--deduplicate-objects.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.93
+    },
+    {
+      "state": "1920-light/snippets--deep-clone.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.91
+    },
+    {
+      "state": "1920-light/snippets--destructuring.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.94
+    },
+    {
+      "state": "1920-light/snippets--discriminated-unions.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.88
+    },
+    {
+      "state": "1920-light/snippets--event-loop.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.9
+    },
+    {
+      "state": "1920-light/snippets--for-of-vs-for-in.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.92
+    },
+    {
+      "state": "1920-light/snippets--generics.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.89
+    },
+    {
+      "state": "1920-light/snippets--group-array-by-property.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.9
+    },
+    {
+      "state": "1920-light/snippets--hoisting.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.96
+    },
+    {
+      "state": "1920-light/snippets--map-filter-reduce.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.91
+    },
+    {
+      "state": "1920-light/snippets--map-set.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.94
+    },
+    {
+      "state": "1920-light/snippets--memoization.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.88
+    },
+    {
+      "state": "1920-light/snippets--nullish-coalescing.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.95
+    },
+    {
+      "state": "1920-light/snippets--optional-chaining.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.89
+    },
+    {
+      "state": "1920-light/snippets--promise-all.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.9
+    },
+    {
+      "state": "1920-light/snippets--promise-race-allsettled.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.89
+    },
+    {
+      "state": "1920-light/snippets--react-form-actions.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 89.62
+    },
+    {
+      "state": "1920-light/snippets--react-optimistic-ui.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 89.61
+    },
+    {
+      "state": "1920-light/snippets--spread-rest.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.89
+    },
+    {
+      "state": "1920-light/snippets--this-keyword.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.9
+    },
+    {
+      "state": "1920-light/snippets--type-guards.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.88
+    },
+    {
+      "state": "1920-light/snippets--typescript-result.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.91
+    },
+    {
+      "state": "1920-light/snippets--utility-types.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.9
+    },
+    {
+      "state": "1920-light/snippets--vue-reactivity.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 89.62
+    },
+    {
+      "state": "1920-light/snippets--zod-validation.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.88
+    },
+    {
+      "state": "1920-light/snippets.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.98
+    },
+    {
+      "state": "1920-light/storage-unavailable.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.97
+    },
+    {
+      "state": "1920-light/ts-diagnostic.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 100.0
+    },
+    {
+      "state": "1920-light/ts-empty.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 100.0
+    },
+    {
+      "state": "1920-light/ts-worker-unavailable.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 98.57
+    },
+    {
+      "state": "1920-light/unknown-design-route.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.95
+    },
+    {
+      "state": "1920-light/web-css.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 100.0
+    },
+    {
+      "state": "1920-light/web-js.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 63.04
+    },
+    {
+      "state": "1920-light/web-preview-console.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 65.74
+    },
+    {
+      "state": "1920-light/web-share-menu.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 67.08
+    },
+    {
+      "state": "1920-light/web-starter.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 91.41
+    },
+    {
+      "state": "1920-light/web.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 100.0
+    },
+    {
+      "state": "1920-light/workspace-load-error.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.71
+    },
+    {
+      "state": "1920-light/workspace-loading.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 100.0
+    },
+    {
+      "state": "375-dark/embed-react.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 61.28
+    },
+    {
+      "state": "375-dark/embed-typescript.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.95
+    },
+    {
+      "state": "375-dark/embed-web.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 61.28
+    },
+    {
+      "state": "375-dark/embed.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.95
+    },
+    {
+      "state": "375-dark/example-live-active.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.67
+    },
+    {
+      "state": "375-dark/example-source-and-related.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.97
+    },
+    {
+      "state": "375-dark/examples-filters.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.81
+    },
+    {
+      "state": "375-dark/examples-no-results.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.81
+    },
+    {
+      "state": "375-dark/features-demo-check-code.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.87
+    },
+    {
+      "state": "375-dark/features-demo-react-state.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 84.82
+    },
+    {
+      "state": "375-dark/features-demo-share-repro.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.91
+    },
+    {
+      "state": "375-dark/features-details.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.94
+    },
+    {
+      "state": "375-dark/features.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.64
+    },
+    {
+      "state": "375-dark/home.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.75
+    },
+    {
+      "state": "375-dark/invalid-shared-link.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.75
+    },
+    {
+      "state": "375-dark/js-clipboard-unavailable.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.75
+    },
+    {
+      "state": "375-dark/js-completions.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.32
+    },
+    {
+      "state": "375-dark/js-console-error.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.76
+    },
+    {
+      "state": "375-dark/js-console-inspector.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.76
+    },
+    {
+      "state": "375-dark/js-delete-undo.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.22
+    },
+    {
+      "state": "375-dark/js-feedback-complete.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 98.08
+    },
+    {
+      "state": "375-dark/js-feedback-question.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.75
+    },
+    {
+      "state": "375-dark/js-gallery-empty.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.99
+    },
+    {
+      "state": "375-dark/js-gallery.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.98
+    },
+    {
+      "state": "375-dark/js-help.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.75
+    },
+    {
+      "state": "375-dark/js-image-export.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 98.81
+    },
+    {
+      "state": "375-dark/js-library-empty.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.96
+    },
+    {
+      "state": "375-dark/js-library-import-error.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.98
+    },
+    {
+      "state": "375-dark/js-named-active.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 94.73
+    },
+    {
+      "state": "375-dark/js-named-unsaved.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.73
+    },
+    {
+      "state": "375-dark/js-png-long-selection.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 100.0
+    },
+    {
+      "state": "375-dark/js-quick-example.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.76
+    },
+    {
+      "state": "375-dark/js-rename-dialog.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.22
+    },
+    {
+      "state": "375-dark/js-resized-pane.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.76
+    },
+    {
+      "state": "375-dark/js-save-dialog.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 98.58
+    },
+    {
+      "state": "375-dark/js-saved-library.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.32
+    },
+    {
+      "state": "375-dark/js-share-menu.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.75
+    },
+    {
+      "state": "375-dark/js-share-selection.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.75
+    },
+    {
+      "state": "375-dark/js-shortcuts.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.75
+    },
+    {
+      "state": "375-dark/js-theme-font-vim.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.75
+    },
+    {
+      "state": "375-dark/js-toolbar-menu.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.75
+    },
+    {
+      "state": "375-dark/js-unsaved-confirmation.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.18
+    },
+    {
+      "state": "375-dark/library-search-empty.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.93
+    },
+    {
+      "state": "375-dark/react-css.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.97
+    },
+    {
+      "state": "375-dark/react-preview-interaction.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 39.69
+    },
+    {
+      "state": "375-dark/react-starter-empty.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 100.0
+    },
+    {
+      "state": "375-dark/react.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.99
+    },
+    {
+      "state": "375-dark/shared-document.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.76
+    },
+    {
+      "state": "375-dark/snippets--async-await.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.63
+    },
+    {
+      "state": "375-dark/snippets--async-iterators.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.69
+    },
+    {
+      "state": "375-dark/snippets--canvas-drawing.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.45
+    },
+    {
+      "state": "375-dark/snippets--closures.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.63
+    },
+    {
+      "state": "375-dark/snippets--css-container-queries.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.56
+    },
+    {
+      "state": "375-dark/snippets--debounce-search.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.52
+    },
+    {
+      "state": "375-dark/snippets--debounce-vs-throttle.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.64
+    },
+    {
+      "state": "375-dark/snippets--deduplicate-objects.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.67
+    },
+    {
+      "state": "375-dark/snippets--deep-clone.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.69
+    },
+    {
+      "state": "375-dark/snippets--destructuring.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.76
+    },
+    {
+      "state": "375-dark/snippets--discriminated-unions.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.78
+    },
+    {
+      "state": "375-dark/snippets--event-loop.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.73
+    },
+    {
+      "state": "375-dark/snippets--for-of-vs-for-in.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.69
+    },
+    {
+      "state": "375-dark/snippets--generics.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.63
+    },
+    {
+      "state": "375-dark/snippets--group-array-by-property.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.55
+    },
+    {
+      "state": "375-dark/snippets--hoisting.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.72
+    },
+    {
+      "state": "375-dark/snippets--map-filter-reduce.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.63
+    },
+    {
+      "state": "375-dark/snippets--map-set.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.66
+    },
+    {
+      "state": "375-dark/snippets--memoization.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.62
+    },
+    {
+      "state": "375-dark/snippets--nullish-coalescing.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.7
+    },
+    {
+      "state": "375-dark/snippets--optional-chaining.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.58
+    },
+    {
+      "state": "375-dark/snippets--promise-all.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.61
+    },
+    {
+      "state": "375-dark/snippets--promise-race-allsettled.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.6
+    },
+    {
+      "state": "375-dark/snippets--react-form-actions.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.63
+    },
+    {
+      "state": "375-dark/snippets--react-optimistic-ui.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.58
+    },
+    {
+      "state": "375-dark/snippets--spread-rest.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.67
+    },
+    {
+      "state": "375-dark/snippets--this-keyword.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.83
+    },
+    {
+      "state": "375-dark/snippets--type-guards.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.56
+    },
+    {
+      "state": "375-dark/snippets--typescript-result.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.56
+    },
+    {
+      "state": "375-dark/snippets--utility-types.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.67
+    },
+    {
+      "state": "375-dark/snippets--vue-reactivity.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.83
+    },
+    {
+      "state": "375-dark/snippets--zod-validation.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.81
+    },
+    {
+      "state": "375-dark/snippets.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.81
+    },
+    {
+      "state": "375-dark/storage-unavailable.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.96
+    },
+    {
+      "state": "375-dark/ts-diagnostic.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 100.0
+    },
+    {
+      "state": "375-dark/ts-empty.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.99
+    },
+    {
+      "state": "375-dark/ts-worker-unavailable.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.99
+    },
+    {
+      "state": "375-dark/unknown-design-route.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.93
+    },
+    {
+      "state": "375-dark/web-css.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 100.0
+    },
+    {
+      "state": "375-dark/web-js.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 100.0
+    },
+    {
+      "state": "375-dark/web-preview-console.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 41.75
+    },
+    {
+      "state": "375-dark/web-share-menu.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 100.0
+    },
+    {
+      "state": "375-dark/web-starter.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 31.9
+    },
+    {
+      "state": "375-dark/web.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 100.0
+    },
+    {
+      "state": "375-dark/workspace-load-error.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 98.13
+    },
+    {
+      "state": "375-dark/workspace-loading.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 100.0
+    },
+    {
+      "state": "375-light/embed-react.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 61.24
+    },
+    {
+      "state": "375-light/embed-typescript.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.91
+    },
+    {
+      "state": "375-light/embed-web.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 61.24
+    },
+    {
+      "state": "375-light/embed.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.91
+    },
+    {
+      "state": "375-light/example-live-active.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.67
+    },
+    {
+      "state": "375-light/example-source-and-related.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.97
+    },
+    {
+      "state": "375-light/examples-filters.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.81
+    },
+    {
+      "state": "375-light/examples-no-results.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.81
+    },
+    {
+      "state": "375-light/features-demo-check-code.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.88
+    },
+    {
+      "state": "375-light/features-demo-react-state.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 84.79
+    },
+    {
+      "state": "375-light/features-demo-share-repro.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.88
+    },
+    {
+      "state": "375-light/features-details.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.94
+    },
+    {
+      "state": "375-light/features.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.67
+    },
+    {
+      "state": "375-light/home.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.75
+    },
+    {
+      "state": "375-light/invalid-shared-link.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.75
+    },
+    {
+      "state": "375-light/js-clipboard-unavailable.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.74
+    },
+    {
+      "state": "375-light/js-completions.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.32
+    },
+    {
+      "state": "375-light/js-console-error.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 95.37
+    },
+    {
+      "state": "375-light/js-console-inspector.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 97.71
+    },
+    {
+      "state": "375-light/js-delete-undo.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.22
+    },
+    {
+      "state": "375-light/js-feedback-complete.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 97.8
+    },
+    {
+      "state": "375-light/js-feedback-question.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.75
+    },
+    {
+      "state": "375-light/js-gallery-empty.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 100.0
+    },
+    {
+      "state": "375-light/js-gallery.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.94
+    },
+    {
+      "state": "375-light/js-help.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.75
+    },
+    {
+      "state": "375-light/js-image-export.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 98.81
+    },
+    {
+      "state": "375-light/js-library-empty.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.96
+    },
+    {
+      "state": "375-light/js-library-import-error.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.98
+    },
+    {
+      "state": "375-light/js-named-active.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 93.97
+    },
+    {
+      "state": "375-light/js-named-unsaved.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.75
+    },
+    {
+      "state": "375-light/js-png-long-selection.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.83
+    },
+    {
+      "state": "375-light/js-quick-example.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.75
+    },
+    {
+      "state": "375-light/js-rename-dialog.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.2
+    },
+    {
+      "state": "375-light/js-resized-pane.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.76
+    },
+    {
+      "state": "375-light/js-save-dialog.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 98.58
+    },
+    {
+      "state": "375-light/js-saved-library.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.33
+    },
+    {
+      "state": "375-light/js-share-menu.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.72
+    },
+    {
+      "state": "375-light/js-share-selection.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.75
+    },
+    {
+      "state": "375-light/js-shortcuts.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.75
+    },
+    {
+      "state": "375-light/js-theme-font-vim.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.75
+    },
+    {
+      "state": "375-light/js-toolbar-menu.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.75
+    },
+    {
+      "state": "375-light/js-unsaved-confirmation.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.18
+    },
+    {
+      "state": "375-light/library-search-empty.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.92
+    },
+    {
+      "state": "375-light/react-css.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.97
+    },
+    {
+      "state": "375-light/react-preview-interaction.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 39.69
+    },
+    {
+      "state": "375-light/react-starter-empty.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 100.0
+    },
+    {
+      "state": "375-light/react.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.97
+    },
+    {
+      "state": "375-light/shared-document.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.75
+    },
+    {
+      "state": "375-light/snippets--async-await.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.62
+    },
+    {
+      "state": "375-light/snippets--async-iterators.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.68
+    },
+    {
+      "state": "375-light/snippets--canvas-drawing.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.44
+    },
+    {
+      "state": "375-light/snippets--closures.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.62
+    },
+    {
+      "state": "375-light/snippets--css-container-queries.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.55
+    },
+    {
+      "state": "375-light/snippets--debounce-search.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.51
+    },
+    {
+      "state": "375-light/snippets--debounce-vs-throttle.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.64
+    },
+    {
+      "state": "375-light/snippets--deduplicate-objects.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.67
+    },
+    {
+      "state": "375-light/snippets--deep-clone.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.69
+    },
+    {
+      "state": "375-light/snippets--destructuring.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.75
+    },
+    {
+      "state": "375-light/snippets--discriminated-unions.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.77
+    },
+    {
+      "state": "375-light/snippets--event-loop.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.72
+    },
+    {
+      "state": "375-light/snippets--for-of-vs-for-in.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.69
+    },
+    {
+      "state": "375-light/snippets--generics.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.62
+    },
+    {
+      "state": "375-light/snippets--group-array-by-property.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.54
+    },
+    {
+      "state": "375-light/snippets--hoisting.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.72
+    },
+    {
+      "state": "375-light/snippets--map-filter-reduce.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.62
+    },
+    {
+      "state": "375-light/snippets--map-set.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.65
+    },
+    {
+      "state": "375-light/snippets--memoization.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.61
+    },
+    {
+      "state": "375-light/snippets--nullish-coalescing.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.73
+    },
+    {
+      "state": "375-light/snippets--optional-chaining.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.6
+    },
+    {
+      "state": "375-light/snippets--promise-all.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.6
+    },
+    {
+      "state": "375-light/snippets--promise-race-allsettled.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.59
+    },
+    {
+      "state": "375-light/snippets--react-form-actions.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.63
+    },
+    {
+      "state": "375-light/snippets--react-optimistic-ui.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.58
+    },
+    {
+      "state": "375-light/snippets--spread-rest.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.66
+    },
+    {
+      "state": "375-light/snippets--this-keyword.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.83
+    },
+    {
+      "state": "375-light/snippets--type-guards.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.55
+    },
+    {
+      "state": "375-light/snippets--typescript-result.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.55
+    },
+    {
+      "state": "375-light/snippets--utility-types.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.66
+    },
+    {
+      "state": "375-light/snippets--vue-reactivity.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.83
+    },
+    {
+      "state": "375-light/snippets--zod-validation.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.82
+    },
+    {
+      "state": "375-light/snippets.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.81
+    },
+    {
+      "state": "375-light/storage-unavailable.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.96
+    },
+    {
+      "state": "375-light/ts-diagnostic.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 100.0
+    },
+    {
+      "state": "375-light/ts-empty.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.99
+    },
+    {
+      "state": "375-light/ts-worker-unavailable.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 96.75
+    },
+    {
+      "state": "375-light/unknown-design-route.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 99.93
+    },
+    {
+      "state": "375-light/web-css.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 100.0
+    },
+    {
+      "state": "375-light/web-js.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 100.0
+    },
+    {
+      "state": "375-light/web-preview-console.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 41.75
+    },
+    {
+      "state": "375-light/web-share-menu.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 100.0
+    },
+    {
+      "state": "375-light/web-starter.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 31.9
+    },
+    {
+      "state": "375-light/web.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 100.0
+    },
+    {
+      "state": "375-light/workspace-load-error.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 98.05
+    },
+    {
+      "state": "375-light/workspace-loading.webp",
+      "dimensionsMatch": true,
+      "changedPixelsPercent": 100.0
+    }
+  ]
+}

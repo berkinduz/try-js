@@ -1,0 +1,12 @@
+Error: browserType.launch: Failed to launch the browser process.
+    Browser logs:
+
+    <launching> ~/Library/Caches/ms-playwright/firefox-1572/firefox/Nightly.app/Contents/MacOS/firefox -no-remote -headless -profile /var/folders/t2/8brlfvc13vs0gnx78scfd3940000gn/T/playwright_firefoxdev_profile-OkSaQe -juggler-pipe -silent
+    <launched> pid=37480
+    [pid=37480][err] *** You are running in headless mode.
+    [pid=37480][err] Could not find profile folder.
+    [pid=37480] <process did exit: exitCode=1, signal=null>
+    [pid=37480] starting temporary directories cleanup
+    Call log:
+      - <launching> ~/Library/Caches/ms-playwright/firefox-1572/firefox/Nightly.app/Contents/MacOS/firefox -no-remote -headless -profile /var/folders/t2/8brlfvc13vs0gnx78scfd3940000gn/T/playwright_firefoxdev_profile-OkSaQe -juggler-pipe -silent
+      - <launched> pid=37480
