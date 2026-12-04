@@ -27,11 +27,9 @@ import { editorErrors, isLoadingModules, isRunning } from "../../state/console";
 import { updateEditorDiagnostics } from "./diagnostics";
 import { showToast } from "../Toast/Toast";
 import { modifierLabel } from "../../hooks/useKeyboard";
-import { ShareMenu } from "../Playgrounds/ShareMenu";
-import { FormatButton } from "./FormatButton";
+import { EditorActionGroup } from "./EditorActionGroup";
 import { clearSelection } from "../../state/selection";
 import { updateEditorSelection } from "./editor-clipboard";
-import { CopyCodeButton } from "./EditorControls";
 import { EditorEmptyState } from "./EditorEmptyState";
 import type { EditorStarter } from "./editor-starters";
 import { clearGalleryExample } from "../../utils/example-context";
@@ -177,22 +175,20 @@ export function Editor({ navigation, onRun, onStop, showRun }: {
   return (
     <section class="editor-wrapper" aria-label={language.value === "typescript" ? "TypeScript editor" : "JavaScript editor"}>
       <div class="workspace-pane-bar editor-actions">
-        <FormatButton />
-        <ShareMenu />
-        {showExecutionControl && <button type="button" class={`ui-button editor-run ${running ? "" : "ui-button--primary"}`}
+        {showExecutionControl && <button type="button" class={`ui-button editor-run pane-action ${running ? "" : "ui-button--primary"}`}
           onClick={running ? onStop : onRun} disabled={!running && !code.value.trim()}
           aria-label={running ? "Stop run" : "Run code"} aria-keyshortcuts={running ? undefined : "Control+Enter Meta+Enter"}
           title={running ? "Stop run" : `Run code (${modifierLabel}+Enter)`}>
           <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
             <path d={running ? "M3 3h10v10H3z" : "M4 2.4v11.2l9-5.6z"} />
           </svg>
-          {running ? "Stop" : "Run"}
+          <span>{running ? "Stop" : "Run"}</span>
         </button>}
+        <EditorActionGroup />
       </div>
       <div class="editor-body">
         <div ref={containerRef} class="editor-container" />
         {showPlaceholder && <EditorEmptyState surface={language.value} editor={viewRef} onLoad={loadQuickExample} />}
-        <CopyCodeButton />
       </div>
     </section>
   );

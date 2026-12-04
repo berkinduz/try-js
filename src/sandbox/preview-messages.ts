@@ -1,10 +1,11 @@
 import type { PreviewSurface } from "./preview-console-bootstrap.ts";
 import type { ExecutionError } from "./execution-source.ts";
+import type { SerializedValue } from "../utils/format.ts";
 
 type ConsoleMethod = "log" | "warn" | "error" | "info";
 
 type PreviewMessage =
-  | { type: "console"; method: ConsoleMethod; args: string[] }
+  | { type: "console"; method: ConsoleMethod; args: SerializedValue[] }
   | { type: "error"; errorType: "error" | "unhandledrejection"; category: "syntax" | "runtime"; message: string; error: ExecutionError }
   | { type: "preview-success" }
   | { type: "preview-retry" };
@@ -38,8 +39,20 @@ export function readPreviewMessage(
   }
   if (type !== "console" || !Array.isArray(args)) return;
   if (method !== "log" && method !== "warn" && method !== "error" && method !== "info") return;
-  for (const argument of args) {
-    if (typeof argument !== "string") return;
+  const values: SerializedValue[] = [];
+  for (const value of args) {
+    if (value === null) {
+      values.push({ type: "null" });
+      continue;
+    }
+    switch (typeof value) {
+      case "string": values.push({ type: "string", value }); break;
+      case "number": values.push({ type: "number", value }); break;
+      case "boolean": values.push({ type: "boolean", value }); break;
+      case "undefined": values.push({ type: "undefined" }); break;
+      case "bigint": values.push({ type: "bigint", value: String(value) }); break;
+      default: return;
+    }
   }
-  return { type, method, args };
+  return { type, method, args: values };
 }

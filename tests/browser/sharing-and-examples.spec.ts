@@ -169,11 +169,20 @@ test.describe("320px touch viewport", () => {
   for (const route of ["/", "/web"]) {
     test(`Share stays reachable without horizontal overflow on ${route}`, async ({ page }) => {
       await page.goto(route);
-      const share = page.getByRole("button", { name: "Share", exact: true });
+      const actions = page.getByRole("group", { name: "Editor actions" });
+      const copy = actions.getByRole("button", { name: "Copy code", exact: true });
+      const format = actions.getByRole("button", { name: "Format code", exact: true });
+      const share = actions.getByRole("button", { name: "Share", exact: true });
       await expect(share).toBeVisible();
-      const target = await share.boundingBox();
-      expect(target?.width).toBeGreaterThanOrEqual(44);
-      expect(target?.height).toBeGreaterThanOrEqual(44);
+      await expect(share.getByText("Share", { exact: true })).toBeVisible();
+      for (const button of [copy, format, share]) await expect(button).toHaveCSS("height", "28px");
+      await expect(copy).toHaveCSS("width", "28px");
+      await expect(format).toHaveCSS("width", "28px");
+      await expect(share).toHaveCSS("padding-inline-start", "8px");
+      await expect(share).toHaveCSS("column-gap", "6px");
+      const [copyBox, formatBox, shareBox] = await Promise.all([copy.boundingBox(), format.boundingBox(), share.boundingBox()]);
+      expect(formatBox!.x - (copyBox!.x + copyBox!.width)).toBeCloseTo(4);
+      expect(shareBox!.x - (formatBox!.x + formatBox!.width)).toBeCloseTo(8);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
       await share.tap();
       await expect(share).toHaveAttribute("aria-expanded", "true");

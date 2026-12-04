@@ -127,13 +127,17 @@ export function ConsoleEntry({ entry, currentSource, onNavigate }: Props) {
     const level = entry.severity === "warning" ? "warn" : "error";
     return (
       <div class={`console-entry console-entry--${level} console-output-row${previousClass}`}>
-        <svg class="console-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
-          <circle cx="8" cy="8" r="6" />
-          <path d="M8 5v3.25M8 11h.01" />
-        </svg>
-        <span class="console-error-kind">{ERROR_LABEL[entry.category ?? "runtime"]}</span>
+        <span class="console-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+            <circle cx="8" cy="8" r="6" />
+            <path d="M8 5v3.25M8 11h.01" />
+          </svg>
+        </span>
         <div class="console-content">
-          <span class="console-message">{errorMessage(entry.message)}</span>
+          <div class="console-error-line">
+            <span class="console-error-kind">{ERROR_LABEL[entry.category ?? "runtime"]}</span>
+            <span class="console-message">{errorMessage(entry.message)}</span>
+          </div>
           {entry.stack && (
             <pre class="console-stack">{entry.stack}</pre>
           )}

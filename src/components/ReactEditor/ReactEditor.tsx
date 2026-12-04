@@ -12,10 +12,9 @@ import { theme, syntaxTheme, reactCode, reactCss, reactActiveTab, setReactCode, 
 import type { EditorStarter } from "../Editor/editor-starters";
 import { trackFirstMeaningfulEdit } from "../../utils/analytics";
 import { embedMode } from "../../state/ui";
-import { ShareMenu } from "../Playgrounds/ShareMenu";
-import { FormatButton } from "../Editor/FormatButton";
+import { EditorActionGroup } from "../Editor/EditorActionGroup";
 import { EditorEmptyState } from "../Editor/EditorEmptyState";
-import { CopyCodeButton, PreviewRunButton } from "../Editor/EditorControls";
+import { PreviewRunButton } from "../Editor/EditorControls";
 import { updateEditorSelection } from "../Editor/editor-clipboard";
 import { clearSelection } from "../../state/selection";
 import { previewConsoles, previewNavigation, previewSources } from "../../state/preview-console";
@@ -156,25 +155,18 @@ export function ReactEditor() {
   return (
     <div class="preview-editor">
       <div class="workspace-pane-bar preview-editor__tabs">
-        <button
-          type="button"
-          class="preview-editor__tab"
-          aria-pressed={activeTab === "jsx"}
-          onClick={() => { reactActiveTab.value = "jsx"; }}
-        >
-          App.jsx
-        </button>
-        <button
-          type="button"
-          class="preview-editor__tab"
-          aria-pressed={activeTab === "css"}
-          onClick={() => { reactActiveTab.value = "css"; }}
-        >
-          App.css
-        </button>
-        <FormatButton />
-        {!embedMode.value && <ShareMenu />}
+        <div class="preview-editor__files" role="group" aria-label="Files">
+          <button type="button" class="preview-editor__tab" aria-pressed={activeTab === "jsx"}
+            onClick={() => { reactActiveTab.value = "jsx"; }}>
+            App.jsx
+          </button>
+          <button type="button" class="preview-editor__tab" aria-pressed={activeTab === "css"}
+            onClick={() => { reactActiveTab.value = "css"; }}>
+            App.css
+          </button>
+        </div>
         <PreviewRunButton surface="react" empty={!currentJsx.trim()} />
+        <EditorActionGroup showShare={!embedMode.value} />
       </div>
       <div class="preview-editor__body">
         <div
@@ -188,7 +180,6 @@ export function ReactEditor() {
           style={{ display: activeTab === "css" ? "block" : "none" }}
         />
         {!currentJsx && activeTab === "jsx" && <EditorEmptyState surface="react" editor={jsxViewRef} onLoad={loadStarter} />}
-        <CopyCodeButton />
       </div>
     </div>
   );

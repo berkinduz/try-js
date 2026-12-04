@@ -22,7 +22,13 @@ ${PREVIEW_CONSOLE_FORMATTER}
       if (method === "error") hadError = true;
       var args = [];
       for (var i = 0; i < arguments.length; i++) {
-        args.push(formatConsoleArg(arguments[i]));
+        var value = arguments[i];
+        var type = typeof value;
+        if (value === null || type === "number" || type === "boolean" || type === "undefined" || type === "bigint") {
+          args.push(value);
+        } else {
+          args.push(formatConsoleArg(value));
+        }
       }
       sendConsole(method, args);
       original.apply(console, arguments);

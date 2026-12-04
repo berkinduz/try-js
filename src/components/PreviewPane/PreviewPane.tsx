@@ -122,7 +122,7 @@ export function PreviewPane({ surface, empty, output, consoleOpen, source, onNav
         void Promise.resolve().then(() => activeDocument.preview.locate(message.error, message.category)).then(report, () => report());
       } else {
         publishOutput({ id: ++entryId, kind: "console", method: message.method,
-          args: message.args.map(value => ({ type: "string", value })), timestamp: Date.now() });
+          args: message.args, timestamp: Date.now() });
       }
     };
     window.addEventListener("message", receive);

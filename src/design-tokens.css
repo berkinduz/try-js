@@ -104,12 +104,6 @@
   --console-warn-border: color-mix(in srgb, var(--warning) 24%, var(--border));
   --console-info-fg: var(--info);
   --console-stack-bg: var(--bg-tertiary);
-
-  --syntax-string: var(--text-primary);
-  --syntax-number: var(--text-primary);
-  --syntax-keyword: var(--text-primary);
-  --syntax-function: var(--text-secondary);
-  --syntax-comment: var(--text-muted);
 }
 
 /* ============================================

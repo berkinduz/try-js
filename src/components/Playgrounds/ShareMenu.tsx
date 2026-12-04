@@ -83,7 +83,7 @@ export function ShareMenu() {
   };
 
   return <div class={`playground-share ${open ? "is-open" : ""}`} ref={wrapperRef}>
-    <button type="button" ref={triggerRef} class="ui-button ui-button--quiet pane-action"
+    <button type="button" ref={triggerRef} class="ui-button ui-button--quiet pane-action playground-share__trigger"
       title="Share" aria-label="Share" aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => setOpen(!open)}>
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
         <circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" />

@@ -24,10 +24,9 @@ import {
 import type { WebTab } from "../../state/editor";
 import { trackFirstMeaningfulEdit } from "../../utils/analytics";
 import { embedMode } from "../../state/ui";
-import { ShareMenu } from "../Playgrounds/ShareMenu";
-import { FormatButton } from "../Editor/FormatButton";
+import { EditorActionGroup } from "../Editor/EditorActionGroup";
 import { EditorEmptyState } from "../Editor/EditorEmptyState";
-import { CopyCodeButton, PreviewRunButton } from "../Editor/EditorControls";
+import { PreviewRunButton } from "../Editor/EditorControls";
 import { updateEditorSelection } from "../Editor/editor-clipboard";
 import { clearSelection } from "../../state/selection";
 import { previewConsoles, previewNavigation, previewSources } from "../../state/preview-console";
@@ -163,25 +162,20 @@ export function WebEditor() {
   return (
     <div class="preview-editor">
       <div class="workspace-pane-bar preview-editor__tabs">
-        {TABS.map((tab) => (
-          <button
-            key={tab.id}
-            type="button"
-            class="preview-editor__tab"
-            aria-pressed={activeTab === tab.id}
-            onClick={() => handleTabClick(tab.id)}
-          >
-            {tab.label}
-          </button>
-        ))}
-        <FormatButton />
-        {!embedMode.value && <ShareMenu />}
+        <div class="preview-editor__files" role="group" aria-label="Files">
+          {TABS.map((tab) => (
+            <button key={tab.id} type="button" class="preview-editor__tab" aria-pressed={activeTab === tab.id}
+              onClick={() => handleTabClick(tab.id)}>
+              {tab.label}
+            </button>
+          ))}
+        </div>
         <PreviewRunButton surface="web" empty={allEmpty} />
+        <EditorActionGroup showShare={!embedMode.value} />
       </div>
       <div class="preview-editor__body">
         <div ref={containerRef} class="preview-editor__container" />
         {showPlaceholder && <EditorEmptyState surface="web" editor={viewRef} onLoad={loadStarter} />}
-        <CopyCodeButton />
       </div>
     </div>
   );

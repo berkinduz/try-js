@@ -1,7 +1,8 @@
 .console-panel {
-  --syntax-string: light-dark(#3d6256, #a9c9bd);
-  --syntax-number: light-dark(#4f5975, #b4bfd7);
-  --syntax-keyword: light-dark(#77514a, #c9a69c);
+  --console-line-height: 20px;
+  --console-value-string: light-dark(#3b6046, #a7c7af);
+  --console-value-number: light-dark(#40577c, #aabddb);
+  --console-value-literal: light-dark(#694f74, #c5aaca);
   height: 100%;
   min-height: 0;
   display: flex;
@@ -58,7 +59,7 @@
   flex: 1;
   min-height: 0;
   overflow: auto;
-  padding: var(--space-2) 0;
+  padding-bottom: var(--space-2);
 }
 
 .console-type-status {
@@ -116,8 +117,7 @@
   gap: var(--space-2);
   padding: var(--space-1) var(--space-3);
   border-bottom: 1px solid var(--border-subtle);
-  line-height: var(--leading-body);
-  min-height: 24px;
+  line-height: var(--console-line-height);
 }
 
 .console-entry:hover {
@@ -150,21 +150,24 @@
 }
 
 .console-icon {
-  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  flex: none;
   width: 16px;
-  text-align: center;
-  line-height: var(--leading-body);
+  height: var(--console-line-height);
   opacity: 0.7;
-  font-size: var(--text-sm);
-  padding-top: 1px;
+  font-size: var(--text-reading);
 }
 
-svg.console-icon { margin-block-start: var(--space-0-5); }
+.console-error-line {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
 
 .console-error-kind {
   flex: none;
-  padding-block-start: var(--space-0-5);
-  font: 650 var(--text-sm)/var(--leading-body) var(--font-sans);
+  font: 650 var(--text-sm)/var(--console-line-height) var(--font-sans);
 }
 
 .console-content {
@@ -181,6 +184,7 @@ svg.console-icon { margin-block-start: var(--space-0-5); }
 }
 
 .console-message {
+  min-width: 0;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
@@ -191,7 +195,7 @@ svg.console-icon { margin-block-start: var(--space-0-5); }
   display: inline-flex;
   align-items: center;
   flex-shrink: 0;
-  min-height: 24px;
+  height: var(--console-line-height);
   padding-inline: var(--space-1-5);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
@@ -241,11 +245,11 @@ pre.console-value {
   font-family: inherit;
 }
 
-.val-string { color: var(--syntax-string); }
-.val-number { color: var(--syntax-number); }
-.val-boolean { color: var(--syntax-keyword); }
-.val-null { color: var(--syntax-keyword); font-style: italic; }
-.val-function { color: var(--syntax-function); font-style: italic; }
+.val-string { color: var(--console-value-string); }
+.val-number { color: var(--console-value-number); }
+.val-boolean, .val-null { color: var(--console-value-literal); }
+.val-null { font-style: italic; }
+.val-function { color: var(--text-secondary); font-style: italic; }
 .val-error { color: var(--console-error-fg); }
 .val-object { color: var(--text-primary); }
 
@@ -321,25 +325,10 @@ pre.console-value {
 
 .oi-node {
   display: block;
-  line-height: var(--leading-code);
 }
 
-.oi-key {
-  color: var(--syntax-string);
-}
-
-.oi-index {
-  color: var(--syntax-number);
-}
+.oi-key, .oi-index { color: var(--text-secondary); }
 
 .oi-colon {
   color: var(--text-muted);
 }
-
-.oi-value.val-string { color: var(--syntax-string); }
-.oi-value.val-number { color: var(--syntax-number); }
-.oi-value.val-boolean { color: var(--syntax-keyword); }
-.oi-value.val-null { color: var(--syntax-keyword); font-style: italic; }
-.oi-value.val-function { color: var(--syntax-function); font-style: italic; }
-.oi-value.val-error { color: var(--console-error-fg); }
-.oi-value.val-object { color: var(--text-primary); }

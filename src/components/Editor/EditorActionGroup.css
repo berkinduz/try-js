@@ -1,0 +1,12 @@
+.editor-action-group {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: var(--space-1);
+}
+
+.editor-action-group > .playground-share { margin-inline-start: var(--space-1); }
+
+@container (max-width: 16rem) {
+  .editor-action-group .playground-share__trigger > span { display: none; }
+}

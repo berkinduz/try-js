@@ -19,7 +19,7 @@ function event(data: unknown, source: Window | null = frame, origin = "null") {
 
 test("only the current opaque preview window and generation can send console output", () => {
   assert.deepEqual(readPreviewMessage(event(consolePayload), frame, "react", generation), {
-    type: "console", method: "info", args: ["Rendered", "42"],
+    type: "console", method: "info", args: [{ type: "string", value: "Rendered" }, { type: "string", value: "42" }],
   });
   for (const candidate of [
     event(consolePayload, otherFrame),
@@ -42,7 +42,7 @@ test("malformed envelopes, console methods and arguments are ignored", () => {
     Object.assign([], consolePayload),
     { ...consolePayload, method: "debug" },
     { ...consolePayload, args: "not an array" },
-    { ...consolePayload, args: ["one", 2] },
+    { ...consolePayload, args: ["one", { value: 2 }] },
     { ...consolePayload, args: undefined },
     { ...consolePayload, type: "unknown" },
   ]) {
@@ -50,6 +50,20 @@ test("malformed envelopes, console methods and arguments are ignored", () => {
   }
   assert.deepEqual(readPreviewMessage(event({ ...consolePayload, method: "log", args: [] }), frame, "react", generation), {
     type: "console", method: "log", args: [],
+  });
+});
+
+test("preview messages preserve primitive kinds without guessing from formatted strings", () => {
+  const payload = { ...consolePayload, args: ["42", 42, false, null, undefined, 42n] };
+  assert.deepEqual(readPreviewMessage(event(payload), frame, "react", generation), {
+    type: "console", method: "info", args: [
+      { type: "string", value: "42" },
+      { type: "number", value: 42 },
+      { type: "boolean", value: false },
+      { type: "null" },
+      { type: "undefined" },
+      { type: "bigint", value: "42" },
+    ],
   });
 });
 

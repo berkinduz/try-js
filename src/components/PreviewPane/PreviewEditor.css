@@ -12,8 +12,17 @@
   gap: var(--space-1);
 }
 
-.preview-editor__tabs .format-code-button {
+.preview-editor__tabs .editor-action-group {
   margin-inline-start: auto;
+}
+
+.preview-editor__files {
+  display: flex;
+  align-self: stretch;
+  gap: inherit;
+  min-inline-size: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 
 .preview-editor__tab {
@@ -46,5 +55,5 @@
 @container (max-width: 28rem) {
   .preview-editor__tabs { gap: var(--space-0-5); padding-inline: var(--space-2); }
   .preview-editor__tab { padding-inline: var(--space-1); }
-  .preview-editor__tabs .pane-action span, .preview-editor__tabs .format-code-button span { display: none; }
+  .preview-editor__tabs .editor-run span { display: none; }
 }

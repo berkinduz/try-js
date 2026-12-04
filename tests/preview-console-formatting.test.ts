@@ -13,7 +13,7 @@ function captureConsoleArgs(
   source: string,
   expression: string,
   type: "console" | "error" = "console",
-): string[] {
+): unknown[] {
   const messages: unknown[] = [];
   const context = vm.createContext({
     console: {
@@ -40,7 +40,7 @@ function captureConsoleArgs(
       candidate !== null &&
       (candidate as { source?: string }).source === source &&
       (candidate as { type?: string }).type === type,
-  ) as { args?: string[]; message?: string } | undefined;
+  ) as { args?: unknown[]; message?: string } | undefined;
 
   assert.ok(message, `No console message received from ${source}`);
   return message.message === undefined ? Array.from(message.args ?? []) : [message.message];
@@ -48,6 +48,11 @@ function captureConsoleArgs(
 
 for (const [name, surface, source] of previewBridges) {
   const bootstrap = buildPreviewConsoleBootstrap(surface).replace(/__TRYJS_GENERATION__/g, "1");
+  test(`${name} forwards primitive arguments without converting them to strings`, () => {
+    const args = captureConsoleArgs(bootstrap, source, 'console.log("42", 42, false, null, undefined, 42n)');
+    assert.deepEqual(args, ["42", 42, false, null, undefined, 42n]);
+  });
+
   test(`${name} preserves existing JSON formatting for ordinary object arguments`, () => {
     const args = captureConsoleArgs(
       bootstrap,

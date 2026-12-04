@@ -1,4 +1,5 @@
 import { expect } from "@playwright/test";
+import { encodeToHash } from "../../src/utils/share";
 import { editor, test } from "./browser-fixtures";
 import { serveReactRuntime } from "./react-runtime";
 
@@ -40,8 +41,8 @@ for (const mode of ["web", "react"] as const) {
     await page.goto(`/${mode}`);
     if (mode === "web") await page.getByRole("button", { name: "JS", exact: true }).click();
     await editor(page).fill(mode === "web"
-      ? 'console.info("drawer smoke output");'
-      : 'export default function App() { console.info("drawer smoke output"); return <p>Preview</p>; }');
+      ? 'console.info("drawer smoke output", 42, true, null);'
+      : 'export default function App() { console.info("drawer smoke output", 42, true, null); return <p>Preview</p>; }');
 
     const toggle = page.getByRole("button", { name: /^Console\b/ });
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
@@ -53,6 +54,9 @@ for (const mode of ["web", "react"] as const) {
     await toggle.press("Enter");
     await expect(toggle).toHaveAttribute("aria-expanded", "true");
     await expect(panel.getByText("drawer smoke output", { exact: true })).toBeVisible();
+    await expect(panel.locator(".val-number")).toHaveText("42");
+    await expect(panel.locator(".val-boolean")).toHaveText("true");
+    await expect(panel.locator(".val-null")).toHaveText("null");
 
     await toggle.press("Enter");
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
@@ -131,12 +135,12 @@ export default function App() { return <h1>Latest preview {value}</h1>; }`);
 });
 
 test("Web preview reports an event handler error with the available detail", async ({ page }) => {
-  await page.goto("/web");
-  await editor(page).fill('<button id="run">Waiting for JavaScript</button>');
-  await page.getByRole("button", { name: "JS", exact: true }).click();
-  await page.getByRole("textbox", { name: "JavaScript code editor" }).fill(`const button = document.querySelector('#run');
+  const webJs = `const button = document.querySelector('#run');
 button.onclick = () => { throw new Error('Web handler failed'); };
-button.textContent = 'Trigger preview error';`);
+button.textContent = 'Trigger preview error';`;
+  await page.goto("/web" + encodeToHash({ mode: "web", language: "javascript", code: "", css: "", webJs,
+    html: '<button id="run">Waiting for JavaScript</button>',
+  }));
 
   const preview = page.frameLocator('iframe[title="Web preview"]');
   await preview.getByRole("button", { name: "Trigger preview error" }).click();

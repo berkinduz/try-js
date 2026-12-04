@@ -2,6 +2,16 @@ import { getRouteSeo } from "../../data/route-seo";
 import { reloadEditor } from "../../utils/reload-editor";
 import { playgroundSurfaceForPath } from "../../utils/playground";
 
+export function PlaygroundLoadFailure({ hidden = false }: { hidden?: boolean }) {
+  return <section id="startup-error" class="startup__error" role="alert" hidden={hidden}>
+    <h2>The editor could not load</h2>
+    <p>Check your connection and reload the page to try again.</p>
+    <button id="startup-reload" type="button" onClick={hidden ? undefined : (event) => void reloadEditor(event.currentTarget)}>
+      Reload editor
+    </button>
+  </section>;
+}
+
 /** Initial editor geometry; no user code or temporary marketing screen. */
 export function PlaygroundLoading({ path, failed = false, preview = path === "/web" || path === "/react" }: {
   path: string;
@@ -77,13 +87,7 @@ export function PlaygroundLoading({ path, failed = false, preview = path === "/w
           <i />
         </footer>
       </div>
-      <section id="startup-error" class="startup__error" role="alert" hidden={!failed}>
-        <h2>The editor could not load</h2>
-        <p>Check your connection and reload the page to try again.</p>
-        <button id="startup-reload" type="button" onClick={failed ? (event) => void reloadEditor(event.currentTarget) : undefined}>
-          Reload editor
-        </button>
-      </section>
+      <PlaygroundLoadFailure hidden={!failed} />
       <noscript>
         <style>{"#startup-skeleton, #startup-status { display: none; }"}</style>
         <section class="startup__noscript">

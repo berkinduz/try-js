@@ -65,7 +65,7 @@ export function Settings() {
       </svg>
     </button>
     <div ref={panel} id={id} class="settings-panel surface-panel" popover="auto" role="dialog" aria-labelledby={titleId}
-      onToggle={event => {
+      onBeforeToggle={event => {
         const visible = event.newState === "open";
         setOpen(visible);
         if (!visible) setView("settings");

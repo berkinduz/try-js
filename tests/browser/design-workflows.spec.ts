@@ -1,6 +1,6 @@
 import { expect } from "@playwright/test";
 import { encodeToHash } from "../../src/utils/share";
-import { editor, output, shortcut, test } from "./browser-fixtures";
+import { copyShareText, editor, output, shortcut, test } from "./browser-fixtures";
 
 test("toasts and feedback leave the editor and console at the same height", async ({ page }) => {
   await page.goto("/");
@@ -17,9 +17,8 @@ test("toasts and feedback leave the editor and console at the same height", asyn
   await expect(feedback).toBeVisible();
   expect(await heights()).toEqual(original);
 
-  await page.evaluate(() => Object.defineProperty(navigator.clipboard, "writeText", { value: async () => {} }));
-  await code.press(`${shortcut}+Shift+C`);
-  const toast = page.getByText("Code copied", { exact: true });
+  await copyShareText(page);
+  const toast = page.getByText("Link copied", { exact: true });
   await expect(toast).toBeVisible();
   expect(await heights()).toEqual(original);
   expect((await toast.boundingBox())!.y).toBeLessThan((await feedback.boundingBox())!.y);

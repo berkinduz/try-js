@@ -60,9 +60,22 @@ const scenes = [
     await expect(output(page)).toContainText("No output yet");
   } },
   { name: "js-error", path: "/", async ready(page: Page) {
-    await editor(page).fill(syntaxError);
-    await expect(output(page).getByText("Syntax", { exact: true })).toBeVisible();
+    await editor(page).fill([
+      'console.log("Ready", 42, true, null);',
+      'console.warn("High reading", 78, false);',
+      'throw new Error("Unable to refresh the preview.\\nCheck the input and try again.");',
+    ].join("\n"));
+    const rows = output(page).locator(".console-output-row");
+    await expect(rows).toHaveCount(3);
+    for (const row of await rows.all()) {
+      await expect(row.getByRole("button", { name: "Copy output" })).toHaveCSS("height", "20px");
+    }
+    const error = rows.last();
+    await expect(error.getByText("Runtime", { exact: true })).toBeVisible();
+    await expect(error.getByRole("button", { name: /^Go to line 3, column / })).toHaveCSS("height", "20px");
+    await expect(error.locator(".console-error-line")).toHaveCSS("align-items", "baseline");
     await expect(page.locator(".cm-lint-marker-error").first()).toBeVisible();
+    await error.hover();
   } },
   { name: "ts-type-error", path: "/typescript", async ready(page: Page) {
     await editor(page).fill(typeError);

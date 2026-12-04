@@ -1,25 +1,22 @@
-import { Component, type ComponentChildren } from "preact";
+import { Component, type ComponentChildren, type ComponentType } from "preact";
 import { lazy, Suspense } from "preact/compat";
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { showToast } from "./components/Toast/Toast";
 import { PlaygroundLibrary } from "./components/Playgrounds/PlaygroundLibrary";
-import { PlaygroundLoading } from "./components/Playgrounds/PlaygroundLoading";
+import { PlaygroundLoadFailure, PlaygroundLoading } from "./components/Playgrounds/PlaygroundLoading";
+import { preloadOtherWorkspaces, workspaceModules } from "./components/Playgrounds/workspace-modules";
+import { notifyWorkspaceLoadFailure } from "./components/Playgrounds/workspace-navigation";
 import { galleryOpen, focusGalleryEditor } from "./components/Gallery/gallery-state";
 import { screenshot } from "./components/Screenshot/screenshot-state";
-import { draftStorageUnavailable, invalidSharedLink, language, mode, playgroundVersion } from "./state/editor";
+import { currentSurface, draftStorageUnavailable, invalidSharedLink, mode, playgroundVersion } from "./state/editor";
 import { embedMode } from "./state/ui";
 import { trackPlaygroundEntered } from "./utils/analytics";
 import { getRouteSeo, normalizePath } from "./data/route-seo";
 import { applySeo } from "./utils/seo";
-import { PLAYGROUND_PATHS } from "./utils/playground";
+import { PLAYGROUND_PATHS, type AppMode, type PlaygroundSurface } from "./utils/playground";
 
 import "./components/Playgrounds/PlaygroundLoading.css";
 
-const workspaces = {
-  js: lazy(() => import("./components/JsPlayground/JsPlayground").then(({ JsPlayground }) => ({ default: JsPlayground }))),
-  web: lazy(() => import("./components/WebPlayground/VanillaPlayground").then(({ VanillaPlayground }) => ({ default: VanillaPlayground }))),
-  react: lazy(() => import("./components/WebPlayground/ReactPlayground").then(({ ReactPlayground }) => ({ default: ReactPlayground }))),
-};
 const Gallery = lazy(() => import("./components/Gallery/Gallery").then(({ Gallery }) => ({ default: Gallery })));
 const ScreenshotModal = lazy(() => import("./components/Screenshot/ScreenshotModal").then(({ ScreenshotModal }) => ({ default: ScreenshotModal })));
 const NotFoundPage = lazy(() => import("./components/NotFoundPage").then(({ NotFoundPage }) => ({ default: NotFoundPage })));
@@ -32,11 +29,33 @@ class LoadBoundary extends Component<{ failure: ComponentChildren; children?: Co
 
 export function App() {
   const [, setLocation] = useState(window.location.pathname);
+  const [failedMode, setFailedMode] = useState<AppMode>();
   const path = normalizePath(window.location.pathname);
   const isEmbed = embedMode.value;
   const currentMode = mode.value;
-  const surface = currentMode === "js" ? language.value : currentMode;
-  const seo = getRouteSeo(path);
+  const surface = currentSurface.value;
+  const notFound = getRouteSeo(path).status === 404;
+  const readyWorkspace = useRef<{ mode: AppMode; surface: PlaygroundSurface; version: number; Workspace: ComponentType }>();
+  const workspace = workspaceModules[currentMode];
+  const Workspace = workspace.component.value;
+  if (Workspace) readyWorkspace.current = { mode: currentMode, surface, version: playgroundVersion.value, Workspace };
+  const displayed = readyWorkspace.current;
+  const hasWorkspace = Boolean(displayed);
+
+  useLayoutEffect(() => {
+    if (notFound || Workspace) return;
+    let active = true;
+    void workspace.load().catch(() => {
+      if (!active) return;
+      if (readyWorkspace.current) notifyWorkspaceLoadFailure(window.location.href);
+      else setFailedMode(currentMode);
+    });
+    return () => { active = false; };
+  }, [currentMode, notFound, workspace, Workspace]);
+  useEffect(() => {
+    if (hasWorkspace && !isEmbed) return preloadOtherWorkspaces(mode.peek());
+  }, [hasWorkspace, isEmbed]);
+
   useEffect(() => {
     const onPopState = () => setLocation(window.location.pathname);
     window.addEventListener("popstate", onPopState);
@@ -44,27 +63,25 @@ export function App() {
   }, []);
   useLayoutEffect(() => { applySeo(getRouteSeo(window.location.pathname)); }, [path, currentMode]);
   useEffect(() => {
-    if (!isEmbed && seo.status !== 404) trackPlaygroundEntered(surface);
-  }, [isEmbed, seo.status, surface]);
+    if (!isEmbed && !notFound) trackPlaygroundEntered(surface);
+  }, [isEmbed, notFound, surface]);
 
-  if (seo.status === 404) {
+  if (notFound) {
     return <Suspense fallback={null}><NotFoundPage /></Suspense>;
   }
+  if (!displayed) {
+    return <PlaygroundLoading path={isEmbed ? "/embed" : PLAYGROUND_PATHS[surface]}
+      preview={currentMode !== "js"} failed={failedMode === currentMode} />;
+  }
 
-  const workspacePath = PLAYGROUND_PATHS[surface];
-  const heading = getRouteSeo(workspacePath).heading;
-  const loadingProps = { path: isEmbed ? "/embed" : workspacePath, preview: currentMode !== "js" };
-  const Workspace = workspaces[currentMode];
-  const playgroundKey = playgroundVersion.value;
+  const heading = getRouteSeo(PLAYGROUND_PATHS[displayed.surface]).heading;
   return <>
-    <LoadBoundary key={currentMode} failure={<PlaygroundLoading {...loadingProps} failed />}>
-      <Suspense fallback={<PlaygroundLoading {...loadingProps} />}>
-        <main class="playground" data-surface={surface} aria-label={heading}>
-          <h1 class="sr-only">{heading}</h1>
-          <Workspace key={`workspace-${playgroundKey}`} />
-          <FocusRestorer key={`focus-${playgroundKey}`} />
-        </main>
-      </Suspense>
+    <LoadBoundary key={displayed.mode} failure={<main class="playground"><PlaygroundLoadFailure /></main>}>
+      <main class="playground" data-surface={displayed.surface} aria-label={heading} aria-busy={!Workspace || undefined}>
+        <h1 class="sr-only">{heading}</h1>
+        <displayed.Workspace key={`workspace-${displayed.version}`} />
+        <FocusRestorer key={`focus-${displayed.version}`} />
+      </main>
     </LoadBoundary>
     {!isEmbed && <PlaygroundLibrary />}
     <WorkspaceDialogs />

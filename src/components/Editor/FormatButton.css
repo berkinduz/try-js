@@ -1,4 +1,8 @@
-.format-code-button {
+.ui-button.pane-action.format-code-button {
+  inline-size: var(--space-7);
+  block-size: var(--space-7);
+  min-block-size: var(--space-7);
+  padding: 0;
   flex-shrink: 0;
   color: var(--text-muted);
 }

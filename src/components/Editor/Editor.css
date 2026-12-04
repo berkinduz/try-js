@@ -49,12 +49,11 @@
 }
 
 @container (max-width: 34rem) {
-  .pane-action span { display: none; }
+  .editor-actions .editor-run span { display: none; }
 }
 
 @container (max-width: 23rem) {
   .editor-actions { gap: var(--space-1); }
-  .editor-actions .format-code-button span { display: none; }
 }
 
 /* --- Import Quick Fix: lint gutter & diagnostics --- */

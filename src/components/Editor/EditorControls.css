@@ -1,29 +1,7 @@
-.editor-code-copy {
-  position: absolute;
-  z-index: 2;
-  inset-block-start: var(--space-2);
-  inset-inline-end: var(--space-3);
-  width: var(--control-height);
+.workspace-pane-bar .ui-button.editor-code-copy {
+  flex: none;
+  width: var(--space-7);
+  height: var(--space-7);
+  min-height: var(--space-7);
   padding: 0;
-  border-color: var(--border);
-  background: var(--bg-secondary);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 120ms ease-out;
-}
-
-.editor-code-copy[hidden] { display: none; }
-
-:is(.editor-body, .preview-editor__body):hover .editor-code-copy,
-.editor-code-copy:focus-visible {
-  opacity: 1;
-  pointer-events: auto;
-}
-
-@media (hover: none) {
-  .editor-code-copy { opacity: 1; pointer-events: auto; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .editor-code-copy { transition: none; }
 }
