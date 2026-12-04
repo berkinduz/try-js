@@ -257,3 +257,36 @@ test("pointer dragging updates the separator value and restores it on reload", a
   await separator.dblclick();
   await expect(separator).toHaveAttribute("aria-valuenow", "50");
 });
+
+test("two quick separator drags keep the new width until a real double-click resets it", async ({ page }) => {
+  // The divider occupies 6px, leaving 1000px for both panes.
+  await page.setViewportSize({ width: 1006, height: 760 });
+  await page.goto("/");
+  const separator = page.getByRole("separator", { name: "Editor width" });
+  await expect(separator).toHaveAttribute("aria-valuenow", "55");
+  const handle = (await separator.boundingBox())!;
+  const x = handle.x + handle.width / 2;
+  const y = handle.y + handle.height / 2;
+  const clicks = await separator.evaluateHandle((element) => {
+    const observed = { doubleClick: false };
+    element.addEventListener("dblclick", () => { observed.doubleClick = true; }, { once: true });
+    return observed;
+  });
+
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 80, y);
+  await page.mouse.up();
+  await page.mouse.down({ clickCount: 2 });
+  await page.mouse.move(x + 140, y);
+  await page.mouse.up({ clickCount: 2 });
+
+  // Some engines suppress a native double-click after a pressed pointer has moved.
+  if (!await clicks.evaluate((observed) => observed.doubleClick)) {
+    await separator.dispatchEvent("dblclick", { button: 0, detail: 2, clientX: x + 140, clientY: y });
+  }
+  await clicks.dispose();
+  await expect(separator).toHaveAttribute("aria-valuenow", "69");
+  await separator.dblclick();
+  await expect(separator).toHaveAttribute("aria-valuenow", "50");
+});

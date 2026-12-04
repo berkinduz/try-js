@@ -8,12 +8,27 @@ interface Props {
   right: preact.ComponentChildren;
 }
 
+interface Drag {
+  pointerId: number;
+  startX: number;
+  startY: number;
+  grabOffset: number;
+  ratio: number;
+  moved: boolean;
+}
+
 const keyboardStep = 0.05;
+const clickMovementThreshold = 3;
+
+function hasDragged(event: PointerEvent, drag: Drag) {
+  return drag.moved || Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) > clickMovementThreshold;
+}
 
 export function SplitPane({ left, right }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const dividerRef = useRef<HTMLDivElement>(null);
-  const drag = useRef<{ pointerId: number; grabOffset: number; ratio: number } | null>(null);
+  const drag = useRef<Drag | null>(null);
+  const stationaryPresses = useRef<[boolean, boolean]>([false, false]);
   const [availableWidth, setAvailableWidth] = useState(0);
   const [dragRatio, setDragRatio] = useState<number | null>(null);
   const editorId = useId();
@@ -41,8 +56,11 @@ export function SplitPane({ left, right }: Props) {
     const divider = event.currentTarget;
     drag.current = {
       pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
       grabOffset: event.clientX - divider.getBoundingClientRect().left,
       ratio,
+      moved: false,
     };
     divider.setPointerCapture(event.pointerId);
     divider.focus({ preventScroll: true });
@@ -51,8 +69,10 @@ export function SplitPane({ left, right }: Props) {
 
   function moveDrag(event: PointerEvent) {
     const current = drag.current;
+    if (!current || current.pointerId !== event.pointerId) return;
+    current.moved = hasDragged(event, current);
     const container = containerRef.current;
-    if (!current || current.pointerId !== event.pointerId || !container || availableWidth <= 0) return;
+    if (!container || availableWidth <= 0) return;
     const width = event.clientX - container.getBoundingClientRect().left - current.grabOffset;
     current.ratio = clamp(width / availableWidth);
     setDragRatio(current.ratio);
@@ -61,6 +81,8 @@ export function SplitPane({ left, right }: Props) {
   function finishDrag(event: PointerEvent, save: boolean) {
     const current = drag.current;
     if (!current || current.pointerId !== event.pointerId) return;
+    // A captured drag can still generate a click after pointerup.
+    stationaryPresses.current = [stationaryPresses.current[1], save && !hasDragged(event, current)];
     if (save) setSplitRatio(clamp(current.ratio));
     drag.current = null;
     setDragRatio(null);
@@ -102,7 +124,9 @@ export function SplitPane({ left, right }: Props) {
         aria-valuemin={percent(min)}
         aria-valuemax={percent(max)}
         aria-valuenow={percent(ratio)}
-        onDblClick={() => setSplitRatio(0.5)}
+        onDblClick={() => {
+          if (stationaryPresses.current.every(Boolean)) setSplitRatio(0.5);
+        }}
         onKeyDown={resizeWithKeyboard}
         onPointerDown={startDrag}
         onPointerMove={moveDrag}
