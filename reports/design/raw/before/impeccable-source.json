@@ -1,0 +1,44 @@
+[
+  {
+    "antipattern": "side-tab",
+    "name": "Side-tab accent border",
+    "description": "Thick colored border on one side of a card — the most recognizable tell of AI-generated UIs. Use a subtler accent or remove it entirely.",
+    "severity": "warning",
+    "category": "slop",
+    "file": "/Users/Berkin_Duz/Documents/try-js/src/components/Editor/Editor.css",
+    "line": 345,
+    "snippet": "border-left: 3px solid var(--accent, #e2b714)",
+    "importedBy": [
+      "JsPlayground.tsx"
+    ]
+  },
+  {
+    "antipattern": "side-tab",
+    "name": "Side-tab accent border",
+    "description": "Thick colored border on one side of a card — the most recognizable tell of AI-generated UIs. Use a subtler accent or remove it entirely.",
+    "severity": "warning",
+    "category": "slop",
+    "file": "/Users/Berkin_Duz/Documents/try-js/src/components/Playgrounds/PlaygroundLoading.css",
+    "line": 73,
+    "snippet": "border-left: 6px solid var(--divider-bg, #353533)",
+    "importedBy": [
+      "app.tsx"
+    ]
+  },
+  {
+    "antipattern": "layout-transition",
+    "name": "Layout property animation",
+    "description": "Animating width, height, padding, or margin causes layout thrash and janky performance. Use transform and opacity instead, or grid-template-rows for height animations.",
+    "severity": "warning",
+    "category": "quality",
+    "file": "/Users/Berkin_Duz/Documents/try-js/src/components/Toolbar/Toolbar.css",
+    "line": 244,
+    "snippet": "transition: max-width",
+    "importedBy": [
+      "JsPlayground.tsx",
+      "Toolbar.tsx",
+      "ToolbarLinks.tsx",
+      "WebPlaygroundPage.tsx"
+    ]
+  }
+]

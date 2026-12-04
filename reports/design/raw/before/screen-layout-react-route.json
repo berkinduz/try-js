@@ -1,0 +1,92 @@
+[
+  {
+    "width": 1440,
+    "height": 900,
+    "theme": "dark",
+    "name": "react",
+    "viewport": 1440,
+    "documentWidth": 1440,
+    "clippedControls": []
+  },
+  {
+    "width": 1280,
+    "height": 800,
+    "theme": "dark",
+    "name": "react",
+    "viewport": 1280,
+    "documentWidth": 1280,
+    "clippedControls": []
+  },
+  {
+    "width": 1440,
+    "height": 900,
+    "theme": "light",
+    "name": "react",
+    "viewport": 1440,
+    "documentWidth": 1440,
+    "clippedControls": []
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "theme": "light",
+    "name": "react",
+    "viewport": 1920,
+    "documentWidth": 1920,
+    "clippedControls": []
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "theme": "dark",
+    "name": "react",
+    "viewport": 1920,
+    "documentWidth": 1920,
+    "clippedControls": []
+  },
+  {
+    "width": 1280,
+    "height": 800,
+    "theme": "light",
+    "name": "react",
+    "viewport": 1280,
+    "documentWidth": 1280,
+    "clippedControls": []
+  },
+  {
+    "width": 375,
+    "height": 812,
+    "theme": "dark",
+    "name": "react",
+    "viewport": 375,
+    "documentWidth": 375,
+    "clippedControls": []
+  },
+  {
+    "width": 375,
+    "height": 812,
+    "theme": "light",
+    "name": "react",
+    "viewport": 375,
+    "documentWidth": 375,
+    "clippedControls": []
+  },
+  {
+    "width": 1024,
+    "height": 768,
+    "theme": "light",
+    "name": "react",
+    "viewport": 1024,
+    "documentWidth": 1024,
+    "clippedControls": []
+  },
+  {
+    "width": 1024,
+    "height": 768,
+    "theme": "dark",
+    "name": "react",
+    "viewport": 1024,
+    "documentWidth": 1024,
+    "clippedControls": []
+  }
+]
