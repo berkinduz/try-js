@@ -134,7 +134,7 @@ test("Web preview reports an event handler error with the available detail", asy
   await page.goto("/web");
   await editor(page).fill('<button id="run">Waiting for JavaScript</button>');
   await page.getByRole("button", { name: "JS", exact: true }).click();
-  await editor(page).fill(`const button = document.querySelector('#run');
+  await page.getByRole("textbox", { name: "JavaScript code editor" }).fill(`const button = document.querySelector('#run');
 button.onclick = () => { throw new Error('Web handler failed'); };
 button.textContent = 'Trigger preview error';`);
 

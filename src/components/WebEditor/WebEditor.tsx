@@ -1,5 +1,5 @@
 import { batch } from "@preact/signals";
-import { useRef, useEffect, useState } from "preact/hooks";
+import { useRef, useEffect, useLayoutEffect, useState } from "preact/hooks";
 import { EditorView } from "@codemirror/view";
 import { EditorState } from "@codemirror/state";
 import { html } from "@codemirror/lang-html";
@@ -52,7 +52,6 @@ const TABS: { id: WebTab; label: string }[] = [
 export function WebEditor() {
   const containerRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
-  const activeTabRef = useRef<WebTab>(webActiveTab.value);
   const activeTab = webActiveTab.value;
   const activeContent = getWebCode(activeTab);
   const mountedTabRef = useRef<WebTab>(activeTab);
@@ -61,22 +60,20 @@ export function WebEditor() {
   const source = previewSources.web.value;
   const navigation = previewNavigation.web.value;
 
-  // Keep ref in sync so the onChange callback always targets the correct tab
-  activeTabRef.current = activeTab;
-
   // Create editor on mount
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!containerRef.current) return;
 
-    const lang = TAB_LANGUAGE_MAP[webActiveTab.value];
+    const tab = webActiveTab.peek();
+    const lang = TAB_LANGUAGE_MAP[tab];
     const view = new EditorView({
       state: EditorState.create({
-        doc: getWebCode(webActiveTab.value),
+        doc: getWebCode(tab),
         extensions: [sourceHighlight, ...createExtensions(
           lang,
           theme.value,
           syntaxTheme.value,
-          (newCode) => setWebCode(activeTabRef.current, newCode),
+          (newCode) => setWebCode(tab, newCode),
           updateEditorSelection,
           (before, after) => trackFirstMeaningfulEdit("web", before, after),
         )],
@@ -100,8 +97,8 @@ export function WebEditor() {
     };
   }, []);
 
-  // Sync tab changes: switch language and content
-  useEffect(() => {
+  // Switch the editor before the new tab can receive input.
+  useLayoutEffect(() => {
     const view = viewRef.current;
     if (!view) return;
 
@@ -114,7 +111,7 @@ export function WebEditor() {
       view.setState(EditorState.create({
         doc: newContent,
         extensions: [sourceHighlight, ...createExtensions(lang, theme.value, syntaxTheme.value,
-          (newCode) => setWebCode(activeTabRef.current, newCode), updateEditorSelection,
+          (newCode) => setWebCode(activeTab, newCode), updateEditorSelection,
           (before, after) => trackFirstMeaningfulEdit("web", before, after))],
       }));
       mountedTabRef.current = activeTab;
