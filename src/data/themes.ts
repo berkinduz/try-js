@@ -9,8 +9,10 @@ export type SyntaxThemeId =
 
 export type UiTheme = "light" | "dark";
 export type InterfaceTheme = UiTheme | "system";
+export type SyntaxThemePreference = SyntaxThemeId | "auto";
 
 export const INTERFACE_THEME_KEY = "jspark:interfaceTheme";
+export const SYNTAX_THEME_KEY = "jspark:syntaxTheme";
 export const SYSTEM_THEME_QUERY = "(prefers-color-scheme: dark)";
 
 export function storedInterfaceTheme(value?: string | null): InterfaceTheme {
@@ -37,11 +39,21 @@ export const SYNTAX_THEME_GROUPS = (["light", "dark"] as const).map((mode) => ({
   themes: SYNTAX_THEMES.filter((theme) => theme.mode === mode),
 }));
 
-const syntaxThemeById = Object.fromEntries(
-  SYNTAX_THEMES.map((t) => [t.id, t]),
-) as Record<SyntaxThemeId, (typeof SYNTAX_THEMES)[number]>;
+export const SYNTAX_THEME_MODES = Object.fromEntries(
+  SYNTAX_THEMES.map(({ id, mode }) => [id, mode]),
+) as Record<SyntaxThemeId, UiTheme>;
+
+export function legacyInterfaceTheme(
+  savedInterface: string | null | undefined,
+  savedSyntax: string | null,
+  modes: Readonly<Record<string, UiTheme | undefined>>,
+): UiTheme | undefined {
+  if (savedInterface != null || savedSyntax == null) return;
+  const mode = modes[savedSyntax];
+  return mode === "light" || mode === "dark" ? mode : undefined;
+}
 
 /** Light or dark canvas for this syntax palette. */
 export function getUiModeForSyntax(id: SyntaxThemeId): UiTheme {
-  return syntaxThemeById[id].mode;
+  return SYNTAX_THEME_MODES[id];
 }

@@ -82,7 +82,7 @@ test("interface, editor and console settings persist after reload and reset to d
   await panel.getByRole("button", { name: "Reset to defaults" }).click();
   await expect(appTheme).toHaveAttribute("data-theme", "dark");
   await expect(interfaceTheme).toHaveText("System");
-  await expect(syntaxTheme).toHaveText("One Dark");
+  await expect(syntaxTheme).toHaveText("Auto");
   await expect(fontSize).toHaveText("14 px");
   await expect(tabSize).toHaveText("2 spaces");
   await expect(wrapping).not.toBeChecked();

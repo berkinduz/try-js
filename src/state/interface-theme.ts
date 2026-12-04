@@ -1,9 +1,19 @@
 import { computed, effect, signal } from "@preact/signals";
-import { INTERFACE_THEME_KEY, SYSTEM_THEME_QUERY, storedInterfaceTheme } from "../data/themes";
+import {
+  INTERFACE_THEME_KEY, SYNTAX_THEME_KEY, SYNTAX_THEME_MODES, SYSTEM_THEME_QUERY,
+  legacyInterfaceTheme, storedInterfaceTheme,
+} from "../data/themes";
 import type { InterfaceTheme, UiTheme } from "../data/themes";
 import { readLocal, writeLocal } from "../utils/storage";
 
-export const interfaceTheme = signal(storedInterfaceTheme(readLocal(INTERFACE_THEME_KEY)));
+function loadInterfaceTheme(): InterfaceTheme {
+  const saved = readLocal(INTERFACE_THEME_KEY);
+  const migrated = legacyInterfaceTheme(saved, readLocal(SYNTAX_THEME_KEY), SYNTAX_THEME_MODES);
+  if (migrated) writeLocal(INTERFACE_THEME_KEY, JSON.stringify(migrated));
+  return migrated ?? storedInterfaceTheme(saved);
+}
+
+export const interfaceTheme = signal(loadInterfaceTheme());
 const systemTheme = signal<UiTheme>("dark");
 export const theme = computed<UiTheme>(() => interfaceTheme.value === "system" ? systemTheme.value : interfaceTheme.value);
 

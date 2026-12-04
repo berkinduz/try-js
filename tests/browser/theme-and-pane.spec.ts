@@ -36,6 +36,40 @@ async function contrast(locator: Locator, property = "color") {
   }, property);
 }
 
+test("a fresh light system uses the light editor background by default", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  const canvas = page.locator(".cm-editor");
+  await expect(canvas).toHaveAttribute("data-syntax-theme", "one-light");
+  await expect(canvas).toHaveCSS("background-color", "rgb(250, 250, 250)");
+
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(canvas).toHaveAttribute("data-syntax-theme", "one-dark");
+  await expect(canvas).toHaveCSS("background-color", "rgb(21, 21, 21)");
+});
+
+test("a legacy syntax palette migrates the interface once and remains independently editable", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.addInitScript(() => {
+    if (window.top === window && localStorage.getItem("jspark:syntaxTheme") === null) {
+      localStorage.setItem("jspark:syntaxTheme", "github-light");
+    }
+  });
+  await page.goto("/");
+  const app = page.locator("html");
+  const canvas = page.locator(".cm-editor");
+  await expect(app).toHaveAttribute("data-theme", "light");
+  await expect(canvas).toHaveAttribute("data-syntax-theme", "github-light");
+  expect(await page.evaluate(() => localStorage.getItem("jspark:interfaceTheme"))).toBe('"light"');
+
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  await chooseSetting(page, "Syntax theme", "Monokai");
+  await page.reload();
+  await expect(app).toHaveAttribute("data-theme", "light");
+  await expect(canvas).toHaveAttribute("data-syntax-theme", "monokai");
+});
+
 test("first-use text retains AA contrast in both interface themes", async ({ page }) => {
   await page.goto("/");
   const settings = page.getByRole("button", { name: "Settings", exact: true });

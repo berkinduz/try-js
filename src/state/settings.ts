@@ -1,9 +1,9 @@
-import { batch, effect, signal } from "@preact/signals";
-import { SYNTAX_THEMES, type SyntaxThemeId } from "../data/themes";
+import { batch, computed, effect, signal } from "@preact/signals";
+import { SYNTAX_THEMES, SYNTAX_THEME_KEY, type SyntaxThemeId, type SyntaxThemePreference } from "../data/themes";
 import { AUTO_RUN_DELAY, DEFAULT_SPLIT_RATIO } from "../utils/constants";
 import { trackEvent } from "../utils/analytics";
 import { readLocal, writeLocal } from "../utils/storage";
-import { setInterfaceTheme } from "./interface-theme";
+import { setInterfaceTheme, theme } from "./interface-theme";
 
 export { interfaceTheme, setInterfaceTheme } from "./interface-theme";
 export type { InterfaceTheme } from "../data/themes";
@@ -23,7 +23,7 @@ const defaults = {
   vimEnabled: false,
   cursorShape: "line",
   cursorBlink: true,
-  syntaxTheme: "one-dark",
+  syntaxTheme: "auto",
   interfaceTheme: "system",
 } as const;
 
@@ -55,8 +55,8 @@ function loadEditorFont(): EditorFontId {
   return defaults.editorFont;
 }
 
-function loadSyntaxTheme(): SyntaxThemeId {
-  const stored = readLocal("jspark:syntaxTheme");
+function loadSyntaxTheme(): SyntaxThemePreference {
+  const stored = readLocal(SYNTAX_THEME_KEY);
   return SYNTAX_THEMES.find((option) => option.id === stored)?.id ?? defaults.syntaxTheme;
 }
 
@@ -77,7 +77,12 @@ export const vimEnabled = signal(loadSetting<boolean>("vimEnabled", defaults.vim
 const storedCursor = loadSetting<CursorShape>("cursorShape", defaults.cursorShape);
 export const cursorShape = signal<CursorShape>(storedCursor === "block" || storedCursor === "underline" ? storedCursor : defaults.cursorShape);
 export const cursorBlink = signal(loadSetting<boolean>("cursorBlink", defaults.cursorBlink) !== false);
-export const syntaxTheme = signal<SyntaxThemeId>(loadSyntaxTheme());
+export const syntaxThemePreference = signal<SyntaxThemePreference>(loadSyntaxTheme());
+export const syntaxTheme = computed<SyntaxThemeId>(() => {
+  const preference = syntaxThemePreference.value;
+  if (preference !== "auto") return preference;
+  return theme.value === "light" ? "one-light" : "one-dark";
+});
 
 export function setAutoRunEnabled(enabled: boolean) {
   autoRunEnabled.value = enabled;
@@ -125,10 +130,10 @@ export function setTabSize(size: EditorTabSize) {
   saveSetting("tabSize", size);
 }
 
-export function setSyntaxTheme(id: SyntaxThemeId) {
-  trackEvent("theme_change", { theme: id });
-  syntaxTheme.value = id;
-  writeLocal("jspark:syntaxTheme", id);
+export function setSyntaxTheme(preference: SyntaxThemePreference) {
+  trackEvent("theme_change", { theme: preference });
+  syntaxThemePreference.value = preference;
+  writeLocal(SYNTAX_THEME_KEY, preference);
 }
 
 if (typeof document !== "undefined") {

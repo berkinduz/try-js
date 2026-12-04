@@ -1,6 +1,5 @@
 import { useCallback, useId, useLayoutEffect, useRef, useState } from "preact/hooks";
-import { SYNTAX_THEME_GROUPS } from "../../data/themes";
-import { setSyntaxTheme, syntaxTheme } from "../../state/editor";
+import { SYNTAX_THEME_GROUPS, type SyntaxThemePreference } from "../../data/themes";
 import { trackSupportClick } from "../../utils/analytics";
 import { MOBILE_BREAKPOINT } from "../../utils/constants";
 import { modifierLabel } from "../../hooks/useKeyboard";
@@ -8,9 +7,9 @@ import { formatShortcutLabel } from "../Editor/formatting";
 import { ExternalArrow } from "../Snippets/ExternalArrow";
 import {
   automaticSuggestions, autoRunEnabled, clearConsoleOnRun, cursorBlink, cursorShape, editorFont, editorFontSize,
-  EDITOR_FONTS, interfaceTheme, lineWrapping, resetSettings, tabSize,
+  EDITOR_FONTS, interfaceTheme, lineWrapping, resetSettings, syntaxThemePreference, tabSize,
   setAutomaticSuggestions, setAutoRunEnabled, setCursorBlink, setCursorShape, setEditorFont, setVimEnabled, vimEnabled,
-  setClearConsoleOnRun, setEditorFontSize, setInterfaceTheme, setLineWrapping, setTabSize,
+  setClearConsoleOnRun, setEditorFontSize, setInterfaceTheme, setLineWrapping, setSyntaxTheme, setTabSize,
 } from "../../state/settings";
 import { SettingsSelect } from "./SettingsSelect";
 import "./Settings.css";
@@ -103,9 +102,12 @@ const interfaceThemes = [{ options: [
   { value: "dark", label: "Dark" },
   { value: "system", label: "System" },
 ] }] as const;
-const syntaxThemes = SYNTAX_THEME_GROUPS.map(({ label, themes }) => (
-  { label, options: themes.map(({ id, label }) => ({ value: id, label })) }
-));
+const syntaxThemes = [
+  { options: [{ value: "auto" as const, label: "Auto" }] },
+  ...SYNTAX_THEME_GROUPS.map(({ label, themes }) => (
+    { label, options: themes.map(({ id, label }) => ({ value: id, label })) }
+  )),
+];
 const editorFonts = [{ options: EDITOR_FONTS.map(({ id, label }) => ({ value: id, label })) }];
 const fontSizes = [{ options: Array.from({ length: 7 }, (_, index) => {
   const size = 12 + index;
@@ -126,7 +128,7 @@ function SettingsControls() {
     <fieldset>
       <legend>Appearance</legend>
       <SettingsSelect label="Interface theme" value={interfaceTheme.value} choices={interfaceThemes} onChange={setInterfaceTheme} />
-      <SettingsSelect label="Syntax theme" value={syntaxTheme.value} choices={syntaxThemes} onChange={setSyntaxTheme} />
+      <SettingsSelect<SyntaxThemePreference> label="Syntax theme" value={syntaxThemePreference.value} choices={syntaxThemes} onChange={setSyntaxTheme} />
       <SettingsSelect label="Editor font" value={editorFont.value} choices={editorFonts} onChange={setEditorFont} />
       <SettingsSelect label="Editor font size" value={editorFontSize.value} choices={fontSizes} onChange={setEditorFontSize} />
       <SettingsSelect label="Cursor shape" value={cursorShape.value} choices={cursorShapes} onChange={setCursorShape}
