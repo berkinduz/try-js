@@ -1,4 +1,4 @@
-import type { Snippet, SnippetCategory } from "./snippets.ts";
+import type { Snippet, SnippetCategory } from "./snippet-types.ts";
 import {
   REACT_VERSION,
   VUE_VERSION,

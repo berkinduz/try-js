@@ -1,4 +1,4 @@
-import type { SyntaxThemeId } from "../components/Editor/themes";
+import type { SyntaxThemeId } from "../data/themes";
 
 export interface ThemeColors {
   bg: string;

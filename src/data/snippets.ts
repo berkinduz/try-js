@@ -1,44 +1,5 @@
-import type { Language } from "../state/editor";
-import type { PlaygroundState } from "../utils/playground.ts";
+import type { Snippet, SnippetCategory } from "./snippet-types.ts";
 import { NEW_EXAMPLE_CATEGORIES } from "./example-definitions.ts";
-
-interface SnippetSection {
-  heading: string;
-  body: string;
-}
-
-interface SnippetFaq {
-  question: string;
-  answer: string;
-}
-
-export interface Snippet {
-  title: string;
-  description: string;
-  code: string;
-  language: Language;
-  slug: string;
-  seoTitle: string;
-  seoDescription: string;
-  keywords?: string[];
-  longDescription?: string;
-  howItWorks?: SnippetSection[];
-  commonMistakes?: string[];
-  whenToUse?: string;
-  faq?: SnippetFaq[];
-  playground?: PlaygroundState;
-  tags?: string[];
-  tryThis?: string;
-  expectedResult?: string;
-  environment?: string;
-  featured?: boolean;
-  goal?: "solve" | "explore" | "build";
-}
-
-export interface SnippetCategory {
-  name: string;
-  snippets: Snippet[];
-}
 
 export function findSnippetBySlug(slug: string): { snippet: Snippet; category: SnippetCategory } | null {
   for (const category of SNIPPET_CATEGORIES) {

@@ -1,6 +1,6 @@
 import { transform } from "sucrase";
 import type { TransformResult } from "sucrase";
-import type { Language } from "../state/editor";
+import type { Language } from "../utils/playground.ts";
 import type { SourcePosition } from "./source-location.ts";
 
 export interface TranspileResult {

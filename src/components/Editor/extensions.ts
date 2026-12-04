@@ -36,8 +36,8 @@ import {
   EditorView,
 } from "@codemirror/view";
 import type { ViewUpdate } from "@codemirror/view";
-import type { Language } from "../../state/editor";
-import type { SyntaxThemeId, UiTheme } from "./themes";
+import type { Language } from "../../utils/playground";
+import type { SyntaxThemeId, UiTheme } from "../../data/themes";
 import { getEditorTheme } from "./themes";
 import { getCompletionSources } from "./completions";
 import type { CompletionMode } from "./completions";

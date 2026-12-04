@@ -1,5 +1,5 @@
 import { language, setLanguage, mode, setMode } from "../../state/editor";
-import type { Language } from "../../state/editor";
+import type { Language } from "../../utils/playground";
 import { ToolbarLinks } from "./ToolbarLinks";
 import { PlaygroundActions, PlaygroundContext } from "../Playgrounds/PlaygroundActions";
 import { readLocal } from "../../utils/storage";

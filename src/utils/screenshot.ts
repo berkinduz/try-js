@@ -1,6 +1,6 @@
 import { parser } from "@lezer/javascript";
 import { highlightCode, tagHighlighter, tags } from "@lezer/highlight";
-import type { SyntaxThemeId } from "../components/Editor/themes";
+import type { SyntaxThemeId } from "../data/themes";
 import { SCREENSHOT_THEMES, type ThemeColors } from "./screenshotThemes";
 
 // Maps Lezer tags to our ThemeColors keys

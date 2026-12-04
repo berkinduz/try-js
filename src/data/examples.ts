@@ -1,4 +1,5 @@
-import { getAllSnippets, type Snippet } from "./snippets.ts";
+import { getAllSnippets } from "./snippets.ts";
+import type { Snippet } from "./snippet-types.ts";
 import {
   playgroundLabel,
   playgroundSurface,
