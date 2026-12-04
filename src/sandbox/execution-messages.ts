@@ -1,8 +1,8 @@
 import type { SerializedValue } from "../utils/format.ts";
 import type { ExecutionError } from "./execution-source.ts";
 
-type ConsoleMethod = "log" | "warn" | "error" | "info" | "table" | "clear" | "time" | "timeEnd";
-type ExecutionMessage =
+export type ConsoleMethod = "log" | "warn" | "error" | "info" | "table" | "clear" | "time" | "timeEnd";
+export type ExecutionMessage =
   | { type: "ready" }
   | { type: "done"; executionTime: number }
   | { type: "console"; method: ConsoleMethod; args: SerializedValue[] }

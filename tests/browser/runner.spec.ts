@@ -1,5 +1,6 @@
 import { expect } from "@playwright/test";
 import { editor, output, shortcut, test } from "./browser-fixtures";
+import { encodeToHash } from "../../src/utils/share";
 
 test("manual Run consumes the pending automatic execution for that edit", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("jspark:autoRunDelay", "800"));
@@ -23,4 +24,15 @@ test("runtime errors report a verified source line or explain the missing locati
   const unavailable = output(page).getByText(/Source location is unavailable/);
   if (browserName === "webkit") await expect(location.or(unavailable)).toBeVisible();
   else await expect(location).toBeVisible();
+});
+
+test("replacing a workspace disposes its runner and its pending output", async ({ page }) => {
+  await page.goto("/");
+  await editor(page).fill('console.log("first document");\nsetTimeout(() => console.log("stale entry"), 1500);');
+  await expect(output(page)).toContainText("first document");
+  const next = encodeToHash({ language: "javascript", code: 'console.log("second document")' });
+  await page.evaluate((hash) => { window.location.hash = hash; }, next);
+  await expect(output(page)).toContainText("second document");
+  await new Promise((resolve) => setTimeout(resolve, 1600));
+  await expect(output(page)).not.toContainText("stale entry");
 });

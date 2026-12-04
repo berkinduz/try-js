@@ -1,23 +1,13 @@
-import { SANDBOX_BOOTSTRAP } from "./sandbox-bootstrap";
-import { SANDBOX_BOOTSTRAP_MODULE } from "./sandbox-bootstrap";
+import { SANDBOX_BOOTSTRAP, SANDBOX_BOOTSTRAP_MODULE } from "./sandbox-bootstrap";
 import { transpile } from "./transpiler";
 import { prepareExecution, moduleLoader } from "./execution-source";
 import type { ExecutionError } from "./execution-source";
 import { readExecutionMessage } from "./execution-messages";
 import type { SourceLocation, SourceSnapshot } from "./source-location";
 import { sourceLocation } from "./source-location";
-import { playgroundVersion } from "../state/editor";
 import { checkTypes } from "./type-checker";
-import type { Language } from "../state/editor";
-import {
-  addConsoleEntry,
-  addErrorEntry,
-  clearConsole,
-  isRunning,
-  executionTime,
-  isLoadingModules,
-  typeCheckStatus,
-} from "../state/console";
+import type { SerializedValue } from "../utils/format";
+import type { ConsoleMethod, ExecutionMessage } from "./execution-messages";
 import { EXECUTION_TIMEOUT, MODULE_EXECUTION_TIMEOUT } from "../utils/constants";
 import {
   isSuccessfulRunEligible,
@@ -25,154 +15,141 @@ import {
   type RunTrigger,
 } from "../utils/analytics";
 
-let currentIframe: HTMLIFrameElement | null = null;
-let timeoutId: ReturnType<typeof setTimeout> | null = null;
-let runningIndicatorId: ReturnType<typeof setTimeout> | null = null;
-let executionDone = false;
-let executionHadError = false;
-let activeRun: {
-  surface: Language;
-  trigger: RunTrigger;
-  eligibleAtStart: boolean;
-  editedAtStart: boolean;
-} | null = null;
+export type TypeCheckStatus = "available" | "unavailable" | "retrying";
 
-let nextExecutionId = 0;
-let currentExecution: (ReturnType<typeof prepareExecution> & { source: SourceSnapshot }) | null = null;
-let typeCheckSource: SourceSnapshot | null = null;
-
-function errorLocation(error: ExecutionError): SourceLocation | undefined {
-  const position = currentExecution?.locate(error);
-  return currentExecution ? sourceLocation(currentExecution.source, position) : undefined;
-}
-// Code to run when iframe sends "ready" (avoids srcdoc/onload race).
-let pendingCode: string | null = null;
-// Clear console on first output of this run (avoids empty-console flicker between runs).
-let clearOnNextOutput = false;
-
-// Type-checking state: run id prevents stale results from a previous run.
-let typeCheckRunId = 0;
-let typeCheckPromise: Promise<
-  import("./type-checker").TypeDiagnostic[] | null
-> | null = null;
-
-/** Append pending type diagnostics and report whether the completed run type-checked. */
-async function flushTypeErrors(): Promise<boolean> {
-  if (!typeCheckPromise) return true;
-  const capturedRunId = typeCheckRunId;
-  const source = typeCheckSource;
-  const promise = typeCheckPromise;
-  typeCheckPromise = null;
-  const diagnostics = await promise;
-  if (typeCheckRunId !== capturedRunId) return false; // stale
-  typeCheckStatus.value = diagnostics === null ? "unavailable" : "available";
-  if (diagnostics === null) return false;
-  let passed = true;
-  for (const d of diagnostics) {
-    if (d.category === "error" || d.category === "warning") {
-      passed = false;
-      const location = source ? sourceLocation(source, { line: d.line, column: d.col }) : undefined;
-      addErrorEntry("error", `Type Error: ${d.message}`, undefined, d.line, d.col, location);
-    }
-  }
-  return passed;
+interface ExecutionOutput {
+  addConsoleEntry: (method: ConsoleMethod | "result", args: SerializedValue[], location?: SourceLocation) => void;
+  addErrorEntry: (
+    kind: "error" | "unhandledrejection", message: string, stack?: string,
+    line?: number, column?: number, location?: SourceLocation,
+  ) => void;
+  clearConsole: () => void;
+  setRunning: (running: boolean) => void;
+  setTime: (ms: number | null) => void;
+  setLoadingModules: (loading: boolean) => void;
+  setTypeCheckStatus: (status: TypeCheckStatus) => void;
 }
 
-function beginTypeCheck(source: SourceSnapshot) {
-  typeCheckSource = source;
-  if (typeCheckStatus.value === "unavailable") typeCheckStatus.value = "retrying";
-  typeCheckPromise = checkTypes(source.code).catch(() => null);
-}
-
-/** Retry diagnostics without running the user's code again. */
-export function retryTypeChecking(source: SourceSnapshot) {
-  if (source.language !== "typescript" || typeCheckStatus.value !== "unavailable") return;
-  ++typeCheckRunId;
-  beginTypeCheck(source);
-  void flushTypeErrors();
-}
-
-// Delay before showing the "Running..." indicator.
-// Most executions finish in <50ms, so this prevents flicker.
+// Short executions finish before the loading indicator would become visible.
 const RUNNING_INDICATOR_DELAY = 150;
 
-function cleanup() {
-  if (timeoutId) {
-    clearTimeout(timeoutId);
-    timeoutId = null;
-  }
-  if (runningIndicatorId) {
-    clearTimeout(runningIndicatorId);
-    runningIndicatorId = null;
-  }
-  if (currentIframe) {
-    currentIframe.remove();
-    currentIframe = null;
-  }
-  pendingCode = null;
-  currentExecution = null;
-  isLoadingModules.value = false;
-}
+/** One runtime instance owns the iframe, timers and diagnostics of a document. */
+export function createExecutor(output: ExecutionOutput) {
+  let currentIframe: HTMLIFrameElement | null = null;
+  let timeoutId: ReturnType<typeof setTimeout> | null = null;
+  let runningIndicatorId: ReturnType<typeof setTimeout> | null = null;
+  let executionDone = false;
+  let executionHadError = false;
+  let activeRun: {
+    surface: SourceSnapshot["language"];
+    trigger: RunTrigger;
+    eligibleAtStart: boolean;
+    editedAtStart: boolean;
+  } | null = null;
 
-function handleMessage(event: MessageEvent) {
-  const data = readExecutionMessage(event, currentIframe?.contentWindow);
-  if (!data) return;
+  let nextExecutionId = 0;
+  let currentExecution: (ReturnType<typeof prepareExecution> & { source: SourceSnapshot }) | null = null;
+  let typeCheckSource: SourceSnapshot | null = null;
+  let typeCheckStatus: TypeCheckStatus = "available";
 
-  if (data.type === "console") {
-    if (clearOnNextOutput) {
-      clearConsole();
-      clearOnNextOutput = false;
+  function updateTypeCheckStatus(status: TypeCheckStatus) {
+    typeCheckStatus = status;
+    output.setTypeCheckStatus(status);
+  }
+
+  function errorLocation(error: ExecutionError): SourceLocation | undefined {
+    const position = currentExecution?.locate(error);
+    return currentExecution ? sourceLocation(currentExecution.source, position) : undefined;
+  }
+  // Code to run when iframe sends "ready" (avoids srcdoc/onload race).
+  let pendingCode: string | null = null;
+  // Clear console on first output of this run (avoids empty-console flicker between runs).
+  let clearOnNextOutput = false;
+
+  // Type-checking state: run id prevents stale results from a previous run.
+  let typeCheckRunId = 0;
+  let typeCheckPromise: Promise<
+    import("./type-checker").TypeDiagnostic[] | null
+  > | null = null;
+
+  /** Append pending type diagnostics and report whether the completed run type-checked. */
+  async function flushTypeErrors(): Promise<boolean> {
+    if (!typeCheckPromise) return true;
+    const capturedRunId = typeCheckRunId;
+    const source = typeCheckSource;
+    const promise = typeCheckPromise;
+    typeCheckPromise = null;
+    const diagnostics = await promise;
+    if (typeCheckRunId !== capturedRunId) return false; // stale
+    updateTypeCheckStatus(diagnostics === null ? "unavailable" : "available");
+    if (diagnostics === null) return false;
+    let passed = true;
+    for (const d of diagnostics) {
+      if (d.category === "error" || d.category === "warning") {
+        passed = false;
+        const location = source ? sourceLocation(source, { line: d.line, column: d.col }) : undefined;
+        output.addErrorEntry("error", `Type Error: ${d.message}`, undefined, d.line, d.col, location);
+      }
     }
-    const error = data.args.find((arg) => arg.type === "error");
-    addConsoleEntry(data.method, data.args, error ? errorLocation(error) : undefined);
-  } else if (data.type === "result") {
-    if (clearOnNextOutput) {
-      clearConsole();
-      clearOnNextOutput = false;
-    }
-    addConsoleEntry("result", [data.value]);
-  } else if (data.type === "error") {
-    executionHadError = true;
-    if (clearOnNextOutput) {
-      clearConsole();
-      clearOnNextOutput = false;
-    }
-    const location = errorLocation(data);
-    const stack = typeof data.stack === "string" && !/__jspark|postMessage|about:srcdoc|tryjs-run-|blob:/.test(data.stack)
-      ? data.stack : undefined;
-    let message = data.message;
-    if (!location && !data.errorName && !data.filename && message === "Script error.") {
-      message += " Error details are unavailable in this browser.";
-    } else if (!location && /(?:^|\n)eval code@(?:\n|$)/.test(data.stack ?? "")) {
-      message += " Source location is unavailable in this browser.";
-    }
-    addErrorEntry(data.errorType, message, stack, location?.line, location?.column, location);
-  } else if (data.type === "ready") {
-    if (pendingCode !== null && currentIframe?.contentWindow) {
-      currentIframe.contentWindow.postMessage(
-        { source: "jspark", type: "run", code: pendingCode },
-        "*"
-      );
-      pendingCode = null;
-    }
-  } else if (data.type === "done") {
-    if (clearOnNextOutput) {
-      clearConsole();
-      clearOnNextOutput = false;
-    }
-    executionDone = true;
-    // Cancel the running indicator if it hasn't fired yet
-    if (runningIndicatorId) {
-      clearTimeout(runningIndicatorId);
-      runningIndicatorId = null;
-    }
-    isRunning.value = false;
-    isLoadingModules.value = false;
+    return passed;
+  }
+
+  function beginTypeCheck(source: SourceSnapshot) {
+    typeCheckSource = source;
+    if (typeCheckStatus === "unavailable") updateTypeCheckStatus("retrying");
+    typeCheckPromise = checkTypes(source.code).catch(() => null);
+  }
+
+  /** Retry diagnostics without running the user's code again. */
+  function retryTypeChecking(source: SourceSnapshot) {
+    if (source.language !== "typescript" || typeCheckStatus !== "unavailable") return;
+    ++typeCheckRunId;
+    beginTypeCheck(source);
+    void flushTypeErrors();
+  }
+
+  function cleanup() {
     if (timeoutId) {
       clearTimeout(timeoutId);
       timeoutId = null;
     }
-    executionTime.value = data.executionTime;
+    if (runningIndicatorId) {
+      clearTimeout(runningIndicatorId);
+      runningIndicatorId = null;
+    }
+    if (currentIframe) {
+      currentIframe.remove();
+      currentIframe = null;
+    }
+    pendingCode = null;
+    currentExecution = null;
+    output.setLoadingModules(false);
+  }
+
+  function reportRuntimeError(error: Extract<ExecutionMessage, { type: "error" }>) {
+    executionHadError = true;
+    const location = errorLocation(error);
+    const stack = error.stack && !/__jspark|postMessage|about:srcdoc|tryjs-run-|blob:/.test(error.stack)
+      ? error.stack : undefined;
+    let message = error.message;
+    if (!location && !error.errorName && !error.filename && message === "Script error.") {
+      message += " Error details are unavailable in this browser.";
+    } else if (!location && /(?:^|\n)eval code@(?:\n|$)/.test(error.stack ?? "")) {
+      message += " Source location is unavailable in this browser.";
+    }
+    output.addErrorEntry(error.errorType, message, stack, location?.line, location?.column, location);
+  }
+
+  function completeExecution(duration: number) {
+    if (executionDone) return;
+    executionDone = true;
+    clearTimeout(runningIndicatorId ?? undefined);
+    runningIndicatorId = null;
+    clearTimeout(timeoutId ?? undefined);
+    timeoutId = null;
+    output.setRunning(false);
+    output.setLoadingModules(false);
+    output.setTime(duration);
     const completedRun = activeRun;
     const runtimeSucceeded = !executionHadError;
     activeRun = null;
@@ -187,147 +164,177 @@ function handleMessage(event: MessageEvent) {
       }
     });
   }
-}
 
-// Set up global listener once
-window.addEventListener("message", handleMessage);
-
-export function executeCode(
-  source: string,
-  lang: Language,
-  trigger: RunTrigger = "auto",
-) {
-  cleanup();
-  clearOnNextOutput = true; // clear on first output (avoids empty-console flicker)
-  executionDone = false;
-  executionHadError = false;
-  activeRun = {
-    surface: lang,
-    trigger,
-    eligibleAtStart: isSuccessfulRunEligible(trigger),
-    editedAtStart: isSuccessfulRunEligible("auto"),
-  };
-  executionTime.value = null;
-
-  const snapshot: SourceSnapshot = { code: source, language: lang, version: playgroundVersion.value };
-
-  // Start type checking for TypeScript (non-blocking, results shown after execution)
-  ++typeCheckRunId;
-  if (lang === "typescript") {
-    beginTypeCheck(snapshot);
-  } else {
-    typeCheckPromise = null;
-    typeCheckStatus.value = "available";
+  function handleMessage(event: MessageEvent) {
+    const frame = currentIframe?.contentWindow;
+    const data = readExecutionMessage(event, frame);
+    if (!data || !frame) return;
+    if (data.type !== "ready" && clearOnNextOutput) {
+      output.clearConsole();
+      clearOnNextOutput = false;
+    }
+    switch (data.type) {
+      case "console": {
+        const error = data.args.find((argument) => argument.type === "error");
+        output.addConsoleEntry(data.method, data.args, error ? errorLocation(error) : undefined);
+        break;
+      }
+      case "result":
+        output.addConsoleEntry("result", [data.value]);
+        break;
+      case "error":
+        reportRuntimeError(data);
+        break;
+      case "ready":
+        if (pendingCode !== null) {
+          // The validated frame has an opaque origin, so it requires a wildcard target.
+          frame.postMessage({ source: "jspark", type: "run", code: pendingCode }, "*");
+          pendingCode = null;
+        }
+        break;
+      case "done":
+        completeExecution(data.executionTime);
+        break;
+    }
   }
 
-  // Don't set isRunning = true immediately.
-  // Instead, wait RUNNING_INDICATOR_DELAY ms. If execution finishes
-  // before then, we never show "Running..." → no flicker.
-  runningIndicatorId = setTimeout(() => {
-    if (!executionDone) {
-      isRunning.value = true;
+  function executeCode(snapshot: SourceSnapshot, trigger: RunTrigger = "auto") {
+    const { code: source, language: lang } = snapshot;
+    window.addEventListener("message", handleMessage);
+    cleanup();
+    clearOnNextOutput = true; // clear on first output (avoids empty-console flicker)
+    executionDone = false;
+    executionHadError = false;
+    activeRun = {
+      surface: lang,
+      trigger,
+      eligibleAtStart: isSuccessfulRunEligible(trigger),
+      editedAtStart: isSuccessfulRunEligible("auto"),
+    };
+    output.setTime(null);
+
+    // Start type checking for TypeScript (non-blocking, results shown after execution)
+    ++typeCheckRunId;
+    if (lang === "typescript") {
+      beginTypeCheck(snapshot);
+    } else {
+      typeCheckPromise = null;
+      updateTypeCheckStatus("available");
     }
-    runningIndicatorId = null;
-  }, RUNNING_INDICATOR_DELAY);
 
-  // Transpile if needed
-  const result = transpile(source, lang);
-
-  if (result.error !== null) {
-    executionHadError = true;
-    activeRun = null;
-    clearConsole();
-    const location = sourceLocation(snapshot, result.location);
-    addErrorEntry("error", `Transpilation Error: ${result.error}`, undefined, location?.line, location?.column, location);
-    clearOnNextOutput = false;
-    executionDone = true;
-    if (runningIndicatorId) {
-      clearTimeout(runningIndicatorId);
+    // Don't set isRunning = true immediately.
+    // Instead, wait RUNNING_INDICATOR_DELAY ms. If execution finishes
+    // before then, we never show "Running..." → no flicker.
+    runningIndicatorId = setTimeout(() => {
+      if (!executionDone) {
+        output.setRunning(true);
+      }
       runningIndicatorId = null;
+    }, RUNNING_INDICATOR_DELAY);
+
+    // Transpile if needed
+    const result = transpile(source, lang);
+
+    if (result.error !== null) {
+      executionHadError = true;
+      activeRun = null;
+      output.clearConsole();
+      const location = sourceLocation(snapshot, result.location);
+      output.addErrorEntry("error", `Transpilation Error: ${result.error}`, undefined, location?.line, location?.column, location);
+      clearOnNextOutput = false;
+      executionDone = true;
+      if (runningIndicatorId) {
+        clearTimeout(runningIndicatorId);
+        runningIndicatorId = null;
+      }
+      output.setRunning(false);
+      void flushTypeErrors();
+      return;
     }
-    isRunning.value = false;
-    void flushTypeErrors();
-    return;
+
+    currentExecution = { ...prepareExecution(source, result, ++nextExecutionId), source: snapshot };
+    if (currentExecution.module) {
+      executeModuleCode(currentExecution.code);
+    } else {
+      executeEvalCode(currentExecution.code);
+    }
   }
 
-  currentExecution = { ...prepareExecution(source, result, ++nextExecutionId), source: snapshot };
-  if (currentExecution.module) {
-    executeModuleCode(currentExecution.code);
-  } else {
-    executeEvalCode(currentExecution.code);
+  /** Standard eval()-based execution path (no imports). */
+  function executeEvalCode(codeToRun: string) {
+    pendingCode = codeToRun;
+
+    const bootstrapForHtml = SANDBOX_BOOTSTRAP.replace(/<\/script/gi, "<\\/script");
+    const srcdoc =
+      "<!DOCTYPE html><html><head><meta charset=\"utf-8\"></head><body><script>" +
+      bootstrapForHtml +
+      "</script></body></html>";
+
+    const iframe = document.createElement("iframe");
+    iframe.sandbox.add("allow-scripts");
+    iframe.style.display = "none";
+    currentIframe = iframe;
+    iframe.srcdoc = srcdoc;
+    document.body.appendChild(iframe);
+
+    // Execution timeout
+    timeoutId = setTimeout(() => {
+      cleanup();
+      executionHadError = true;
+      activeRun = null;
+      output.addErrorEntry(
+        "error",
+        `Execution timed out after ${EXECUTION_TIMEOUT / 1000}s. Possible infinite loop?`
+      );
+      executionDone = true;
+      output.setRunning(false);
+      void flushTypeErrors();
+    }, EXECUTION_TIMEOUT);
   }
-}
 
-/** Standard eval()-based execution path (no imports). */
-function executeEvalCode(codeToRun: string) {
-  pendingCode = codeToRun;
+  /** Module-based execution path (code has imports, uses esm.sh). */
+  function executeModuleCode(moduleCode: string) {
+    output.setLoadingModules(true);
+    const bootstrapForHtml = SANDBOX_BOOTSTRAP_MODULE.replace(/<\/script/gi, "<\\/script");
+    const loaderForHtml = moduleLoader(moduleCode).replace(/<\/script/gi, "<\\/script");
+    const srcdoc =
+      "<!DOCTYPE html><html><head><meta charset=\"utf-8\"></head><body>" +
+      "<script>" + bootstrapForHtml + "</script>" +
+      "<script type=\"module\">" + loaderForHtml + "</script></body></html>";
 
-  const bootstrapForHtml = SANDBOX_BOOTSTRAP.replace(/<\/script/gi, "<\\/script");
-  const srcdoc =
-    "<!DOCTYPE html><html><head><meta charset=\"utf-8\"></head><body><script>" +
-    bootstrapForHtml +
-    "</script></body></html>";
+    const iframe = document.createElement("iframe");
+    iframe.sandbox.add("allow-scripts");
+    iframe.style.display = "none";
+    currentIframe = iframe;
+    iframe.srcdoc = srcdoc;
+    document.body.appendChild(iframe);
 
-  const iframe = document.createElement("iframe");
-  iframe.sandbox.add("allow-scripts");
-  iframe.style.display = "none";
-  currentIframe = iframe;
-  iframe.srcdoc = srcdoc;
-  document.body.appendChild(iframe);
+    // Longer timeout for module execution (network fetches)
+    timeoutId = setTimeout(() => {
+      cleanup();
+      executionHadError = true;
+      activeRun = null;
+      output.addErrorEntry(
+        "error",
+        `Execution timed out after ${MODULE_EXECUTION_TIMEOUT / 1000}s. Check your imports or network connection.`
+      );
+      executionDone = true;
+      output.setRunning(false);
+      void flushTypeErrors();
+    }, MODULE_EXECUTION_TIMEOUT);
+  }
 
-  // Execution timeout
-  timeoutId = setTimeout(() => {
+  function stopExecution() {
+    window.removeEventListener("message", handleMessage);
     cleanup();
-    executionHadError = true;
-    activeRun = null;
-    addErrorEntry(
-      "error",
-      `Execution timed out after ${EXECUTION_TIMEOUT / 1000}s. Possible infinite loop?`
-    );
+    ++typeCheckRunId;
+    typeCheckPromise = null;
     executionDone = true;
-    isRunning.value = false;
-    void flushTypeErrors();
-  }, EXECUTION_TIMEOUT);
-}
-
-/** Module-based execution path (code has imports, uses esm.sh). */
-function executeModuleCode(moduleCode: string) {
-  isLoadingModules.value = true;
-  const bootstrapForHtml = SANDBOX_BOOTSTRAP_MODULE.replace(/<\/script/gi, "<\\/script");
-  const loaderForHtml = moduleLoader(moduleCode).replace(/<\/script/gi, "<\\/script");
-  const srcdoc =
-    "<!DOCTYPE html><html><head><meta charset=\"utf-8\"></head><body>" +
-    "<script>" + bootstrapForHtml + "</script>" +
-    "<script type=\"module\">" + loaderForHtml + "</script></body></html>";
-
-  const iframe = document.createElement("iframe");
-  iframe.sandbox.add("allow-scripts");
-  iframe.style.display = "none";
-  currentIframe = iframe;
-  iframe.srcdoc = srcdoc;
-  document.body.appendChild(iframe);
-
-  // Longer timeout for module execution (network fetches)
-  timeoutId = setTimeout(() => {
-    cleanup();
-    executionHadError = true;
     activeRun = null;
-    addErrorEntry(
-      "error",
-      `Execution timed out after ${MODULE_EXECUTION_TIMEOUT / 1000}s. Check your imports or network connection.`
-    );
-    executionDone = true;
-    isRunning.value = false;
-    void flushTypeErrors();
-  }, MODULE_EXECUTION_TIMEOUT);
-}
+    output.setRunning(false);
+    output.setTime(null);
+    updateTypeCheckStatus("available");
+  }
 
-export function stopExecution() {
-  cleanup();
-  ++typeCheckRunId;
-  typeCheckPromise = null;
-  executionDone = true;
-  activeRun = null;
-  isRunning.value = false;
-  typeCheckStatus.value = "available";
+  return { executeCode, retryTypeChecking, stopExecution };
 }

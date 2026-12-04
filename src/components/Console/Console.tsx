@@ -1,13 +1,13 @@
 import { useRef, useEffect } from "preact/hooks";
 import { consoleOutput, clearConsole, typeCheckStatus } from "../../state/console";
-import { retryTypeChecking } from "../../sandbox/executor";
 import { ConsoleEntry } from "./ConsoleEntry";
 import type { SourceLocation, SourceSnapshot } from "../../sandbox/source-location";
 import "./Console.css";
 
-export function Console({ currentSource, onNavigate }: {
+export function Console({ currentSource, onNavigate, onRetryTypes }: {
   currentSource: SourceSnapshot;
   onNavigate: (location: SourceLocation) => void;
+  onRetryTypes: (source: SourceSnapshot) => void;
 }) {
   const listRef = useRef<HTMLDivElement>(null);
   const autoScrollRef = useRef(true);
@@ -55,7 +55,7 @@ export function Console({ currentSource, onNavigate }: {
       </div>
       {checking !== "available" && <div class="console-type-status">
         <span role="status">{checking === "retrying" ? "Retrying type checking…" : "Type checking is unavailable."}</span>
-        {checking === "unavailable" && <button type="button" onClick={() => retryTypeChecking(currentSource)}>Retry type checking</button>}
+        {checking === "unavailable" && <button type="button" onClick={() => onRetryTypes(currentSource)}>Retry type checking</button>}
       </div>}
       <div class="console-list" ref={listRef} onScroll={onScroll}>
         {entries.length === 0 ? (

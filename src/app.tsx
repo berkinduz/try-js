@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "preact/hooks";
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { effect } from "@preact/signals";
 import { Editor } from "./components/Editor/Editor";
 import { Console } from "./components/Console/Console";
@@ -6,9 +6,9 @@ import { Toolbar } from "./components/Toolbar/Toolbar";
 import { StatusBar } from "./components/StatusBar/StatusBar";
 import { SplitPane } from "./components/SplitPane/SplitPane";
 import { code, language, mode, saveDraft, draftStorageUnavailable, playgroundVersion } from "./state/editor";
-import { clearConsole, consoleOutput, executionTime, typeCheckStatus } from "./state/console";
+import { addConsoleEntry, addErrorEntry, clearConsole, consoleOutput, executionTime, isLoadingModules, isRunning, typeCheckStatus } from "./state/console";
 import { autoRunDelay } from "./state/settings";
-import { executeCode, stopExecution } from "./sandbox/executor";
+import { createExecutor } from "./sandbox/executor";
 import { useKeyboard } from "./hooks/useKeyboard";
 import { ToastContainer, showToast } from "./components/Toast/Toast";
 import { Gallery } from "./components/Gallery/Gallery";
@@ -77,6 +77,13 @@ function JsPlayground() {
   const consolePanelId = useId();
   const [navigation, setNavigation] = useState<SourceLocation | null>(null);
   const debounceRef = useRef<ReturnType<typeof setTimeout>>();
+  const runner = useMemo(() => createExecutor({
+    addConsoleEntry, addErrorEntry, clearConsole,
+    setRunning: (running) => { isRunning.value = running; },
+    setTime: (ms) => { executionTime.value = ms; },
+    setLoadingModules: (loading) => { isLoadingModules.value = loading; },
+    setTypeCheckStatus: (status) => { typeCheckStatus.value = status; },
+  }), []);
   const currentSource = { code: code.value, language: language.value, version: playgroundVersion.value };
   const navigateToError = useCallback((location: SourceLocation) => {
     const current = mode.value === "js" ? { code: code.value, language: language.value, version: playgroundVersion.value } : null;
@@ -85,10 +92,10 @@ function JsPlayground() {
     setNavigation({ ...location });
   }, []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     clearConsole();
-    return () => stopExecution();
-  }, []);
+    return runner.stopExecution;
+  }, [runner]);
 
   // Track main playground view
   useEffect(() => {
@@ -107,18 +114,18 @@ function JsPlayground() {
 
   const run = useCallback(() => {
     clearTimeout(debounceRef.current);
-    trackEvent("code_run", { language: language.value, trigger: "manual" });
-    executeCode(code.value, language.value, "manual");
-  }, []);
+    const snapshot = { code: code.peek(), language: language.peek(), version: playgroundVersion.peek() };
+    trackEvent("code_run", { language: snapshot.language, trigger: "manual" });
+    runner.executeCode(snapshot, "manual");
+  }, [runner]);
 
   // Signal edits queue the timer synchronously, including edits followed by a keyboard Run.
   useLayoutEffect(() => effect(() => {
-    const source = code.value;
-    const lang = language.value;
-    const timer = setTimeout(() => executeCode(source, lang, "auto"), autoRunDelay.peek());
+    const snapshot = { code: code.value, language: language.value, version: playgroundVersion.peek() };
+    const timer = setTimeout(() => runner.executeCode(snapshot), autoRunDelay.peek());
     debounceRef.current = timer;
     return () => clearTimeout(timer);
-  }), []);
+  }), [runner]);
 
   // Save code to localStorage on change (debounced)
   useEffect(() => {
@@ -136,9 +143,10 @@ function JsPlayground() {
     { key: "l", mod: true, handler: clearConsole },
   ]);
 
+  const consolePane = <Console currentSource={currentSource} onNavigate={navigateToError} onRetryTypes={runner.retryTypeChecking} />;
   if (isMobile && isEmbed) {
     return <div class="app" style={{ display: "flex", flexDirection: "column", height: "100%" }}>
-      <div class="embed-mobile-layout"><Editor navigation={navigation} /><Console currentSource={currentSource} onNavigate={navigateToError} /></div>
+      <div class="embed-mobile-layout"><Editor navigation={navigation} />{consolePane}</div>
       <EmbedOpenLink />
     </div>;
   }
@@ -186,7 +194,7 @@ function JsPlayground() {
             <Editor navigation={navigation} />
           </div>
           <div id={consolePanelId} hidden={mobileTab !== "console"} style={{ height: "100%" }}>
-            <Console currentSource={currentSource} onNavigate={navigateToError} />
+            {consolePane}
           </div>
         </div>
         <StatusBar />
@@ -199,7 +207,7 @@ function JsPlayground() {
       {!isEmbed && <Toolbar />}
       <SplitPane
         left={<Editor navigation={navigation} />}
-        right={<Console currentSource={currentSource} onNavigate={navigateToError} />}
+        right={consolePane}
       />
       {!isEmbed && <StatusBar />}
       {isEmbed && <EmbedOpenLink />}
