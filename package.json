@@ -47,7 +47,7 @@
     "@preact/preset-vite": "^2.9.0",
     "axe-core": "4.14.1",
     "oxlint": "1.96.0",
-    "preact-render-to-string": "6.8.1",
+    "preact-render-to-string": "6.8.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "typescript": "^5.7.0",
