@@ -43,40 +43,6 @@
 .preview-editor__container, .preview-editor__container .cm-editor { height: 100%; }
 .preview-editor__container .cm-scroller { overflow: auto; }
 
-.preview-editor__placeholder {
-  position: absolute;
-  inset: var(--space-8) 0 var(--space-3);
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  padding: clamp(var(--space-3), 7vh, var(--space-20)) var(--space-5) 0;
-  pointer-events: none;
-  z-index: 2;
-}
-
-.preview-editor__placeholder-inner {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-2);
-  width: min(100%, 27rem);
-  max-height: 100%;
-  padding: var(--space-1);
-  overflow: auto;
-  pointer-events: auto;
-}
-
-.preview-editor__placeholder-inner > * { flex-shrink: 0; }
-.preview-editor__placeholder-brand {
-  color: var(--text-primary);
-  font-size: var(--text-heading);
-  letter-spacing: -0.035em;
-  line-height: var(--leading-tight);
-  font-weight: 650;
-}
-.preview-editor__placeholder-hero { color: var(--text-secondary); line-height: var(--leading-body); }
-.preview-editor__placeholder-btn { margin-top: var(--space-2); }
-
 @container (max-width: 28rem) {
   .preview-editor__tabs { padding-inline: var(--space-2); }
   .preview-editor__tabs .pane-action span, .preview-editor__tabs .format-code-button span { display: none; }

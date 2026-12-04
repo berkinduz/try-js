@@ -11,8 +11,7 @@ test("a saved TypeScript preference only loads its worker in the active script p
     await page.goto(path);
     await expect(editor(page)).toBeVisible();
     const preview = page.locator('iframe[title$="preview"]');
-    if (path === "/web") await expect(page.getByText("No preview yet")).toBeVisible();
-    else await expect(preview).toBeVisible();
+    await expect(preview).toBeVisible();
     await expect(preview).toHaveAttribute("srcdoc", /^<!doctype html>/i);
     expect(workerRequests).toHaveLength(0);
   }

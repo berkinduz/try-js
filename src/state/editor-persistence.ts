@@ -29,12 +29,13 @@ export function createEditorPersistence(embedded: boolean) {
   function readScratch(surface: PlaygroundSurface, useDefaults = true): PlaygroundState {
     const defaults = defaultPlayground(surface);
     if (embedded) return defaults;
-    if (defaults.mode === "web") return {
-      ...defaults,
-      html: readLocal("jspark:web:html") ?? (useDefaults ? defaults.html : ""),
-      css: readLocal("jspark:web:css") ?? (useDefaults ? defaults.css : ""),
-      webJs: readLocal("jspark:web:js") ?? (useDefaults ? defaults.webJs : ""),
-    };
+    if (defaults.mode === "web") {
+      const html = readLocal("jspark:web:html");
+      const css = readLocal("jspark:web:css");
+      const webJs = readLocal("jspark:web:js");
+      if (useDefaults && html === null && css === null && webJs === null) return defaults;
+      return { ...defaults, html: html ?? "", css: css ?? "", webJs: webJs ?? "" };
+    }
     if (defaults.mode === "react") return {
       ...defaults,
       code: readLocal("jspark:react:code") ?? (useDefaults ? defaults.code : ""),

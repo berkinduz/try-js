@@ -269,7 +269,7 @@ button:disabled {
 #app dialog:modal .ui-button--primary,
 #app:not(:has(dialog:modal)) dialog[open] .ui-button--primary,
 #app:not(:has(dialog[open])) :is(.editor-run, .reading-header__open).ui-button--primary,
-#app:not(:has(dialog[open], .editor-run.ui-button--primary:not(:disabled, [hidden] *))) :is([data-brand-action="starter"], .preview-editor__placeholder-btn).ui-button--primary {
+#app:not(:has(dialog[open], .editor-run.ui-button--primary:not(:disabled, [hidden] *))) [data-brand-action="starter"].ui-button--primary {
   --primary-fill: var(--brand-fill);
   --primary-text: var(--brand-text);
 }

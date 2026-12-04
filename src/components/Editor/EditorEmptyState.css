@@ -1,0 +1,55 @@
+.editor-empty {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  padding: var(--space-4);
+  text-align: center;
+  pointer-events: none;
+}
+
+.editor-wrapper > .editor-empty { inset-block-start: var(--pane-bar-height); }
+
+.editor-empty__content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  max-height: 100%;
+  overflow: auto;
+  padding: var(--space-1);
+}
+
+.editor-empty h2 {
+  color: var(--text-primary);
+  font-size: var(--text-title);
+  font-weight: 650;
+  letter-spacing: -0.025em;
+  line-height: var(--leading-tight);
+}
+
+.editor-empty button, .editor-empty a { pointer-events: auto; }
+.editor-empty .ui-button { padding-inline: var(--space-4); }
+
+.editor-empty__links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-1) var(--space-4);
+}
+
+.editor-empty__links :is(a, button) {
+  padding: var(--space-1) 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  font: var(--text-sm)/var(--leading-control) var(--font-sans);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.editor-empty__links :is(a, button):hover { color: var(--text-primary); }

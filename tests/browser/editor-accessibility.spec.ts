@@ -64,17 +64,18 @@ test("keyboard users can load the Web starter and begin editing", async ({ page 
     localStorage.setItem("jspark:web:js", "");
   });
   await page.goto("/web");
-  const starter = page.getByRole("button", { name: "Load starter template" });
+  const starter = page.getByRole("button", { name: "Load example", exact: true });
   await expect(starter).toBeVisible();
   await starter.press("Enter");
 
   await expect(editor(page)).toBeFocused();
-  await expect(editor(page)).toContainText("<h1>Hello World</h1>");
+  await expect(editor(page)).toContainText("<h1>Hello, Web</h1>");
+  await expect(page.frameLocator('iframe[title="Web preview"]').getByRole("heading", { name: "Hello, Web" })).toBeVisible();
 });
 
 test("the React starter fills App.jsx and App.css in a blank workspace", async ({ page }) => {
   await openBlankReactWorkspace(page);
-  const starter = page.getByRole("button", { name: "Load starter template" });
+  const starter = page.getByRole("button", { name: "Load example", exact: true });
   await expect(starter).toBeVisible();
   await starter.press("Enter");
 
@@ -91,7 +92,7 @@ test("the React starter preserves App.css when only App.jsx is blank", async ({ 
   await editor(page).fill(css);
   await page.getByRole("button", { name: "App.jsx", exact: true }).click();
 
-  await page.getByRole("button", { name: "Load starter App.jsx", exact: true }).click();
+  await page.getByRole("button", { name: "Load example", exact: true }).click();
   await expect(editor(page)).toContainText("export default Counter;");
   await page.getByRole("button", { name: "App.css", exact: true }).click();
   await expect(editor(page)).toHaveText(css);
@@ -106,7 +107,7 @@ for (const css of ["", "body { color: rebeccapurple; }"]) {
     if (css) await editor(page).fill(css);
     await page.getByRole("button", { name: "App.jsx", exact: true }).click();
 
-    await expect(page.getByText(/^Load starter/)).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Load example", exact: true })).toHaveCount(0);
     await expect(editor(page)).toHaveText(jsx);
     await page.getByRole("button", { name: "App.css", exact: true }).click();
     await expect(editor(page)).toHaveText(css);

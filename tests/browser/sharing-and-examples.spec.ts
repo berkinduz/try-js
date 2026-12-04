@@ -8,7 +8,7 @@ for (const { action, source } of [
 ]) {
   test(`the quick example's ${action} opens the intended source`, async ({ page, browser }) => {
     await page.goto("/");
-    await page.getByRole("button", { name: /try a quick example/i }).click();
+    await page.getByRole("button", { name: "Load example", exact: true }).click();
     await expect(output(page)).toContainText("6");
     const link = await copyFromShareMenu(page, action);
 

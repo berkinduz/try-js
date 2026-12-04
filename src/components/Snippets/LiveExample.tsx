@@ -5,6 +5,17 @@ import { trackExampleActivity } from "../../utils/analytics";
 import { encodeToHash } from "../../utils/share";
 import { playgroundPath } from "../../utils/playground";
 
+function EditorSkeleton() {
+  return <div class="example-live__skeleton" aria-hidden="true">
+    {[[54, 68, 37, 72, 44], [32, 51]].map((lines, index) => <div class="example-live__skeleton-pane" key={index}>
+      <div class="example-live__skeleton-heading"><i /></div>
+      <div class="example-live__skeleton-lines">
+        {lines.map((width) => <i key={width} style={{ width: `${width}%` }} />)}
+      </div>
+    </div>)}
+  </div>;
+}
+
 export function LiveExample({ example }: { example: Example }) {
   const sectionRef = useRef<HTMLElement>(null);
   const frameRef = useRef<HTMLIFrameElement>(null);
@@ -12,6 +23,7 @@ export function LiveExample({ example }: { example: Example }) {
   const [ready, setReady] = useState(false);
   const [slow, setSlow] = useState(false);
   const [revision, setRevision] = useState(0);
+  const loading = !ready && !slow;
   const hash = encodeToHash(example.state);
   const fullUrl = `${playgroundPath(example.state)}${hash}`;
 
@@ -75,16 +87,21 @@ export function LiveExample({ example }: { example: Example }) {
       </div>
       <div
         class={`example-live__frame ${example.state.mode === "web" || example.state.mode === "react" ? "example-live__frame--visual" : ""}`}
+        aria-busy={loading}
       >
         {enabled && (
           <iframe
             key={`${example.slug}:${revision}`}
             ref={frameRef}
+            class={loading ? "example-live__iframe--loading" : undefined}
+            inert={loading}
+            aria-hidden={loading || undefined}
             title={`${example.title} — editable playground`}
             src={`/embed?example=${example.slug}${hash}`}
             sandbox="allow-scripts allow-same-origin allow-forms allow-downloads allow-popups allow-popups-to-escape-sandbox"
           />
         )}
+        {loading && <EditorSkeleton />}
         {!enabled && (
           <div class="example-live__fallback">
             <p>The live editor loads here with JavaScript enabled.</p>

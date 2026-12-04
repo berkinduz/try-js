@@ -43,7 +43,7 @@ test("first-use text retains AA contrast across all six shipped themes", async (
   const themes = page.getByRole("combobox", { name: "Syntax theme" });
   const text = [
     page.locator(".toolbar__logo--ts"),
-    page.locator(".editor-placeholder__intro"),
+    page.locator(".editor-empty h2"),
     page.locator(".console-empty__text"),
   ];
   for (const theme of ["one-dark", "one-light", "dracula", "github-light", "monokai", "solarized-dark"]) {

@@ -1,3 +1,4 @@
+import { batch } from "@preact/signals";
 import { useRef, useEffect, useState } from "preact/hooks";
 import { EditorView } from "@codemirror/view";
 import { EditorState } from "@codemirror/state";
@@ -25,10 +26,12 @@ import { trackFirstMeaningfulEdit } from "../../utils/analytics";
 import { embedMode } from "../../state/ui";
 import { ShareMenu } from "../Playgrounds/ShareMenu";
 import { FormatButton } from "../Editor/FormatButton";
+import { EditorEmptyState } from "../Editor/EditorEmptyState";
 import { previewConsoles, previewNavigation, previewSources } from "../../state/preview-console";
 import { isCurrentLocation } from "../../sandbox/source-location";
 import { revealSource, sourceHighlight } from "../Editor/source-navigation";
 import { updateEditorDiagnostics } from "../Editor/diagnostics";
+import { DEFAULT_WEB_HTML, DEFAULT_WEB_CSS, DEFAULT_WEB_JS } from "../../utils/constants";
 import "../PreviewPane/PreviewEditor.css";
 
 const TAB_LANGUAGE_MAP: Record<WebTab, EditorDialect> = {
@@ -42,22 +45,6 @@ const TABS: { id: WebTab; label: string }[] = [
   { id: "css", label: "CSS" },
   { id: "js", label: "JS" },
 ];
-
-const STARTER_HTML = `<h1>Hello World</h1>
-<p>Start building your web page here.</p>`;
-
-const STARTER_CSS = `body {
-  font-family: system-ui, sans-serif;
-  padding: 2rem;
-  background: #fafafa;
-}
-
-h1 {
-  color: #333;
-}`;
-
-const STARTER_JS = `// Your JavaScript here
-console.log("Hello from Web Playground!");`;
 
 export function WebEditor() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -156,14 +143,16 @@ export function WebEditor() {
     });
   }, [theme.value, syntaxTheme.value]);
 
-  const allEmpty = webHtml.value === "" && webCss.value === "" && webJs.value === "";
+  const allEmpty = [webHtml.value, webCss.value, webJs.value].every(value => !value.trim());
   const showPlaceholder = allEmpty && !editorFocused;
 
   const loadStarter = () => {
-    setWebCode("html", STARTER_HTML);
-    setWebCode("css", STARTER_CSS);
-    setWebCode("js", STARTER_JS);
-    setWebActiveTab("html");
+    batch(() => {
+      setWebCode("html", DEFAULT_WEB_HTML);
+      setWebCode("css", DEFAULT_WEB_CSS);
+      setWebCode("js", DEFAULT_WEB_JS);
+      setWebActiveTab("html");
+    });
     viewRef.current?.focus();
   };
 
@@ -195,21 +184,7 @@ export function WebEditor() {
         {!embedMode.value && <ShareMenu />}
       </div>
       <div class="preview-editor__body">
-        {showPlaceholder && (
-          <div class="preview-editor__placeholder">
-            <div class="preview-editor__placeholder-inner">
-              <h2 class="preview-editor__placeholder-brand">Start building for the web</h2>
-              <p class="preview-editor__placeholder-hero">Edit HTML, CSS and JavaScript. See your changes in the preview.</p>
-              <button
-                type="button"
-                class="ui-button ui-button--primary preview-editor__placeholder-btn"
-                onClick={loadStarter}
-              >
-                Load starter template
-              </button>
-            </div>
-          </div>
-        )}
+        {showPlaceholder && <EditorEmptyState surface="web" onLoad={loadStarter} />}
         <div ref={containerRef} class="preview-editor__container" />
       </div>
     </div>

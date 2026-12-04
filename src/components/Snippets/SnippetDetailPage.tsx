@@ -1,9 +1,11 @@
 import { useEffect, useState } from "preact/hooks";
 import {
+  exampleLabel,
   exampleSources,
   findExample,
   relatedExamples,
 } from "../../data/examples";
+import { findSnippetBySlug } from "../../data/snippets";
 import {
   trackEvent,
   trackExampleActivity,
@@ -36,6 +38,7 @@ export function SnippetDetailPage({ slug }: { slug: string }) {
       </ExamplesLayout>
     );
   const related = relatedExamples(example);
+  const category = findSnippetBySlug(example.slug)?.category.name;
   const copyLink = async () => {
     try {
       await navigator.clipboard.writeText(
@@ -51,12 +54,12 @@ export function SnippetDetailPage({ slug }: { slug: string }) {
     <ExamplesLayout detail>
       <nav class="example-breadcrumb" aria-label="Breadcrumb">
         <a href="/snippets">← All examples</a>
-        <span>{example.technology}</span>
       </nav>
       <article>
         <header class="example-heading">
           <div class="example-heading__meta">
-            <span>{example.environment}</span>
+            {category && <span>{category}</span>}
+            <span>{exampleLabel(example)}</span>
             {example.tags.map((tag) => (
               <span key={tag}>{tag}</span>
             ))}

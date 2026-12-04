@@ -14,6 +14,7 @@ import { trackFirstMeaningfulEdit } from "../../utils/analytics";
 import { embedMode } from "../../state/ui";
 import { ShareMenu } from "../Playgrounds/ShareMenu";
 import { FormatButton } from "../Editor/FormatButton";
+import { EditorEmptyState } from "../Editor/EditorEmptyState";
 import { previewConsoles, previewNavigation, previewSources } from "../../state/preview-console";
 import { isCurrentLocation } from "../../sandbox/source-location";
 import { revealSource, sourceHighlight } from "../Editor/source-navigation";
@@ -143,7 +144,7 @@ export function ReactEditor() {
   }, [theme.value, syntaxTheme.value]);
 
   const loadStarter = () => {
-    if (reactCode.value !== "") return;
+    if (reactCode.value.trim()) return;
     batch(() => {
       setReactCode(DEFAULT_REACT_CODE);
       if (reactCss.value === "") setReactCss(DEFAULT_REACT_CSS);
@@ -174,21 +175,7 @@ export function ReactEditor() {
         {!embedMode.value && <ShareMenu />}
       </div>
       <div class="preview-editor__body">
-        {currentJsx === "" && !editorFocused && activeTab === "jsx" && (
-          <div class="preview-editor__placeholder">
-            <div class="preview-editor__placeholder-inner">
-              <h2 class="preview-editor__placeholder-brand">Start a React component</h2>
-              <p class="preview-editor__placeholder-hero">Export a component from App.jsx to see it in the preview.</p>
-              <button
-                type="button"
-                class="ui-button ui-button--primary preview-editor__placeholder-btn"
-                onClick={loadStarter}
-              >
-                {currentCss === "" ? "Load starter template" : "Load starter App.jsx"}
-              </button>
-            </div>
-          </div>
-        )}
+        {currentJsx.trim() === "" && !editorFocused && activeTab === "jsx" && <EditorEmptyState surface="react" onLoad={loadStarter} />}
         <div
           ref={jsxContainerRef}
           class="preview-editor__container"
