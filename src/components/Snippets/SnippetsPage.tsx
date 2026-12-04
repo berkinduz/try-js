@@ -8,7 +8,7 @@ import { ExamplesLayout } from "./ExamplesLayout";
 import "./SnippetsPage.css";
 
 export function SnippetsPage() {
-  const search = useExampleSearch();
+  const search = useExampleSearch({ persistInUrl: true });
   useEffect(() => {
     trackEvent("snippets_index_view");
   }, []);

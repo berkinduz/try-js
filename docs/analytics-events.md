@@ -91,7 +91,7 @@ The common entry, edited activation and Features click events begin with the Oct
 
 ## Interactive examples
 
-The library keeps `/snippets` and every existing `/snippets/:slug` URL. Its catalog and the editor gallery share the same definitions, search and technology/task filters. Search text stays in memory and is never sent to analytics or put into the URL. `examples_filter_used` sends only `filter=technology|goal` and one of the visible enumerated options. The existing `snippets_index_view`, `snippet_detail_view` and `snippet_load` events remain diagnostic; `snippet_load` measures a successful gallery application, not a detail-page click.
+The library keeps `/snippets` and every existing `/snippets/:slug` URL. Its catalog and the editor gallery share the same definitions, search and technology/task filters. The library stores its filters in the URL so Back and reload restore the results. The editor gallery keeps its filters in memory. Umami and Vercel Analytics strip the library's free-text `q` parameter before sending events, and the library uses origin-only referrers. `examples_filter_used` sends only `filter=technology|goal` and one of the visible enumerated options. The existing `snippets_index_view`, `snippet_detail_view` and `snippet_load` events remain diagnostic. `snippet_load` measures a successful gallery application.
 
 | Event | Meaning |
 | --- | --- |

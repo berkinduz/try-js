@@ -75,6 +75,7 @@
 .playgrounds-notice button { padding: 2px; border: 0; background: transparent; color: var(--text-primary); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .playgrounds-dialog .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .playground-share { position: relative; }
+.playground-share > .editor-action-btn { color: var(--text-secondary); }
 .playground-share-menu { position: absolute; top: calc(100% + 6px); right: 0; z-index: 60; min-width: 170px; padding: 4px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg-secondary); box-shadow: 0 8px 24px #0003; }
 .playground-share-menu button { display: block; width: 100%; border: 0; border-radius: 4px; padding: 9px 10px; background: transparent; color: var(--text-primary); font: 13px var(--font-sans); text-align: left; white-space: nowrap; cursor: pointer; }
 .playground-share-menu button:hover { background: var(--bg-tertiary); }
@@ -89,4 +90,7 @@
 @media (pointer: coarse) {
   .playgrounds-trigger, .playgrounds-button, .playgrounds-more, .playgrounds-close, .playgrounds-file-action { min-height: 44px; }
   .playgrounds-more, .playgrounds-close { min-width: 44px; }
+  .editor-actions:has(.playground-share) { min-height: 48px; }
+  .playground-share > button { min-width: 44px; min-height: 44px; }
+  .playground-share-menu button { min-height: 44px; }
 }

@@ -8,23 +8,57 @@ import {
 } from "../../data/examples";
 import { trackEvent } from "../../utils/analytics";
 
-export function useExampleSearch() {
-  const [query, setQuery] = useState("");
-  const [technology, setTechnology] = useState<ExampleTechnology>("All");
-  const [goal, setGoal] = useState<ExampleGoal>("all");
+type ExampleFilters = {
+  query: string;
+  technology: ExampleTechnology;
+  goal: ExampleGoal;
+};
+
+const defaultFilters: ExampleFilters = { query: "", technology: "All", goal: "all" };
+
+function readListFilters(): ExampleFilters {
+  if (typeof window === "undefined") return defaultFilters;
+  const params = new URLSearchParams(window.location.search);
+  const technology = params.get("technology")?.toLowerCase();
+  const goal = params.get("goal");
   return {
-    query,
-    setQuery,
-    technology,
-    setTechnology,
-    goal,
-    setGoal,
-    results: filterExamples(query, technology, goal),
-    reset() {
-      setQuery("");
-      setTechnology("All");
-      setGoal("all");
-    },
+    query: params.get("q") ?? "",
+    technology: TECHNOLOGIES.find((value) => value.toLowerCase() === technology) ?? defaultFilters.technology,
+    goal: GOALS.find((option) => option.value === goal)?.value ?? defaultFilters.goal,
+  };
+}
+
+export function useExampleSearch({ persistInUrl = false } = {}) {
+  const [filters, setFilters] = useState(() => persistInUrl ? readListFilters() : defaultFilters);
+
+  useEffect(() => {
+    if (!persistInUrl) return;
+    const restore = () => setFilters(readListFilters());
+    window.addEventListener("popstate", restore);
+    return () => window.removeEventListener("popstate", restore);
+  }, [persistInUrl]);
+
+  function update(next: ExampleFilters) {
+    setFilters(next);
+    if (!persistInUrl) return;
+
+    const url = new URL(window.location.href);
+    if (next.query) url.searchParams.set("q", next.query);
+    else url.searchParams.delete("q");
+    if (next.technology !== "All") url.searchParams.set("technology", next.technology.toLowerCase());
+    else url.searchParams.delete("technology");
+    if (next.goal !== "all") url.searchParams.set("goal", next.goal);
+    else url.searchParams.delete("goal");
+    if (url.href !== window.location.href) window.history.replaceState(window.history.state, "", url);
+  }
+
+  return {
+    ...filters,
+    setQuery: (query: string) => update({ ...filters, query }),
+    setTechnology: (technology: ExampleTechnology) => update({ ...filters, technology }),
+    setGoal: (goal: ExampleGoal) => update({ ...filters, goal }),
+    results: filterExamples(filters.query, filters.technology, filters.goal),
+    reset: () => update(defaultFilters),
   };
 }
 

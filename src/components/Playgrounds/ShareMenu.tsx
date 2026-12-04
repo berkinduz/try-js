@@ -15,6 +15,7 @@ export function ShareMenu({ label = false }: { label?: boolean }) {
   const buttonRef = useRef<HTMLButtonElement>(null);
   const id = useId();
   const isScript = mode.value === "js";
+  const selection = isScript ? selectedText.value : "";
 
   useEffect(() => {
     if (!open) return;
@@ -33,23 +34,22 @@ export function ShareMenu({ label = false }: { label?: boolean }) {
     };
   }, [open]);
 
-  const share = async (embed = false) => {
+  const share = async (scope: "document" | "selection" | "embed") => {
     setOpen(false);
     buttonRef.current?.focus();
     const state = capturePlayground();
     const surface = state.mode === "web" || state.mode === "react" ? state.mode : state.language;
-    const selection = !embed && isScript && Boolean(selectedText.value);
     try {
-      trackEvent("code_share", { method: embed ? "embed" : "url" });
-      if (embed) {
+      trackEvent("code_share", { method: scope === "embed" ? "embed" : "url" });
+      if (scope === "embed") {
         await navigator.clipboard.writeText(generateEmbedCode(state, window.location.origin));
         trackEmbedCopied(surface);
         showToast("Embed code copied!");
       } else {
-        if (selection) state.code = selectedText.value;
-        const result = await shareToClipboard(state);
-        trackShareCreated(surface, selection ? "selection" : "document", Boolean(result.warning));
-        showToast(result.warning ?? (selection ? "Selection link copied!" : "Link copied to clipboard!"), result.warning ? "warning" : "success", result.warning ? 5000 : 2500);
+        const shared = scope === "selection" ? { ...state, code: selection } : state;
+        const result = await shareToClipboard(shared);
+        trackShareCreated(surface, scope, Boolean(result.warning));
+        showToast(result.warning ?? (scope === "selection" ? "Selection link copied!" : "Link copied to clipboard!"), result.warning ? "warning" : "success", result.warning ? 5000 : 2500);
       }
     } catch (cause) {
       showToast(cause instanceof Error && cause.message.includes("too large") ? cause.message : "Could not copy. Download the playground (.json) to share it as a file.", "error", 4500);
@@ -58,15 +58,16 @@ export function ShareMenu({ label = false }: { label?: boolean }) {
 
   return <div class={`playground-share ${open ? "is-open" : ""}`} ref={wrapperRef}>
     <button type="button" ref={buttonRef} class={label ? "playgrounds-button" : "editor-action-btn"}
-      title="Share" aria-label="Share" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
+      title="Share" aria-label="Share" aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => setOpen(!open)}>
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
         <circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" />
         <path d="m8.6 13.5 6.8 4m0-11-6.8 4" />
       </svg>{label && "Share"}
     </button>
     {open && <div class="playground-share-menu" id={id}>
-      <button type="button" onClick={() => { void share(); }}>{isScript && selectedText.value ? "Copy selection link" : "Copy link"}</button>
-      <button type="button" onClick={() => { void share(true); }}>Copy embed code</button>
+      <button type="button" onClick={() => { void share("document"); }}>Copy link</button>
+      {selection && <button type="button" onClick={() => { void share("selection"); }}>Copy selection link</button>}
+      <button type="button" onClick={() => { void share("embed"); }}>Copy embed code</button>
       <button type="button" onClick={() => {
         setOpen(false);
         try {
@@ -76,7 +77,7 @@ export function ShareMenu({ label = false }: { label?: boolean }) {
       }}>Download playground (.json)</button>
       {isScript && <button type="button" onClick={() => {
         setOpen(false); trackEvent("screenshot_export");
-        openScreenshotModal(selectedText.value || capturePlayground().code);
+        openScreenshotModal(selection || capturePlayground().code, buttonRef.current);
       }}>Export as image</button>}
     </div>}
   </div>;

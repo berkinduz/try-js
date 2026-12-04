@@ -6,7 +6,14 @@ import { initializeAnalytics } from "./utils/analytics";
 import { isInlinePlayground } from "./utils/feature-demo-context";
 import "./index.css";
 
-if (!isInlinePlayground()) inject();
+if (!isInlinePlayground()) {
+  inject({
+    beforeSend(event) {
+      const scrub = Reflect.get(window, "tryjsScrubAnalyticsUrl");
+      return typeof scrub === "function" ? { ...event, url: scrub(event.url) } : null;
+    },
+  });
+}
 initializeAnalytics();
 
 async function mountPage() {

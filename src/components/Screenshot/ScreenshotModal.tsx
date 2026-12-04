@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "preact/hooks";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { signal } from "@preact/signals";
 import { syntaxTheme } from "../../state/editor";
 import { editorFont, EDITOR_FONTS } from "../../state/settings";
@@ -14,130 +14,128 @@ import type {
   ScreenshotBackground,
 } from "../../utils/screenshot";
 import { trackEvent } from "../../utils/analytics";
-import { showToast } from "../Toast/Toast";
+import { downloadBlob } from "../../utils/download";
 import "./ScreenshotModal.css";
 
-export const screenshotModalOpen = signal(false);
-export const screenshotCode = signal<string>("");
+const screenshot = signal<{ code: string; trigger: HTMLElement | null } | null>(null);
 
-export function openScreenshotModal(code: string) {
-  screenshotCode.value = code;
-  screenshotModalOpen.value = true;
-}
-
-function closeScreenshotModal() {
-  screenshotModalOpen.value = false;
+export function openScreenshotModal(code: string, trigger: HTMLElement | null) {
+  screenshot.value = { code, trigger };
 }
 
 export function ScreenshotModal() {
-  const isOpen = screenshotModalOpen.value;
-  const codeToRender = screenshotCode.value;
-
+  const session = screenshot.value;
+  const titleId = useId();
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const copyRef = useRef<HTMLButtonElement>(null);
+  const previewRef = useRef<HTMLDivElement>(null);
   const [previewTheme, setPreviewTheme] = useState<SyntaxThemeId>(
     syntaxTheme.value,
   );
   const [padding, setPadding] = useState<ScreenshotPadding>("normal");
   const [frame, setFrame] = useState<ScreenshotFrame>("safari");
   const [background, setBackground] = useState<ScreenshotBackground>("sunset");
-  const previewRef = useRef<HTMLDivElement>(null);
+  const [feedback, setFeedback] = useState("");
+  const fontFamily = EDITOR_FONTS.find((font) => font.id === editorFont.value)?.fontFamily ?? '"Geist Mono", monospace';
+  const options = useMemo(() => ({ themeId: previewTheme, padding, frame, background, fontFamily, fontSize: 14 }), [previewTheme, padding, frame, background, fontFamily]);
 
-  // Sync theme when modal opens
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    if (!session || !dialog) return;
+    setPreviewTheme(syntaxTheme.value);
+    setFeedback("");
+    dialog.showModal();
+    closeRef.current?.focus();
+  }, [session]);
+
   useEffect(() => {
-    if (isOpen) setPreviewTheme(syntaxTheme.value);
-  }, [isOpen]);
-
-  // Close on Escape
-  useEffect(() => {
-    if (!isOpen) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") closeScreenshotModal();
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [isOpen]);
-
-  // Render live preview
-  useEffect(() => {
-    if (!isOpen || !previewRef.current || !codeToRender) return;
-
-    const fontDef = EDITOR_FONTS.find((f) => f.id === editorFont.value);
-    const fontFamily = fontDef?.fontFamily ?? '"Geist Mono", monospace';
-
-    // Wait for fonts to be ready before rendering
-    document.fonts.ready.then(() => {
-      if (!previewRef.current) return;
-      const canvas = renderScreenshot(codeToRender, {
-        themeId: previewTheme,
-        padding,
-        frame,
-        background,
-        fontFamily,
-        fontSize: 14,
-      });
-      canvas.style.maxWidth = "100%";
-      canvas.style.maxHeight = "100%";
+    const preview = previewRef.current;
+    if (!session || !preview) return;
+    let current = true;
+    void document.fonts.ready.then(() => {
+      if (!current) return;
+      const canvas = renderScreenshot(session.code, options);
       canvas.style.width = "auto";
       canvas.style.height = "auto";
-      canvas.style.borderRadius = "6px";
-      previewRef.current.innerHTML = "";
-      previewRef.current.appendChild(canvas);
+      preview.replaceChildren(canvas);
+    }).catch(() => {
+      if (current) setFeedback("Could not show the image preview. Try exporting a smaller selection.");
     });
-  }, [isOpen, codeToRender, previewTheme, padding, frame, background]);
+    return () => { current = false; };
+  }, [session, options]);
 
-  const getOptions = () => {
-    const fontDef = EDITOR_FONTS.find((f) => f.id === editorFont.value);
-    return {
-      themeId: previewTheme,
-      padding,
-      frame,
-      background,
-      fontFamily: fontDef?.fontFamily ?? '"Geist Mono", monospace',
-      fontSize: 14,
-    };
+  if (!session) return null;
+
+  const report = (message: string) => {
+    if (screenshot.value === session) setFeedback(message);
   };
 
-  const handleDownload = () => {
-    trackEvent("screenshot_download", { theme: previewTheme, background });
-    const canvas = renderScreenshot(codeToRender, getOptions());
-    canvas.toBlob((blob) => {
-      if (!blob) return;
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "tryjs-snippet.png";
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast("Image downloaded!");
+  const createPng = () => new Promise<Blob>((resolve, reject) => {
+    renderScreenshot(session.code, options).toBlob((blob) => {
+      if (blob) resolve(blob);
+      else reject(new Error("Could not encode screenshot"));
     }, "image/png");
+  });
+
+  const handleDownload = async () => {
+    trackEvent("screenshot_download", { theme: previewTheme, background });
+    try {
+      downloadBlob(await createPng(), "tryjs-snippet.png");
+      report("Image download started.");
+    } catch {
+      report("Could not save the image. Try exporting a smaller selection.");
+    }
   };
 
   const handleCopy = async () => {
     trackEvent("screenshot_copy", { theme: previewTheme, background });
-    const canvas = renderScreenshot(codeToRender, getOptions());
-    canvas.toBlob(async (blob) => {
-      if (!blob) return;
-      try {
-        await navigator.clipboard.write([
-          new ClipboardItem({ "image/png": blob }),
-        ]);
-        showToast("Image copied to clipboard!");
-      } catch {
-        showToast("Failed to copy image", "error");
-      }
-    }, "image/png");
+    try {
+      if (typeof ClipboardItem === "undefined" || !navigator.clipboard?.write) throw new Error("Image clipboard unavailable");
+      // Pass the image promise immediately so the write retains the click's user activation.
+      const png = createPng();
+      await Promise.all([navigator.clipboard.write([new ClipboardItem({ "image/png": png })]), png]);
+      report("Image copied to clipboard.");
+    } catch {
+      report("Could not copy the image. Use Download PNG to save it.");
+    }
   };
 
-  if (!isOpen) return null;
-
   return (
-    <div class="screenshot-backdrop" onClick={closeScreenshotModal}>
-      <div class="screenshot-modal" onClick={(e) => e.stopPropagation()}>
+    <dialog
+      class="screenshot-modal"
+      ref={dialogRef}
+      aria-labelledby={titleId}
+      onClose={() => {
+        screenshot.value = null;
+        if (session.trigger?.isConnected) session.trigger.focus({ preventScroll: true });
+      }}
+      onClick={(event) => {
+        if (event.target !== event.currentTarget) return;
+        const { left, top, right, bottom } = event.currentTarget.getBoundingClientRect();
+        if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) {
+          event.currentTarget.close();
+        }
+      }}
+      onKeyDown={(event) => {
+        if (event.key !== "Tab") return;
+        if (event.shiftKey && event.target === closeRef.current) {
+          event.preventDefault();
+          copyRef.current?.focus();
+        } else if (!event.shiftKey && event.target === copyRef.current) {
+          event.preventDefault();
+          closeRef.current?.focus();
+        }
+      }}
+    >
+      <div class="screenshot-content">
         <div class="screenshot-header">
-          <h2 class="screenshot-title">Export as Image</h2>
+          <h2 class="screenshot-title" id={titleId}>Export as Image</h2>
           <button
             type="button"
             class="screenshot-close"
-            onClick={closeScreenshotModal}
+            ref={closeRef}
+            onClick={() => dialogRef.current?.close()}
             aria-label="Close"
           >
             <svg
@@ -261,7 +259,7 @@ export function ScreenshotModal() {
               </svg>
               Download PNG
             </button>
-            <button type="button" class="screenshot-btn" onClick={handleCopy}>
+            <button type="button" class="screenshot-btn" ref={copyRef} onClick={handleCopy}>
               <svg
                 width="14"
                 height="14"
@@ -276,8 +274,9 @@ export function ScreenshotModal() {
               Copy to Clipboard
             </button>
           </div>
+          <p class="screenshot-feedback" role="status">{feedback}</p>
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }

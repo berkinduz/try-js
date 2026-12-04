@@ -14,7 +14,7 @@
       href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@100..900&family=Fira+Code:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
-    <!-- Umami analytics excludes code in URL fragments. -->
+    <!-- Analytics excludes code in URL fragments and free-text example searches. -->
     <script
       id="umami-tracker"
       defer
@@ -22,9 +22,35 @@
       data-website-id="235b3242-186d-4f50-82a3-1ad170a985e3"
       data-domains="tryjs.app,www.tryjs.app"
       data-exclude-hash="true"
+      data-before-send="tryjsScrubUmamiEvent"
     ></script>
     <script>
-      if ((location.pathname.replace(/\/+$/, "") || "/") === "/embed") {
+      function tryjsScrubAnalyticsUrl(value) {
+        if (typeof value !== "string" || !value.includes("?")) return value;
+        let url;
+        try { url = new URL(value, location.origin); } catch { return value; }
+        if (url.origin !== location.origin || url.pathname.replace(/\/+$/, "") !== "/snippets" || !url.searchParams.has("q")) return value;
+        url.searchParams.delete("q");
+        return value.startsWith("/") && !value.startsWith("//")
+          ? url.pathname + url.search + url.hash
+          : url.href;
+      }
+
+      function tryjsScrubUmamiEvent(_type, payload) {
+        if (typeof payload.url === "string") payload.url = tryjsScrubAnalyticsUrl(payload.url);
+        if (typeof payload.referrer === "string") payload.referrer = tryjsScrubAnalyticsUrl(payload.referrer);
+        return payload;
+      }
+
+      const path = location.pathname.replace(/\/+$/, "");
+      if (path === "/snippets") {
+        // Keep search text out of the Referer header on same-origin analytics requests, too.
+        const referrer = document.createElement("meta");
+        referrer.name = "referrer";
+        referrer.content = "strict-origin";
+        document.head.append(referrer);
+      }
+      if (path === "/embed") {
         document.documentElement.setAttribute("data-embed", "");
         // Inline editors are demonstrations inside a page, not another visit.
         if (parent !== window && (new URLSearchParams(location.search).has("example") || new URLSearchParams(location.search).has("demo")))
