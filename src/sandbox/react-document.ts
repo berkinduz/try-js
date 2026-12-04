@@ -1,30 +1,30 @@
-import { REACT_VERSION, moduleSpecifiers, parsePackageSpecifier, rewriteImports, transpileJsx } from "./transpiler.ts";
+import { REACT_VERSION, rewriteImports, transpileJsx } from "./transpiler.ts";
+import { resolveReactImports } from "./react-loader.ts";
 
 const REACT_RUNTIME_TIMEOUT = 8000;
 
 /** Keep user source inside a module, so static imports and default exports retain normal ESM semantics. */
-export function buildReactDocument(code: string, css: string, generation: number, consoleBootstrap: string): string {
+export function buildReactDocument(code: string, css: string, generation: number, consoleBootstrap: string): string | Promise<string> {
   const bootstrap = consoleBootstrap.replace(/__TRYJS_GENERATION__/g, String(generation)).replace(/<\/script/gi, "<\\/script");
-  let moduleCode: string;
+  const renderError = (error: unknown) => {
+    const message = error instanceof Error ? error.message : String(error);
+    const safeMessage = JSON.stringify(message).replace(/</g, "\\u003c");
+    return `<!doctype html><html><head><meta charset="utf-8"><script>${bootstrap}</script></head><body><pre id="error" style="color:#e74c3c;white-space:pre-wrap;padding:1rem"></pre><script>document.getElementById("error").textContent=${safeMessage};console.error(${safeMessage});</script></body></html>`;
+  };
+  let moduleCode: string | Promise<string>;
   try {
     const result = transpileJsx(code);
     if (result.error !== null) throw new Error(result.error);
-    moduleCode = rewriteImports(result.code, true);
+    moduleCode = resolveReactImports(rewriteImports(result.code, true));
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    return `<!doctype html><html><head><meta charset="utf-8"><script>${bootstrap}</script></head><body><pre id="error" style="color:#e74c3c;white-space:pre-wrap;padding:1rem"></pre><script>document.getElementById("error").textContent=${JSON.stringify(message).replace(/</g, "\\u003c")};console.error(${JSON.stringify(message).replace(/</g, "\\u003c")});</script></body></html>`;
+    return renderError(error);
   }
-  const source = JSON.stringify(moduleCode).replace(/</g, "\\u003c");
-  const dependencies = moduleSpecifiers(moduleCode).flatMap((specifier) => {
-    if (!specifier.value.startsWith("https://esm.sh/")) return [];
-    const url = new URL(specifier.value);
-    const pkg = parsePackageSpecifier(url.pathname.slice(1));
-    if (!pkg) return [];
-    const plain = new URL(url);
-    plain.searchParams.delete("external");
-    return [{ from: specifier.from, to: specifier.to, external: url.href, plain: plain.href,
-      metadata: `https://cdn.jsdelivr.net/npm/${pkg.name}${pkg.version ? `@${pkg.version}` : ""}/package.json` }];
-  });
+  const render = (source: string) => renderReactDocument(source, css, generation, bootstrap);
+  return typeof moduleCode === "string" ? render(moduleCode) : moduleCode.then(render).catch(renderError);
+}
+
+function renderReactDocument(code: string, css: string, generation: number, bootstrap: string): string {
+  const source = JSON.stringify(code).replace(/</g, "\\u003c");
   const safeCss = css.replace(/<\/style/gi, "<\\/style");
   const react = `https://esm.sh/react@${REACT_VERSION}`;
   const reactDom = `https://esm.sh/react-dom@${REACT_VERSION}`;
@@ -65,26 +65,6 @@ function showRuntimeError(error) {
   panel.append(message, retry);
   document.getElementById("root").replaceChildren(panel);
 }
-async function reactDependencyMode(dependency) {
-  // A package without runtime dependencies cannot introduce another React instance.
-  // Use its cached standard ESM build instead of asking the CDN for an unnecessary custom build.
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 4000);
-  try {
-    const response = await fetch(dependency.metadata, { signal: controller.signal });
-    if (response.ok) {
-      const metadata = await response.json();
-      const peers = metadata.peerDependencies || {};
-      const dependencies = { ...metadata.dependencies, ...metadata.optionalDependencies };
-      if (Object.keys(dependencies).length === 0) {
-        if (Object.keys(peers).length === 0) return "none";
-        if (peers.react && !peers["react-dom"]) return "react";
-      }
-    }
-  } catch { /* Preserve the shared-React build when metadata cannot be verified. */ }
-  finally { clearTimeout(timeout); }
-  return "all";
-}
 function showError(error) {
   console.error(error && error.message || String(error));
   const pre = document.createElement("pre");
@@ -98,45 +78,26 @@ function showError(error) {
 async function renderPreview(React, createRoot) {
   let moduleUrl;
   try {
-  let source = ${source};
-  const dependencies = ${JSON.stringify(dependencies)};
-  const metadataRequests = new Map();
-  const urls = await Promise.all(dependencies.map(dependency => {
-    if (!metadataRequests.has(dependency.metadata)) metadataRequests.set(dependency.metadata, reactDependencyMode(dependency));
-    return metadataRequests.get(dependency.metadata).then(mode => {
-      if (mode === "none") return dependency.plain;
-      if (mode === "react") {
-        const url = new URL(dependency.external);
-        url.searchParams.set("external", "react");
-        return url.href;
+    moduleUrl = URL.createObjectURL(new Blob([${source}], { type: "text/javascript" }));
+    const { default: Component } = await import(moduleUrl);
+    if (!Component) throw new Error("Export a React component as the default export.");
+    class ErrorBoundary extends React.Component {
+      state = { error: null };
+      static getDerivedStateFromError(error) { return { error }; }
+      componentDidCatch(error) { console.error(error && error.message || String(error)); }
+      render() {
+        return this.state.error
+          ? React.createElement("pre", { style: { color: "#e74c3c", padding: "1rem", whiteSpace: "pre-wrap" } }, String(this.state.error.message || this.state.error))
+          : this.props.children;
       }
-      return dependency.external;
-    });
-  }));
-  for (let index = dependencies.length - 1; index >= 0; index--) {
-    const dependency = dependencies[index];
-    source = source.slice(0, dependency.from) + JSON.stringify(urls[index]) + source.slice(dependency.to);
-  }
-  moduleUrl = URL.createObjectURL(new Blob([source], { type: "text/javascript" }));
-  const { default: Component } = await import(moduleUrl);
-  if (!Component) throw new Error("Export a React component as the default export.");
-  class ErrorBoundary extends React.Component {
-    state = { error: null };
-    static getDerivedStateFromError(error) { return { error }; }
-    componentDidCatch(error) { console.error(error && error.message || String(error)); }
-    render() {
-      return this.state.error
-        ? React.createElement("pre", { style: { color: "#e74c3c", padding: "1rem", whiteSpace: "pre-wrap" } }, String(this.state.error.message || this.state.error))
-        : this.props.children;
     }
-  }
-  function ReportReady() {
-    React.useEffect(() => { window.__tryjsReportReactSuccess(); }, []);
-    return null;
-  }
-  createRoot(document.getElementById("root"), { onUncaughtError: showError }).render(
-    React.createElement(ErrorBoundary, null, React.createElement(Component), React.createElement(ReportReady))
-  );
+    function ReportReady() {
+      React.useEffect(() => { window.__tryjsReportReactSuccess(); }, []);
+      return null;
+    }
+    createRoot(document.getElementById("root"), { onUncaughtError: showError }).render(
+      React.createElement(ErrorBoundary, null, React.createElement(Component), React.createElement(ReportReady))
+    );
   } catch (error) { showError(error); }
   finally { if (moduleUrl) URL.revokeObjectURL(moduleUrl); }
 }

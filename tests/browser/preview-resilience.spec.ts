@@ -59,3 +59,73 @@ for (const mode of ["web", "react"] as const) {
     await expect(panel).toBeHidden();
   });
 }
+
+test("React reuses pinned package metadata across preview edits", async ({ page, context }) => {
+  await serveReactRuntime(context);
+  const headers = { "access-control-allow-origin": "*" };
+  let requests = 0;
+  await context.route("https://cdn.jsdelivr.net/npm/metadata-smoke-fixture@1.2.3/package.json", (route) => {
+    requests++;
+    return route.fulfill({ headers, json: {} });
+  });
+  await context.route("https://esm.sh/metadata-smoke-fixture@1.2.3", (route) => route.fulfill({
+    headers,
+    contentType: "text/javascript",
+    body: 'export default "ready";',
+  }));
+
+  await page.goto("/react");
+  const preview = page.frameLocator('iframe[title="React preview"]');
+  for (const title of ["First edit", "Second edit", "Third edit"]) {
+    await editor(page).fill(`import status from 'metadata-smoke-fixture@1.2.3';
+export default function App() { return <h1>${title} {status}</h1>; }`);
+    await expect(preview.getByRole("heading", { name: `${title} ready` })).toBeVisible();
+  }
+  expect(requests).toBe(1);
+});
+
+test("late React metadata cannot replace a newer preview", async ({ page, context }) => {
+  await serveReactRuntime(context);
+  const headers = { "access-control-allow-origin": "*" };
+  const metadataUrl = "https://cdn.jsdelivr.net/npm/delayed-preview-fixture@1.2.3/package.json";
+  let release = () => {};
+  const pending = new Promise<void>((resolve) => { release = resolve; });
+  await context.route(metadataUrl, async (route) => {
+    await pending;
+    await route.fulfill({ headers, json: {} }).catch(() => {});
+  });
+  await context.route("https://esm.sh/delayed-preview-fixture@1.2.3", (route) => route.fulfill({
+    headers,
+    contentType: "text/javascript",
+    body: 'export const value = "ready";',
+  }));
+
+  try {
+    await page.goto("/react");
+    const iframe = page.getByTitle("React preview");
+    const preview = iframe.contentFrame();
+    const documents = await iframe.evaluateHandle((element) => {
+      const seen: string[] = [];
+      new MutationObserver((records) => {
+        for (const record of records) if (record.oldValue) seen.push(record.oldValue);
+        seen.push(element.getAttribute("srcdoc") ?? "");
+      }).observe(element, { attributeFilter: ["srcdoc"], attributeOldValue: true });
+      return seen;
+    });
+    await editor(page).fill(`import { value } from 'delayed-preview-fixture@1.2.3';
+export default function App() { return <h1>Discarded preview {value}</h1>; }`);
+    await expect(page.getByText("Preparing preview…", { exact: true })).toBeVisible();
+    await editor(page).fill("export default function App() { return <h1>Newer preview</h1>; }");
+    await expect(preview.getByRole("heading", { name: "Newer preview" })).toBeVisible();
+
+    const metadata = page.waitForResponse(metadataUrl);
+    release();
+    await (await metadata).finished();
+    await editor(page).fill(`import { value } from 'delayed-preview-fixture@1.2.3';
+export default function App() { return <h1>Latest preview {value}</h1>; }`);
+    await expect(preview.getByRole("heading", { name: "Latest preview ready" })).toBeVisible();
+    expect(await documents.evaluate((seen) => seen.some((document) => document.includes("Discarded preview")))).toBe(false);
+  } finally {
+    release();
+  }
+});

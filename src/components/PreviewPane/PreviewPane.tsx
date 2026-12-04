@@ -17,13 +17,14 @@ interface PreviewPaneProps {
   surface: PreviewSurface;
   output: Signal<PreviewConsoleEntry[]>;
   consoleOpen: Signal<boolean>;
-  buildDocument: (generation: number) => string;
+  buildDocument: (generation: number) => string | Promise<string>;
 }
 
 let entryId = 0;
 
 export function PreviewPane({ surface, output, consoleOpen, buildDocument }: PreviewPaneProps) {
   const [retryCount, setRetryCount] = useState(0);
+  const [preparing, setPreparing] = useState(false);
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const generationRef = useRef(0);
   const eligibleGenerationRef = useRef<number | null>(null);
@@ -52,15 +53,30 @@ export function PreviewPane({ surface, output, consoleOpen, buildDocument }: Pre
   }, [surface, output]);
 
   useEffect(() => {
+    let cancelled = false;
     const timeout = setTimeout(() => {
       const iframe = iframeRef.current;
       if (!iframe) return;
       const generation = ++generationRef.current;
       eligibleGenerationRef.current = isSuccessfulRunEligible("auto") ? generation : null;
       output.value = [];
-      iframe.srcdoc = buildDocument(generation);
+      const showDocument = (html: string) => {
+        if (cancelled) return;
+        iframe.srcdoc = html;
+        setPreparing(false);
+      };
+      const result = buildDocument(generation);
+      if (typeof result === "string") {
+        showDocument(result);
+      } else {
+        setPreparing(true);
+        void result.then(showDocument);
+      }
     }, autoRunDelay.value);
-    return () => clearTimeout(timeout);
+    return () => {
+      cancelled = true;
+      clearTimeout(timeout);
+    };
   }, [output, buildDocument, retryCount]);
 
   useEffect(() => {
@@ -79,6 +95,7 @@ export function PreviewPane({ surface, output, consoleOpen, buildDocument }: Pre
           </svg>
           Preview
         </span>
+        {preparing && <span class={`${className}__title`} role="status">Preparing preview…</span>}
       </div>
       <div class={`${className}__body`}>
         <iframe

@@ -33,11 +33,11 @@ test("React JSX keeps normal static imports and a default export", () => {
   assert.doesNotMatch(result.code!, /require\(/);
 });
 
-test("React preview uses one pinned runtime and resolves external package imports", () => {
+test("React preview uses one pinned runtime and resolves external package imports", async () => {
   const rewritten = rewriteImports('import {useState} from "react"; import {z} from "zod@4.1.0";', true);
   assert.match(rewritten, /from "react"/);
   assert.match(rewritten, /esm.sh\/zod@4.1.0\?external=react%2Creact-dom/);
-  const document = buildReactDocument('export default function App(){return <div>Hello</div>}', 'body{color:red}', 7, 'var generation=__TRYJS_GENERATION__;');
+  const document = await buildReactDocument('export default function App(){return <div>Hello</div>}', 'body{color:red}', 7, 'var generation=__TRYJS_GENERATION__;');
   assert.ok(document.includes(`https://esm.sh/react@${REACT_VERSION}`));
   assert.match(document, /type="importmap"/);
   assert.match(document, /await import\(moduleUrl\)/);
@@ -46,9 +46,9 @@ test("React preview uses one pinned runtime and resolves external package import
   assert.doesNotMatch(document, /require\(id\)|__modules/);
 });
 
-test("React source cannot terminate the surrounding script or inject an error document", () => {
+test("React source cannot terminate the surrounding script or inject an error document", async () => {
   const source = 'export default function App(){return <div>{"</script><img src=x>"}</div>}';
-  const document = buildReactDocument(source, '', 1, '');
+  const document = await buildReactDocument(source, '', 1, '');
   assert.equal((document.match(/<\/script>/g) ?? []).length, 3);
   assert.ok(document.includes('\\u003c/script'));
   assert.throws(() => rewriteImports('import React from "react@18"', true), /shared runtime/);
