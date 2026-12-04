@@ -30,39 +30,39 @@
 
 ## Four playgrounds
 
+### [JavaScript](https://tryjs.app/)
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/javascript-dark.webp">
   <img src="docs/images/javascript-light.webp" alt="JavaScript editor and console with a runtime error and its source location" width="960">
 </picture>
 
-### [JavaScript](https://tryjs.app/)
-
 Run a snippet and inspect the result in the console.
+
+### [TypeScript](https://tryjs.app/typescript)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/typescript-dark.webp">
   <img src="docs/images/typescript-light.webp" alt="TypeScript editor showing a type error and a hover tooltip" width="960">
 </picture>
 
-### [TypeScript](https://tryjs.app/typescript)
-
 Run TypeScript with live type checks, completions and hover hints.
+
+### [Web](https://tryjs.app/web)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/web-dark.webp">
   <img src="docs/images/web-light.webp" alt="Web playground with HTML, CSS and JavaScript tabs beside a live preview" width="960">
 </picture>
 
-### [Web](https://tryjs.app/web)
-
 Edit HTML, CSS and JavaScript in separate tabs and see the page update.
+
+### [React](https://tryjs.app/react)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/react-dark.webp">
   <img src="docs/images/react-light.webp" alt="React component code beside its rendered preview" width="960">
 </picture>
-
-### [React](https://tryjs.app/react)
 
 Try JSX, hooks and CSS with an interactive React 19 preview.
 
