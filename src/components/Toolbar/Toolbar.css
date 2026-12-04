@@ -14,13 +14,24 @@
 .toolbar__left, .toolbar__utilities, .toolbar__navigation {
   display: flex;
   align-items: center;
-  gap: var(--space-1);
   min-width: 0;
 }
 
 .toolbar__left { gap: var(--space-3); }
-.toolbar__utilities { flex-shrink: 0; }
+.toolbar__utilities {
+  --toolbar-action-height: var(--control-height);
+  flex-shrink: 0;
+  gap: var(--space-1);
+}
+.toolbar__utilities > button.ui-button { min-height: var(--toolbar-action-height); }
+.toolbar__utilities > button.ui-button:is(:hover, [aria-expanded="true"]) {
+  background: var(--bg-tertiary);
+  border-color: transparent;
+  color: var(--text-primary);
+}
+.toolbar__utilities > button.ui-button:active { background: var(--divider-hover); }
 .toolbar__navigation {
+  gap: var(--space-1);
   padding-inline-start: var(--space-2);
   border-inline-start: 1px solid var(--border);
 }
@@ -41,7 +52,7 @@
   cursor: pointer;
 }
 
-.toolbar__logo:hover, .toolbar__settings[aria-expanded="true"] { background: var(--bg-tertiary); color: var(--text-primary); }
+.toolbar__logo:hover { background: var(--bg-tertiary); color: var(--text-primary); }
 
 .toolbar__logo:is([aria-current="page"], [aria-current="location"]) {
   font-weight: 650;
@@ -72,4 +83,8 @@
 @media (max-width: 360px) {
   .toolbar { gap: var(--space-1); }
   .toolbar__logo { padding-inline: var(--space-1); }
+}
+
+@media (pointer: coarse) {
+  .toolbar__utilities { --toolbar-action-height: var(--space-11); }
 }

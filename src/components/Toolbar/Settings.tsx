@@ -141,10 +141,10 @@ function SettingsControls() {
       <SettingsSelect label="Tab size" value={tabSize.value} choices={tabSizes} onChange={setTabSize} />
       <SettingSwitch label="Automatic suggestions" checked={automaticSuggestions.value} onChange={setAutomaticSuggestions} />
       <SettingSwitch label="Vim keybindings" checked={vimEnabled.value} onChange={setVimEnabled} />
+      <SettingSwitch label="Run automatically" checked={autoRunEnabled.value} onChange={setAutoRunEnabled} />
     </fieldset>
     <fieldset>
       <legend>Console</legend>
-      <SettingSwitch label="Run automatically" checked={autoRunEnabled.value} onChange={setAutoRunEnabled} />
       <SettingSwitch label="Clear console on run" checked={clearConsoleOnRun.value} onChange={setClearConsoleOnRun} />
     </fieldset>
     <button class="settings-panel__reset" type="button" onClick={resetSettings}>Reset to defaults</button>

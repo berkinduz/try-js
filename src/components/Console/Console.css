@@ -1,4 +1,7 @@
 .console-panel {
+  --syntax-string: light-dark(#3d6256, #a9c9bd);
+  --syntax-number: light-dark(#4f5975, #b4bfd7);
+  --syntax-keyword: light-dark(#77514a, #c9a69c);
   height: 100%;
   min-height: 0;
   display: flex;
@@ -241,7 +244,7 @@ pre.console-value {
 .val-string { color: var(--syntax-string); }
 .val-number { color: var(--syntax-number); }
 .val-boolean { color: var(--syntax-keyword); }
-.val-null { color: var(--syntax-comment); font-style: italic; }
+.val-null { color: var(--syntax-keyword); font-style: italic; }
 .val-function { color: var(--syntax-function); font-style: italic; }
 .val-error { color: var(--console-error-fg); }
 .val-object { color: var(--text-primary); }
@@ -336,7 +339,7 @@ pre.console-value {
 .oi-value.val-string { color: var(--syntax-string); }
 .oi-value.val-number { color: var(--syntax-number); }
 .oi-value.val-boolean { color: var(--syntax-keyword); }
-.oi-value.val-null { color: var(--syntax-comment); font-style: italic; }
+.oi-value.val-null { color: var(--syntax-keyword); font-style: italic; }
 .oi-value.val-function { color: var(--syntax-function); font-style: italic; }
 .oi-value.val-error { color: var(--console-error-fg); }
 .oi-value.val-object { color: var(--text-primary); }

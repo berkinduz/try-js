@@ -41,7 +41,10 @@
   background: transparent;
 }
 .gallery-search .examples-search input { height: var(--pane-bar-height); }
-.gallery-search .examples-search:focus-within { outline-offset: -2px; }
+.gallery-search .examples-search:focus-within {
+  outline: 1px solid var(--text-secondary);
+  outline-offset: 1px;
+}
 .gallery-search .examples-filter-row { margin-block: var(--space-2-5); }
 .gallery-search .gallery-goals { margin-block-start: 0; }
 

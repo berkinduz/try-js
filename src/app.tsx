@@ -61,8 +61,8 @@ export function App() {
       <Suspense fallback={<PlaygroundLoading {...loadingProps} />}>
         <main class="playground" data-surface={surface} aria-label={heading}>
           <h1 class="sr-only">{heading}</h1>
-          <Workspace key={playgroundKey} />
-          <FocusRestorer key={playgroundKey} />
+          <Workspace key={`workspace-${playgroundKey}`} />
+          <FocusRestorer key={`focus-${playgroundKey}`} />
         </main>
       </Suspense>
     </LoadBoundary>
