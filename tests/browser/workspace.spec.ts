@@ -23,6 +23,28 @@ test("/typescript opens TypeScript directly and restores it after history or rel
   await page.goto(`/${legacyHash}`);
   await expect(page).toHaveURL(/\/typescript$/);
   await expect(typed).toHaveText(code);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://tryjs.app/typescript");
+  await expect(page.locator("#playground-guide-usage")).toHaveText("How to check types in the TypeScript playground");
+});
+
+test("the home route restores a legacy user's active TypeScript playground", async ({ page }) => {
+  const saved = {
+    id: "legacy-typescript",
+    name: "Legacy TypeScript",
+    updatedAt: 1,
+    state: { mode: "js", language: "typescript", code: "const answer: number = 40;" },
+  };
+  const working = { ...saved.state, code: "const answer: number = 42;" };
+  await page.addInitScript(({ saved, working }) => {
+    localStorage.setItem("jspark:language", "typescript");
+    sessionStorage.setItem("tryjs:saved-workspace:v1", JSON.stringify({ saved, working, returnSurface: "typescript" }));
+  }, { saved, working });
+  await page.goto("/");
+  await expect(page).toHaveURL(/\/typescript$/);
+  await expect(editor(page)).toHaveAccessibleName("TypeScript code editor");
+  await expect(editor(page)).toHaveText(working.code);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://tryjs.app/typescript");
+  await expect(page.locator("#playground-guide-usage")).toHaveText("How to check types in the TypeScript playground");
 });
 
 test("JavaScript and TypeScript restore separate drafts after refresh", async ({ page }) => {
