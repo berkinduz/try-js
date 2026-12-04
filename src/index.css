@@ -5,10 +5,6 @@
 .embed-mobile-layout { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); min-height: 0; flex: 1; }
 
 .playground { height: 100%; }
-.playground, .toolbar__logo--js { --workspace-ink: var(--accent-ink); }
-.playground[data-surface="typescript"], .toolbar__logo--ts { --workspace-ink: var(--info); }
-.playground[data-surface="web"], .toolbar__logo--web { --workspace-ink: var(--web-ink); }
-.playground[data-surface="react"], .toolbar__logo--react { --workspace-ink: var(--react-ink); }
 .sr-only {
   position: absolute;
   width: 1px;
@@ -47,9 +43,12 @@ body {
   font-optical-sizing: auto;
   background: var(--bg-primary);
   color: var(--text-primary);
+  accent-color: var(--text-primary);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
+
+a { color: inherit; }
 
 :where(a, button, input, select, summary, [tabindex]):focus-visible {
   outline: 2px solid var(--focus-ring);
@@ -81,8 +80,8 @@ button:disabled {
 
 /* Selection */
 ::selection {
-  background: var(--accent);
-  color: var(--on-accent);
+  background: var(--text-primary);
+  color: var(--bg-primary);
 }
 
 /* Embed mode */
@@ -107,7 +106,7 @@ button:disabled {
   background: var(--bg-tertiary);
 }
 
-.embed-open-link:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: -3px; }
+.embed-open-link:focus-visible { outline-offset: -3px; }
 
 /* Mobile: tab system */
 @media (max-width: 767px) {
@@ -137,7 +136,6 @@ button:disabled {
   }
 
   .mobile-tab:focus-visible {
-    outline: 2px solid var(--accent-ink);
     outline-offset: -3px;
   }
 
@@ -151,8 +149,8 @@ button:disabled {
     margin-left: var(--space-1);
     font-size: var(--text-badge);
     font-weight: 700;
-    background: var(--error);
-    color: var(--on-error);
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
     border-radius: var(--radius-control);
   }
 }
@@ -169,7 +167,21 @@ button:disabled {
   white-space: nowrap;
 }
 
-.tryjs-brand:hover { color: var(--accent-ink); }
+.tryjs-brand::after {
+  content: "";
+  flex: none;
+  width: var(--space-1-5);
+  height: var(--space-1-5);
+  margin-inline-start: var(--space-1);
+  border-radius: var(--space-0-5);
+  background: var(--brand-fill);
+}
+
+.tryjs-brand:hover { color: var(--text-secondary); }
+
+#app:has(.ui-button--primary:not(:disabled, [hidden], [hidden] *)) .tryjs-brand::after {
+  background: var(--text-primary);
+}
 
 :root:is([data-cursor-shape="block"], [data-cursor-shape="underline"]) .cm-editor .cm-cursor {
   margin-left: 0;
@@ -179,12 +191,12 @@ button:disabled {
 }
 
 :root[data-cursor-shape="block"] .cm-editor .cm-cursor {
-  border: 1px solid var(--accent-ink);
-  background: color-mix(in srgb, var(--accent-ink) 24%, transparent);
+  border: 1px solid var(--editor-fg);
+  background: color-mix(in srgb, var(--editor-fg) 24%, transparent);
 }
 
 :root[data-cursor-shape="underline"] .cm-editor .cm-cursor {
-  border-bottom: 2px solid var(--accent-ink);
+  border-bottom: 2px solid var(--editor-fg);
 }
 
 :root[data-cursor-blink="off"] .cm-editor.cm-focused > .cm-scroller > .cm-cursorLayer {
@@ -217,6 +229,11 @@ button:disabled {
   border-color: var(--divider-handle);
 }
 
+.ui-button:active:not(:disabled) {
+  background: var(--divider-hover);
+  border-color: var(--divider-handle);
+}
+
 .ui-button:disabled {
   color: var(--text-muted);
   cursor: default;
@@ -228,16 +245,44 @@ button:disabled {
   color: var(--text-secondary);
 }
 
+#app {
+  --brand-fill: var(--accent);
+  --brand-text: var(--on-accent);
+}
+
+/* A focused control takes the accent in dark mode. Embeds use the neutral fill. */
+[data-theme="dark"] #app:has(:focus-visible), [data-embed] #app {
+  --brand-fill: var(--text-primary);
+  --brand-text: var(--bg-primary);
+}
+
 .ui-button--primary {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--on-accent);
+  --primary-fill: var(--text-primary);
+  --primary-text: var(--bg-primary);
+  background: var(--primary-fill);
+  border-color: transparent;
+  color: var(--primary-text);
   font-weight: 650;
 }
 
-.ui-button--primary:hover:not(:disabled) {
-  background: var(--accent-hover);
-  border-color: var(--accent-hover);
+/* The current dialog or the main workspace action owns the single brand fill. */
+#app dialog:modal .ui-button--primary,
+#app:not(:has(dialog:modal)) dialog[open] .ui-button--primary,
+#app:not(:has(dialog[open])) :is(.editor-run, .reading-header__open).ui-button--primary,
+#app:not(:has(dialog[open], .editor-run.ui-button--primary:not(:disabled, [hidden] *))) :is([data-brand-action="starter"], .preview-editor__placeholder-btn).ui-button--primary,
+#app:not(:has(dialog[open], .reading-header__open.ui-button--primary)) :is(.features-intro, .not-found__actions) .ui-button--primary {
+  --primary-fill: var(--brand-fill);
+  --primary-text: var(--brand-text);
+}
+
+.ui-button--primary:is(:hover, [aria-expanded="true"]):not(:disabled) {
+  background: color-mix(in srgb, var(--primary-fill) 90%, var(--bg-primary));
+  border-color: transparent;
+}
+
+.ui-button--primary:active:not(:disabled) {
+  background: color-mix(in srgb, var(--primary-fill) 82%, var(--bg-primary));
+  border-color: transparent;
 }
 
 .ui-button--primary:disabled {
@@ -286,7 +331,7 @@ button:disabled {
   color: var(--text-primary);
   text-decoration: underline;
   text-underline-offset: 0.32em;
-  text-decoration-color: var(--accent-ink);
+  text-decoration-color: currentColor;
 }
 
 .reading-header__open { border-color: var(--border); }
@@ -297,8 +342,8 @@ button:disabled {
   inset: var(--space-2) auto auto var(--space-2);
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-control);
-  background: var(--accent);
-  color: var(--on-accent);
+  background: var(--text-primary);
+  color: var(--bg-primary);
   font-weight: 650;
   text-decoration: none;
   transform: translateY(-150%);

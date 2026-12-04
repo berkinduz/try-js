@@ -29,7 +29,7 @@
 }
 
 .preview-editor__tab:hover { color: var(--text-primary); background: var(--bg-tertiary); }
-.preview-editor__tab[aria-pressed="true"] { color: var(--text-primary); border-bottom-color: var(--workspace-ink); }
+.preview-editor__tab[aria-pressed="true"] { color: var(--text-primary); font-weight: 650; border-bottom-color: var(--workspace-ink); }
 .preview-editor__tab:focus-visible { outline-offset: -2px; }
 
 .preview-editor__body {

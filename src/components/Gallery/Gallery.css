@@ -82,7 +82,7 @@
 .gallery-card:hover { background: var(--bg-tertiary); }
 .gallery-card-title { font-weight: 650; }
 .gallery-card-desc { color: var(--text-secondary); font-size: var(--text-sm); line-height: var(--leading-body); }
-.gallery-card-lang { color: var(--accent-ink); font-size: var(--text-sm); }
+.gallery-card-lang { color: var(--text-secondary); font-size: var(--text-sm); }
 
 .gallery-details {
   padding: var(--space-2) var(--space-4);

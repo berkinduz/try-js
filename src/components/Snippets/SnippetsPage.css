@@ -8,11 +8,6 @@
 
 .examples-page {
   padding: 0 var(--space-6);
-  --examples-accent-ink: color-mix(
-    in srgb,
-    var(--accent-ink) 68%,
-    var(--text-primary)
-  );
 }
 .examples-shell {
   max-width: var(--content-width);
@@ -106,9 +101,9 @@
   background: var(--bg-tertiary);
 }
 .examples-filter-row button[aria-pressed="true"] {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--on-accent);
+  background: var(--bg-tertiary);
+  border-color: var(--divider-handle);
+  color: var(--text-primary);
   font-weight: 650;
 }
 .examples-filter-bottom {
@@ -171,7 +166,7 @@
     transform 0.15s;
 }
 .example-card:hover {
-  border-color: var(--examples-accent-ink);
+  border-color: var(--divider-handle);
   transform: translateY(-2px);
 }
 .example-card__top {
@@ -215,7 +210,7 @@
   gap: var(--space-2);
   border-top: 1px solid var(--border);
   padding-top: var(--space-3);
-  color: var(--accent-ink);
+  color: var(--text-primary);
   font: 550 var(--text-ui)/var(--leading-body) var(--font-sans);
 }
 .example-card__bottom > span:last-child {
@@ -299,7 +294,7 @@
   margin-bottom: var(--space-3-5);
 }
 .example-heading__meta > span:first-child {
-  color: var(--examples-accent-ink);
+  color: var(--text-primary);
 }
 .example-heading h1 {
   max-width: 980px;
@@ -340,7 +335,7 @@
 }
 .example-challenge strong {
   flex-shrink: 0;
-  color: var(--examples-accent-ink);
+  color: var(--text-primary);
 }
 .example-challenge p {
   margin: 0;
@@ -430,7 +425,7 @@
   margin: 0;
 }
 .example-after-run a {
-  color: var(--examples-accent-ink);
+  color: var(--text-primary);
   text-underline-offset: 4px;
 }
 .example-explanation {

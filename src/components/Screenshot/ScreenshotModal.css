@@ -136,7 +136,7 @@
 .screenshot-control--toggle input {
   width: 14px;
   height: 14px;
-  accent-color: var(--accent);
+  accent-color: var(--text-primary);
   cursor: pointer;
 }
 
@@ -163,7 +163,7 @@
 }
 
 .screenshot-modal :is(button, select):focus-visible {
-  outline: 2px solid var(--text-primary);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 

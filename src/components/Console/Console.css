@@ -182,6 +182,8 @@ svg.console-icon { margin-block-start: var(--space-0-5); }
   white-space: pre-wrap;
 }
 
+.console-message__ending { white-space: nowrap; }
+
 .console-location {
   display: inline-flex;
   align-items: center;

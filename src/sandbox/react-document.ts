@@ -7,9 +7,26 @@ import { sourceOffset, type SourcePosition } from "./source-location.ts";
 
 const REACT_RUNTIME_TIMEOUT = 8000;
 
-// Preview messages live inside a sandbox and need their own palette.
-const previewNotice = "font:14px/1.5 system-ui;color:#514e45;background:#fcfaf3;padding:1rem";
-const previewError = "font:14px/1.5 monospace;color:#8c2922;background:#ffebe9;padding:1rem;white-space:pre-wrap;overflow-wrap:anywhere";
+// The isolated frame cannot inherit custom properties from the workspace.
+const previewNoticeStyles = `
+.tryjs-preview-notice {
+  --preview-notice-bg: Canvas;
+  --preview-notice-ink: CanvasText;
+  --preview-error-ink: light-dark(#ad262d, #ff888e);
+  --preview-error-bg: color-mix(in srgb, var(--preview-error-ink) 10%, var(--preview-notice-bg));
+  padding: 1rem;
+  background: var(--preview-notice-bg);
+  color: var(--preview-notice-ink);
+  font: 14px/1.5 system-ui, sans-serif;
+}
+.tryjs-preview-error {
+  background: var(--preview-error-bg);
+  color: var(--preview-error-ink);
+  font-family: monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+`;
 
 export function buildReactDocument(code: string, css: string, generation: number, consoleBootstrap: string): string | Promise<string> {
   const document = prepareReactPreview(code, css, generation, consoleBootstrap);
@@ -23,7 +40,7 @@ export function prepareReactPreview(code: string, css: string, generation: numbe
     const message = error instanceof Error ? error.message : String(error);
     const safeMessage = JSON.stringify(message).replace(/</g, "\\u003c");
     return {
-      html: `<!doctype html><html><head><meta charset="utf-8"><script>${bootstrap}</script></head><body><pre id="error" role="alert" style="${previewError}"></pre><script>document.getElementById("error").textContent=${safeMessage};window.__tryjsReportPreviewError(new Error(${safeMessage}), "${category}");</script></body></html>`,
+      html: `<!doctype html><html><head><meta charset="utf-8"><style>${previewNoticeStyles}</style><script>${bootstrap}</script></head><body><pre id="error" role="alert" class="tryjs-preview-notice tryjs-preview-error"></pre><script>document.getElementById("error").textContent=${safeMessage};window.__tryjsReportPreviewError(new Error(${safeMessage}), "${category}");</script></body></html>`,
       locate: () => position,
     };
   };
@@ -66,7 +83,7 @@ function renderReactDocument(code: string, css: string, generation: number, boot
     "react-dom/client": `${reactDom}/client?external=react`,
     "react-dom/": `${reactDom}/`,
   } });
-  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>${safeCss}</style><script>${bootstrap}</script><script type="importmap">${imports}</script></head><body><div id="root"><p role="status" style="${previewNotice}">Loading preview…</p></div><script type="module">
+  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>${previewNoticeStyles}${safeCss}</style><script>${bootstrap}</script><script type="importmap">${imports}</script></head><body><div id="root"><p role="status" class="tryjs-preview-notice">Loading preview…</p></div><script type="module">
 async function loadReactRuntime() {
   let timeout;
   try {
@@ -83,7 +100,7 @@ async function loadReactRuntime() {
 function showRuntimeError(error) {
   window.__tryjsReportPreviewError(error);
   const panel = document.createElement("div");
-  panel.style.cssText = "${previewNotice}";
+  panel.className = "tryjs-preview-notice";
   const message = document.createElement("p");
   message.setAttribute("role", "alert");
   message.textContent = "Could not load React. Check your connection and retry the preview.";
@@ -100,7 +117,7 @@ function showError(error) {
   window.__tryjsReportPreviewError(error);
   const pre = document.createElement("pre");
   pre.setAttribute("role", "alert");
-  pre.style.cssText = "${previewError}";
+  pre.className = "tryjs-preview-notice tryjs-preview-error";
   const message = error && error.message || String(error);
   pre.textContent = /Failed to fetch dynamically imported module/.test(message)
     ? "Could not load a module. Check the package name, version, or connection, then edit or reload to retry."
@@ -118,7 +135,7 @@ async function renderPreview(React, createRoot) {
       static getDerivedStateFromError(error) { return { error }; }
       render() {
         return this.state.error
-          ? React.createElement("pre", { role: "alert", style: { color: "#8c2922", background: "#ffebe9", padding: "1rem", whiteSpace: "pre-wrap", overflowWrap: "anywhere" } }, String(this.state.error.message || this.state.error))
+          ? React.createElement("pre", { role: "alert", className: "tryjs-preview-notice tryjs-preview-error" }, String(this.state.error.message || this.state.error))
           : this.props.children;
       }
     }

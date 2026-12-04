@@ -120,12 +120,12 @@ test("the Settings footer contains the Buy Me a Coffee widget", async ({ page })
   await expect(support).toHaveCSS("transition-duration", "0s");
 });
 
-test("the active workspace and file tabs use the selected mode's color", async ({ page }) => {
+test("the active workspace and file tabs share a neutral underline", async ({ page }) => {
   const modes = [
-    { name: "JavaScript", role: "button", token: "--accent-ink" },
-    { name: "TypeScript", role: "button", token: "--info" },
-    { name: "Web", role: "link", token: "--web-ink", file: "CSS" },
-    { name: "React", role: "link", token: "--react-ink", file: "App.css" },
+    { name: "JavaScript", role: "button" },
+    { name: "TypeScript", role: "button" },
+    { name: "Web", role: "link", file: "CSS" },
+    { name: "React", role: "link", file: "App.css" },
   ] as const;
   await page.goto("/");
   const navigation = page.getByRole("navigation", { name: "Playground modes" });
@@ -135,14 +135,14 @@ test("the active workspace and file tabs use the selected mode's color", async (
     const active = navigation.locator('[aria-pressed="true"], [aria-current="page"]');
     await expect(active).toHaveCount(1);
     await expect(active).toHaveAccessibleName(mode.name);
-    const color = await active.evaluate((element, token) => {
+    const color = await active.evaluate((element) => {
       const probe = document.createElement("span");
-      probe.style.color = `var(${token})`;
+      probe.style.color = "var(--text-primary)";
       element.append(probe);
       const color = getComputedStyle(probe).color;
       probe.remove();
       return color;
-    }, mode.token);
+    });
     expect(await active.evaluate(element => getComputedStyle(element).boxShadow)).toContain(color);
     for (const other of await navigation.locator('.toolbar__logo:not([aria-pressed="true"]):not([aria-current="page"])').all()) {
       await expect(other).toHaveCSS("box-shadow", "none");

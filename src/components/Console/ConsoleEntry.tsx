@@ -37,6 +37,12 @@ const METHOD_ICONS: Record<string, string> = {
   result: "←",
 };
 
+function errorMessage(message: string) {
+  const ending = /\S\)?\)(?=\s*$)/u.exec(message);
+  if (!ending) return message;
+  return <>{message.slice(0, ending.index)}<span class="console-message__ending">{ending[0]}</span>{message.slice(ending.index + ending[0].length)}</>;
+}
+
 function renderValue(val: SerializedValue, index: number) {
   const text = formatValue(val);
   const cls = getValueClass(val);
@@ -127,7 +133,7 @@ export function ConsoleEntry({ entry, currentSource, onNavigate }: Props) {
         </svg>
         <span class="console-error-kind">{ERROR_LABEL[entry.category ?? "runtime"]}</span>
         <div class="console-content">
-          <span class="console-message">{entry.message}</span>
+          <span class="console-message">{errorMessage(entry.message)}</span>
           {entry.stack && (
             <pre class="console-stack">{entry.stack}</pre>
           )}

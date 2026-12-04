@@ -3,7 +3,17 @@ import { HighlightStyle, syntaxHighlighting } from "@codemirror/language";
 import { tags } from "@lezer/highlight";
 import type { Extension } from "@codemirror/state";
 
-import type { SyntaxThemeId, UiTheme } from "../../data/themes";
+import { getUiModeForSyntax, type SyntaxThemeId, type UiTheme } from "../../data/themes";
+import "./syntax-tokens.css";
+
+function diagnosticUnderline(color: string, style: "wavy" | "dotted" = "wavy") {
+  return {
+    backgroundImage: "none",
+    textDecoration: `underline ${style} ${color}`,
+    textDecorationThickness: "1.5px",
+    textUnderlineOffset: "3px",
+  };
+}
 
 // ============================================
 // Shared editor base styles (used by both UI themes)
@@ -20,7 +30,7 @@ function baseEditorTheme(isDark: boolean) {
         fontFamily: "var(--editor-font)",
         fontSize: "var(--font-size)",
         padding: "var(--space-3) 0",
-        caretColor: "var(--accent-ink)",
+        caretColor: "var(--editor-fg)",
       },
       ".cm-gutters": {
         backgroundColor: "var(--editor-gutter-bg)",
@@ -36,12 +46,31 @@ function baseEditorTheme(isDark: boolean) {
       ".cm-activeLine": {
         backgroundColor: "var(--editor-active-line)",
       },
-      ".cm-lintRange-info": {
-        backgroundImage: "none",
-        color: "var(--editor-fg)",
-        textDecoration: "underline dotted var(--accent-ink)",
-        textDecorationThickness: "1.5px",
-        textUnderlineOffset: "3px",
+      ".cm-lintRange-error": diagnosticUnderline("var(--editor-error)"),
+      ".cm-lintRange-warning": diagnosticUnderline("var(--editor-warning)"),
+      ".cm-lintRange-info, .cm-lintRange-hint": diagnosticUnderline("var(--editor-gutter-fg)", "dotted"),
+      ".cm-lintRange-active": { backgroundColor: "var(--editor-selection)" },
+      ".cm-lintPoint-error::after": { borderBottomColor: "var(--editor-error)" },
+      ".cm-lintPoint-warning::after": { borderBottomColor: "var(--editor-warning)" },
+      ".cm-diagnostic-error": { borderLeftColor: "var(--error)" },
+      ".cm-diagnostic-warning": { borderLeftColor: "var(--warning)" },
+      ".cm-diagnostic-info, .cm-diagnostic-hint": { borderLeftColor: "var(--text-muted)" },
+      ".cm-lint-marker-error, .cm-lint-marker-warning, .cm-lint-marker-info": {
+        content: "normal",
+        display: "grid",
+        placeItems: "center",
+      },
+      ".cm-lint-marker-error::after, .cm-lint-marker-warning::after, .cm-lint-marker-info::after": {
+        content: '""',
+        width: "7px",
+        height: "7px",
+      },
+      ".cm-lint-marker-error::after": { background: "var(--editor-error)", borderRadius: "var(--radius-pill)" },
+      ".cm-lint-marker-warning::after": { background: "var(--editor-warning)", clipPath: "polygon(50% 0%, 100% 100%, 0% 100%)" },
+      ".cm-lint-marker-info::after": { border: "1px solid var(--editor-gutter-fg)", borderRadius: "var(--radius-pill)" },
+      ".cm-panel.cm-panel-lint ul [aria-selected], .cm-panel.cm-panel-lint ul:focus [aria-selected]": {
+        backgroundColor: "var(--bg-tertiary)",
+        color: "var(--text-primary)",
       },
       ".cm-selectionLayer .cm-selectionBackground": {
         backgroundColor: "var(--editor-selection) !important",
@@ -65,13 +94,19 @@ function baseEditorTheme(isDark: boolean) {
         backgroundColor: "var(--editor-selection)",
       },
       ".cm-cursor": {
-        borderLeftColor: "var(--accent-ink)",
+        borderLeftColor: "var(--editor-fg)",
       },
-      ".cm-matchingBracket": {
+      "&.cm-focused .cm-matchingBracket": {
         backgroundColor: "var(--editor-bracket-match)",
-        outline: "1px solid color-mix(in srgb, var(--accent) 50%, transparent)",
+        outline: "1px solid color-mix(in srgb, var(--editor-fg) 38%, transparent)",
         borderRadius: "2px",
       },
+      "&.cm-focused .cm-nonmatchingBracket": {
+        backgroundColor: "color-mix(in srgb, var(--editor-error) 16%, transparent)",
+      },
+      ".cm-searchMatch, .cm-searchMatch-selected": { backgroundColor: "var(--editor-selection)" },
+      ".cm-searchMatch-selected": { outline: "1px solid var(--editor-gutter-fg)" },
+      ".cm-specialChar": { color: "var(--editor-error)" },
       ".cm-tooltip": {
         backgroundColor: "var(--bg-secondary)",
         border: "1px solid var(--border)",
@@ -95,8 +130,8 @@ function baseEditorTheme(isDark: boolean) {
         gap: "6px",
       },
       ".cm-tooltip-autocomplete ul li[aria-selected]": {
-        backgroundColor: "var(--accent)",
-        color: "var(--on-accent)",
+        backgroundColor: "color-mix(in srgb, var(--text-primary) 12%, transparent)",
+        color: "var(--text-primary)",
       },
       ".cm-tooltip-autocomplete .cm-completionLabel": {
         flex: "1",
@@ -119,63 +154,38 @@ function baseEditorTheme(isDark: boolean) {
         fontSize: "var(--text-sm)",
         borderRadius: "var(--radius-sm)",
         flexShrink: "0",
+        color: "var(--text-secondary)",
       },
-      ".cm-tooltip-autocomplete .cm-completionIcon-function::after": {
+      ".cm-tooltip-autocomplete .cm-completionIcon-function::after, .cm-tooltip-autocomplete .cm-completionIcon-method::after": {
         content: "'ƒ'",
-        color: "var(--info)",
-        fontWeight: "bold",
-      },
-      ".cm-tooltip-autocomplete .cm-completionIcon-method::after": {
-        content: "'ƒ'",
-        color: "var(--info)",
-        fontWeight: "bold",
       },
       ".cm-tooltip-autocomplete .cm-completionIcon-variable::after": {
         content: "'x'",
-        color: "var(--error)",
-        fontWeight: "bold",
       },
       ".cm-tooltip-autocomplete .cm-completionIcon-property::after": {
         content: "'●'",
-        color: "var(--warning)",
       },
       ".cm-tooltip-autocomplete .cm-completionIcon-keyword::after": {
         content: "'K'",
-        color: "var(--syntax-function)",
-        fontWeight: "bold",
       },
       ".cm-tooltip-autocomplete .cm-completionIcon-type::after": {
         content: "'T'",
-        color: "var(--react-ink)",
-        fontWeight: "bold",
       },
       ".cm-tooltip-autocomplete .cm-completionIcon-class::after": {
         content: "'C'",
-        color: "var(--warning)",
-        fontWeight: "bold",
       },
       ".cm-tooltip-autocomplete .cm-completionIcon-enum::after": {
         content: "'E'",
-        color: "var(--success)",
-        fontWeight: "bold",
       },
       ".cm-tooltip-autocomplete .cm-completionIcon-namespace::after": {
         content: "'N'",
-        color: "var(--react-ink)",
-        fontWeight: "bold",
       },
       ".cm-tooltip-autocomplete .cm-completionIcon-text::after": {
         content: "'\"'",
-        color: "var(--success)",
       },
       // Snippet icon (snippet type from @codemirror/autocomplete does not have a default icon)
       ".cm-completion-snippet .cm-completionIcon::after": {
         content: "'⟩'",
-        color: "var(--syntax-function)",
-        fontWeight: "bold",
-      },
-      ".cm-tooltip-autocomplete li[aria-selected] .cm-completionIcon::after": {
-        color: "var(--on-accent)",
       },
       // Hover tooltip
       ".cm-hover-tooltip": {
@@ -186,7 +196,7 @@ function baseEditorTheme(isDark: boolean) {
       ".cm-hover-sig": {
         fontFamily: "var(--editor-font)",
         fontSize: "var(--text-ui)",
-        color: "var(--info)",
+        color: "var(--text-primary)",
         whiteSpace: "pre-wrap",
         wordBreak: "break-word",
       },
@@ -223,168 +233,39 @@ function baseEditorTheme(isDark: boolean) {
   );
 }
 
-// ============================================
-// Syntax highlight styles (editor only; UI theme = light/dark)
-// ============================================
+const syntaxHighlight = syntaxHighlighting(HighlightStyle.define([
+  { tag: tags.keyword, color: "var(--code-keyword, var(--editor-fg))" },
+  { tag: tags.comment, color: "var(--code-comment, var(--editor-fg))", fontStyle: "italic" },
+  { tag: tags.string, color: "var(--code-string, var(--editor-fg))" },
+  { tag: tags.number, color: "var(--code-number, var(--editor-fg))" },
+  { tag: tags.bool, color: "var(--code-bool, var(--editor-fg))" },
+  { tag: tags.null, color: "var(--code-null, var(--editor-fg))" },
+  { tag: tags.function(tags.variableName), color: "var(--code-function, var(--editor-fg))" },
+  { tag: tags.definition(tags.variableName), color: "var(--code-definition, var(--editor-fg))" },
+  { tag: tags.typeName, color: "var(--code-type-name, var(--editor-fg))" },
+  { tag: tags.propertyName, color: "var(--code-property-name, var(--editor-fg))" },
+  { tag: tags.operator, color: "var(--code-operator, var(--editor-fg))" },
+  { tag: tags.punctuation, color: "var(--code-punctuation, var(--editor-fg))" },
+  { tag: tags.className, color: "var(--code-class-name, var(--editor-fg))" },
+  { tag: tags.regexp, color: "var(--code-regexp, var(--editor-fg))" },
+  { tag: tags.tagName, color: "var(--code-tag-name, var(--editor-fg))" },
+  { tag: tags.attributeName, color: "var(--code-attribute-name, var(--editor-fg))" },
+  { tag: tags.variableName, color: "var(--code-variable-name, var(--editor-fg))" },
+  { tag: tags.atom, color: "var(--code-atom, var(--editor-fg))" },
+  { tag: tags.meta, color: "var(--code-meta, var(--editor-fg))" },
+  { tag: tags.self, color: "var(--code-self, var(--editor-fg))" },
+]));
 
-// One Dark (Atom)
-const oneDarkHighlight = HighlightStyle.define([
-  { tag: tags.keyword, color: "#c678dd" },
-  { tag: tags.comment, color: "#8993a2", fontStyle: "italic" },
-  { tag: tags.string, color: "#98c379" },
-  { tag: tags.number, color: "#d19a66" },
-  { tag: tags.bool, color: "#d19a66" },
-  { tag: tags.null, color: "#d19a66" },
-  { tag: tags.function(tags.variableName), color: "#61afef" },
-  { tag: tags.definition(tags.variableName), color: "#e06c75" },
-  { tag: tags.typeName, color: "#e5c07b" },
-  { tag: tags.propertyName, color: "#e06c75" },
-  { tag: tags.operator, color: "#56b6c2" },
-  { tag: tags.punctuation, color: "#abb2bf" },
-  { tag: tags.className, color: "#e5c07b" },
-  { tag: tags.regexp, color: "#98c379" },
-  { tag: tags.tagName, color: "#e06c75" },
-  { tag: tags.attributeName, color: "#d19a66" },
-  { tag: tags.variableName, color: "#abb2bf" },
-  { tag: tags.atom, color: "#d19a66" },
-  { tag: tags.meta, color: "#abb2bf" },
-  { tag: tags.self, color: "#e06c75" },
-]);
+const lightEditorTheme = baseEditorTheme(false);
+const darkEditorTheme = baseEditorTheme(true);
 
-// One Light (Atom)
-const oneLightHighlight = HighlightStyle.define([
-  { tag: tags.keyword, color: "#a626a4" },
-  { tag: tags.comment, color: "#686b78", fontStyle: "italic" },
-  { tag: tags.string, color: "#327331" },
-  { tag: tags.number, color: "#875b00" },
-  { tag: tags.bool, color: "#875b00" },
-  { tag: tags.null, color: "#875b00" },
-  { tag: tags.function(tags.variableName), color: "#235bbb" },
-  { tag: tags.definition(tags.variableName), color: "#b83d36" },
-  { tag: tags.typeName, color: "#006b96" },
-  { tag: tags.propertyName, color: "#b83d36" },
-  { tag: tags.operator, color: "#006b96" },
-  { tag: tags.punctuation, color: "#383a42" },
-  { tag: tags.className, color: "#805b00" },
-  { tag: tags.regexp, color: "#327331" },
-  { tag: tags.tagName, color: "#b83d36" },
-  { tag: tags.attributeName, color: "#875b00" },
-  { tag: tags.variableName, color: "#383a42" },
-  { tag: tags.atom, color: "#875b00" },
-  { tag: tags.meta, color: "#383a42" },
-  { tag: tags.self, color: "#b83d36" },
-]);
-
-// Dracula
-const draculaHighlight = HighlightStyle.define([
-  { tag: tags.keyword, color: "#ff79c6" },
-  { tag: tags.comment, color: "#939fc6", fontStyle: "italic" },
-  { tag: tags.string, color: "#f1fa8c" },
-  { tag: tags.number, color: "#bd93f9" },
-  { tag: tags.bool, color: "#bd93f9" },
-  { tag: tags.null, color: "#bd93f9" },
-  { tag: tags.function(tags.variableName), color: "#50fa7b" },
-  { tag: tags.definition(tags.variableName), color: "#ff79c6" },
-  { tag: tags.typeName, color: "#8be9fd" },
-  { tag: tags.propertyName, color: "#50fa7b" },
-  { tag: tags.operator, color: "#ff79c6" },
-  { tag: tags.punctuation, color: "#f8f8f2" },
-  { tag: tags.className, color: "#8be9fd" },
-  { tag: tags.regexp, color: "#f1fa8c" },
-  { tag: tags.tagName, color: "#ff79c6" },
-  { tag: tags.attributeName, color: "#50fa7b" },
-  { tag: tags.variableName, color: "#f8f8f2" },
-  { tag: tags.atom, color: "#bd93f9" },
-  { tag: tags.meta, color: "#f8f8f2" },
-  { tag: tags.self, color: "#ff79c6" },
-]);
-
-// GitHub Light
-const githubLightHighlight = HighlightStyle.define([
-  { tag: tags.keyword, color: "#b42337" },
-  { tag: tags.comment, color: "#626b75", fontStyle: "italic" },
-  { tag: tags.string, color: "#032f62" },
-  { tag: tags.number, color: "#005cc5" },
-  { tag: tags.bool, color: "#005cc5" },
-  { tag: tags.null, color: "#005cc5" },
-  { tag: tags.function(tags.variableName), color: "#6f42c1" },
-  { tag: tags.definition(tags.variableName), color: "#24292e" },
-  { tag: tags.typeName, color: "#176a2b" },
-  { tag: tags.propertyName, color: "#005cc5" },
-  { tag: tags.operator, color: "#b42337" },
-  { tag: tags.punctuation, color: "#24292e" },
-  { tag: tags.className, color: "#6f42c1" },
-  { tag: tags.regexp, color: "#032f62" },
-  { tag: tags.tagName, color: "#176a2b" },
-  { tag: tags.attributeName, color: "#6f42c1" },
-]);
-
-// Monokai
-const monokaiHighlight = HighlightStyle.define([
-  { tag: tags.keyword, color: "#ff4d87" },
-  { tag: tags.comment, color: "#a6a18c", fontStyle: "italic" },
-  { tag: tags.string, color: "#e6db74" },
-  { tag: tags.number, color: "#ae81ff" },
-  { tag: tags.bool, color: "#ae81ff" },
-  { tag: tags.null, color: "#ae81ff" },
-  { tag: tags.function(tags.variableName), color: "#a6e22e" },
-  { tag: tags.definition(tags.variableName), color: "#ff4d87" },
-  { tag: tags.typeName, color: "#a6e22e" },
-  { tag: tags.propertyName, color: "#a6e22e" },
-  { tag: tags.operator, color: "#ff4d87" },
-  { tag: tags.punctuation, color: "#f8f8f2" },
-  { tag: tags.className, color: "#a6e22e" },
-  { tag: tags.regexp, color: "#e6db74" },
-  { tag: tags.tagName, color: "#ff4d87" },
-  { tag: tags.attributeName, color: "#a6e22e" },
-  { tag: tags.variableName, color: "#f8f8f2" },
-  { tag: tags.atom, color: "#ae81ff" },
-  { tag: tags.meta, color: "#f8f8f2" },
-  { tag: tags.self, color: "#ff4d87" },
-]);
-
-// Solarized Dark
-const solarizedDarkHighlight = HighlightStyle.define([
-  { tag: tags.keyword, color: "#859900" },
-  { tag: tags.comment, color: "#8c9fa6", fontStyle: "italic" },
-  { tag: tags.string, color: "#2aa198" },
-  { tag: tags.number, color: "#e86ca5" },
-  { tag: tags.bool, color: "#e86ca5" },
-  { tag: tags.null, color: "#e86ca5" },
-  { tag: tags.function(tags.variableName), color: "#419de2" },
-  { tag: tags.definition(tags.variableName), color: "#e5794a" },
-  { tag: tags.typeName, color: "#b58900" },
-  { tag: tags.propertyName, color: "#419de2" },
-  { tag: tags.operator, color: "#859900" },
-  { tag: tags.punctuation, color: "#839496" },
-  { tag: tags.className, color: "#b58900" },
-  { tag: tags.regexp, color: "#f36461" },
-  { tag: tags.tagName, color: "#419de2" },
-  { tag: tags.attributeName, color: "#b58900" },
-  { tag: tags.variableName, color: "#839496" },
-  { tag: tags.atom, color: "#e86ca5" },
-  { tag: tags.meta, color: "#839496" },
-  { tag: tags.self, color: "#e5794a" },
-]);
-
-const syntaxHighlightById: Record<
-  SyntaxThemeId,
-  ReturnType<typeof HighlightStyle.define>
-> = {
-  "one-dark": oneDarkHighlight,
-  "one-light": oneLightHighlight,
-  dracula: draculaHighlight,
-  "github-light": githubLightHighlight,
-  monokai: monokaiHighlight,
-  "solarized-dark": solarizedDarkHighlight,
-};
-
-/** Full editor theme: UI (light/dark) + syntax highlighting. */
-export function getEditorTheme(
-  uiTheme: UiTheme,
-  syntaxThemeId: SyntaxThemeId,
-): Extension[] {
-  const isDark = uiTheme === "dark";
-  const highlight = syntaxHighlightById[syntaxThemeId];
-  return [baseEditorTheme(isDark), syntaxHighlighting(highlight)];
+export function getEditorTheme(uiTheme: UiTheme, syntaxThemeId: SyntaxThemeId): Extension[] {
+  return [
+    uiTheme === "dark" ? darkEditorTheme : lightEditorTheme,
+    EditorView.editorAttributes.of({
+      "data-syntax-theme": syntaxThemeId,
+      "data-syntax-mode": getUiModeForSyntax(syntaxThemeId),
+    }),
+    syntaxHighlight,
+  ];
 }

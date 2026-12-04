@@ -50,7 +50,7 @@
   margin-inline-end: var(--space-1);
   width: var(--space-4);
   height: var(--space-4);
-  accent-color: var(--accent-ink);
+  accent-color: var(--text-primary);
   cursor: pointer;
 }
 
@@ -90,6 +90,6 @@
   height: var(--space-6);
   place-items: center;
   border-radius: var(--radius-sm);
-  background: var(--accent);
-  color: var(--on-accent);
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
 }

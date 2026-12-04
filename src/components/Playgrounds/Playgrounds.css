@@ -4,12 +4,12 @@
 .playground-identity__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-primary); font: 500 var(--text-ui)/var(--leading-control) var(--font-sans); }
 .playground-identity__status { color: var(--text-secondary); font: var(--text-xs)/var(--leading-control) var(--font-sans); }
 .playground-identity__status.is-unsaved { color: var(--text-primary); }
-.playground-identity__status.is-unsaved::before { content: ""; display: inline-block; width: 5px; height: 5px; margin-right: var(--space-1); vertical-align: 1px; border-radius: var(--radius-pill); background: var(--accent); }
+.playground-identity__status.is-unsaved::before { content: ""; display: inline-block; width: 5px; height: 5px; margin-right: var(--space-1); vertical-align: 1px; border-radius: var(--radius-pill); background: var(--text-primary); }
 .playground-context__actions { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-2); margin-left: auto; }
 .playgrounds-button { white-space: normal; text-align: center; }
 .playgrounds-button--danger { color: var(--error); }
 .playgrounds-trigger:focus-visible, .playgrounds-button:focus-visible, .playgrounds-dialog button:focus-visible,
-.playground-share button:focus-visible, .playgrounds-dialog input:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+.playground-share button:focus-visible, .playgrounds-dialog input:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .playgrounds-dialog { width: min(var(--dialog-width), calc(100vw - 32px)); max-height: min(85dvh, 45rem); margin: auto; padding: 0; border: 1px solid var(--border); border-radius: var(--radius); color: var(--text-primary); background: var(--bg-primary); box-shadow: var(--shadow-dialog); overflow: hidden; z-index: 80; }
 .playgrounds-dialog--panel { position: fixed; inset: 64px 14px auto auto; margin: 0; width: min(var(--dialog-panel-width), calc(100vw - 28px)); max-height: calc(100dvh - 80px); }
 .playgrounds-dialog::backdrop { background: var(--scrim); }

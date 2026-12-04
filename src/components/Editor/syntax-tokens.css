@@ -1,0 +1,137 @@
+/* Syntax palettes are scoped to each editor, independently of the interface. */
+[data-syntax-mode="light"] {
+  --editor-bg: var(--gray-50);
+  --editor-fg: var(--gray-950);
+  --editor-gutter-bg: var(--gray-100);
+  --editor-gutter-fg: var(--gray-600);
+  --editor-active-line: var(--gray-100);
+  --editor-error: var(--error-light);
+  --editor-warning: var(--warning-light);
+}
+
+[data-syntax-mode="dark"] {
+  --editor-bg: var(--gray-950);
+  --editor-fg: var(--gray-100);
+  --editor-gutter-bg: var(--gray-950);
+  --editor-gutter-fg: var(--gray-400);
+  --editor-active-line: var(--gray-900);
+  --editor-error: var(--error-dark);
+  --editor-warning: var(--warning-dark);
+}
+
+[data-syntax-mode] {
+  --editor-selection: color-mix(in srgb, var(--editor-fg) 14%, transparent);
+  --editor-bracket-match: color-mix(in srgb, var(--editor-fg) 10%, transparent);
+  --code-bool: var(--code-number);
+  --code-null: var(--code-number);
+  --code-atom: var(--code-number);
+  --code-meta: var(--code-variable-name, var(--editor-fg));
+  --code-self: var(--code-definition);
+}
+
+[data-syntax-theme="one-dark"] {
+  --code-keyword: #c678dd;
+  --code-comment: #8993a2;
+  --code-string: #98c379;
+  --code-number: #d19a66;
+  --code-function: #61afef;
+  --code-definition: #e06c75;
+  --code-type-name: #e5c07b;
+  --code-property-name: var(--code-definition);
+  --code-operator: #56b6c2;
+  --code-punctuation: #abb2bf;
+  --code-class-name: var(--code-type-name);
+  --code-regexp: var(--code-string);
+  --code-tag-name: var(--code-definition);
+  --code-attribute-name: var(--code-number);
+  --code-variable-name: var(--code-punctuation);
+}
+
+[data-syntax-theme="one-light"] {
+  --code-keyword: #a626a4;
+  --code-comment: #686b78;
+  --code-string: #327331;
+  --code-number: #875b00;
+  --code-function: #235bbb;
+  --code-definition: #b83d36;
+  --code-type-name: #006b96;
+  --code-property-name: var(--code-definition);
+  --code-operator: var(--code-type-name);
+  --code-punctuation: #383a42;
+  --code-class-name: #805b00;
+  --code-regexp: var(--code-string);
+  --code-tag-name: var(--code-definition);
+  --code-attribute-name: var(--code-number);
+  --code-variable-name: var(--code-punctuation);
+}
+
+[data-syntax-theme="dracula"] {
+  --code-keyword: #ff79c6;
+  --code-comment: #939fc6;
+  --code-string: #f1fa8c;
+  --code-number: #bd93f9;
+  --code-function: #50fa7b;
+  --code-definition: var(--code-keyword);
+  --code-type-name: #8be9fd;
+  --code-property-name: var(--code-function);
+  --code-operator: var(--code-keyword);
+  --code-punctuation: #f8f8f2;
+  --code-class-name: var(--code-type-name);
+  --code-regexp: var(--code-string);
+  --code-tag-name: var(--code-keyword);
+  --code-attribute-name: var(--code-function);
+  --code-variable-name: var(--code-punctuation);
+}
+
+[data-syntax-theme="github-light"] {
+  --code-keyword: #b42337;
+  --code-comment: #626b75;
+  --code-string: #032f62;
+  --code-number: #005cc5;
+  --code-function: #6f42c1;
+  --code-definition: #24292e;
+  --code-type-name: #176a2b;
+  --code-property-name: var(--code-number);
+  --code-operator: var(--code-keyword);
+  --code-punctuation: var(--code-definition);
+  --code-class-name: var(--code-function);
+  --code-regexp: var(--code-string);
+  --code-tag-name: var(--code-type-name);
+  --code-attribute-name: var(--code-function);
+}
+
+[data-syntax-theme="monokai"] {
+  --code-keyword: #ff4d87;
+  --code-comment: #a6a18c;
+  --code-string: #e6db74;
+  --code-number: #ae81ff;
+  --code-function: #a6e22e;
+  --code-definition: var(--code-keyword);
+  --code-type-name: var(--code-function);
+  --code-property-name: var(--code-function);
+  --code-operator: var(--code-keyword);
+  --code-punctuation: #f8f8f2;
+  --code-class-name: var(--code-function);
+  --code-regexp: var(--code-string);
+  --code-tag-name: var(--code-keyword);
+  --code-attribute-name: var(--code-function);
+  --code-variable-name: var(--code-punctuation);
+}
+
+[data-syntax-theme="solarized-dark"] {
+  --code-keyword: #859900;
+  --code-comment: #8c9fa6;
+  --code-string: #2aa198;
+  --code-number: #e86ca5;
+  --code-function: #419de2;
+  --code-definition: #e5794a;
+  --code-type-name: #b58900;
+  --code-property-name: var(--code-function);
+  --code-operator: var(--code-keyword);
+  --code-punctuation: #839496;
+  --code-class-name: var(--code-type-name);
+  --code-regexp: #f36461;
+  --code-tag-name: var(--code-function);
+  --code-attribute-name: var(--code-type-name);
+  --code-variable-name: var(--code-punctuation);
+}
