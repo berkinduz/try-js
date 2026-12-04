@@ -21,7 +21,7 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-      - run: npm ci
+      - run: npm ci --strict-allow-scripts
       - run: npm run check
       - run: npm audit --audit-level=high
 
@@ -40,7 +40,7 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-      - run: npm ci
+      - run: npm ci --strict-allow-scripts
       - run: npx playwright install --with-deps ${{ matrix.engine }}
       - run: npm run build
       - run: npm run test:e2e -- --project=${{ matrix.engine }}

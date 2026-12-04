@@ -1,5 +1,6 @@
 import { expect, type Locator } from "@playwright/test";
-import { test } from "./browser-fixtures";
+import axe from "axe-core";
+import { editor, test } from "./browser-fixtures";
 
 async function contrast(locator: Locator, property = "color") {
   return locator.evaluate((element, property) => {
@@ -73,6 +74,28 @@ test("editor syntax stays readable in both dark and light palettes", async ({ pa
     for (const text of tokens) {
       const token = page.locator(".cm-content").getByText(text, { exact: true });
       await expect.poll(() => contrast(token), { message: `${value}: ${text}` }).toBeGreaterThanOrEqual(4.5);
+    }
+  }
+});
+
+test("axe checks editor language names, empty-state controls and theme contrast", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  for (const theme of ["one-dark", "github-light"]) {
+    await page.evaluate((id) => localStorage.setItem("jspark:syntaxTheme", id), theme);
+    for (const path of ["/", "/web", "/react", "/embed"]) {
+      await page.goto(path);
+      await expect(editor(page)).toBeVisible();
+      await page.addScriptTag({ content: axe.source });
+      const violations = await page.evaluate(async () => {
+        const engine = (window as Window & { axe: typeof axe }).axe;
+        const result = await engine.run({
+          iframes: false,
+          runOnly: ["aria-input-field-name", "aria-hidden-focus", "color-contrast"],
+        });
+        return result.violations.map(({ id, nodes }) => ({ id, nodes: nodes.map(({ target }) => target) }));
+      });
+      expect(violations, `${theme} ${path}`).toEqual([]);
     }
   }
 });

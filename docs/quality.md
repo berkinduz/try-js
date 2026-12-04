@@ -1,5 +1,7 @@
 # Quality checks
 
+CI installs the locked tree with `npm ci --strict-allow-scripts`. The pinned esbuild and fsevents versions use their lockfile-selected platform binaries. Review the exact script entries and verify clean builds on macOS and Linux when updating these packages.
+
 ## Static analysis reports
 
 Use Node 24 and `npm ci` from the repository root. These versions match the audit baseline. Save the JSON with the commit ID when comparing findings across runs.
