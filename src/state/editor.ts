@@ -155,6 +155,7 @@ if (getStoredLanguage() === "typescript") preloadTypeScript();
 
 export function setCode(newCode: string) {
   code.value = newCode;
+  saveNamedDraft();
 }
 
 export function setSyntaxTheme(id: SyntaxThemeId) {
@@ -246,16 +247,37 @@ export function captureSavedPlayground(): PlaygroundState | null {
   return workspace ? activeSavedPlayground.value ? capturePlayground() : workspace.working : null;
 }
 
+let persistedWorkspace: SavedWorkspace | null | undefined;
+
 function persistWorkspace(): boolean {
-  return writeSession(SAVED_WORKSPACE_KEY, JSON.stringify(savedWorkspace.peek()));
+  const workspace = savedWorkspace.peek();
+  if (workspace === persistedWorkspace) return true;
+  if (!writeSession(SAVED_WORKSPACE_KEY, JSON.stringify(workspace))) {
+    persistedWorkspace = undefined;
+    return false;
+  }
+  persistedWorkspace = workspace;
+  return true;
+}
+
+function saveNamedDraft(): boolean | undefined {
+  const workspace = savedWorkspace.peek();
+  if (!workspace || !activeSavedPlayground.peek()) return;
+  const working = capturePlayground();
+  if (!samePlayground(workspace.working, working)) savedWorkspace.value = { ...workspace, working };
+  const saved = persistWorkspace();
+  draftStorageUnavailable.value = !saved;
+  return saved;
 }
 
 export function setReactCode(newCode: string) {
   reactCode.value = newCode;
+  saveNamedDraft();
 }
 
 export function setReactCss(newCss: string) {
   reactCss.value = newCss;
+  saveNamedDraft();
 }
 
 export function setMode(m: AppMode) {
@@ -270,6 +292,7 @@ export function setWebCode(tab: WebTab, newCode: string) {
   if (tab === "html") webHtml.value = newCode;
   else if (tab === "css") webCss.value = newCode;
   else webJs.value = newCode;
+  saveNamedDraft();
 }
 
 export function setWebActiveTab(tab: WebTab) {
@@ -295,12 +318,8 @@ export function capturePlayground(): PlaygroundState {
 /** Flush synchronously before navigation; a debounce must never lose the latest keystrokes. */
 export function saveDraft(): boolean {
   if (isEmbed) return true;
-  if (activeSavedPlayground.value) {
-    savedWorkspace.value = { ...savedWorkspace.peek()!, working: capturePlayground() };
-    const saved = persistWorkspace();
-    draftStorageUnavailable.value = !saved;
-    return saved;
-  }
+  const named = saveNamedDraft();
+  if (named !== undefined) return named;
   if (mode.value === "web") {
     const writes = [
       writeLocal("jspark:web:html", webHtml.value),

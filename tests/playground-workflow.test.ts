@@ -217,9 +217,9 @@ test("dirty saved code and its original return point survive immediate refresh i
     const state = workflow([[library.LIBRARY_KEY, library.exportBackup(savedFixtures())], ["jspark:code:javascript", "// scratch"]]);
     state.library.openSavedPlayground(fixture.id);
     if (fixture.state.mode === "react") state.editor.setReactCss("body{color:green}");
-    else if (fixture.state.mode === "web") state.editor.webHtml.value = "<h1>Fresh edit</h1>";
+    else if (fixture.state.mode === "web") state.editor.setWebCode("html", "<h1>Fresh edit</h1>");
     else state.editor.setCode("// fresh edit");
-    state.dispatch("pagehide");
+    // WebKit can reload before the debounced write or the pagehide event runs.
     const reloaded = workflow([...state.values], [...state.sessions], state.location.pathname);
     assert.equal(reloaded.editor.activeSavedPlayground.value.id, fixture.id);
     assert.equal(reloaded.library.hasUnsavedChanges.value, true);
@@ -228,6 +228,26 @@ test("dirty saved code and its original return point survive immediate refresh i
     assert.equal(reloaded.editor.currentSurface.value, "javascript");
     assert.equal(reloaded.editor.code.value, "// scratch");
   }
+});
+
+test("named autosave retries a blocked write without rewriting an unchanged snapshot", () => {
+  const state = workflow([[library.LIBRARY_KEY, library.exportBackup(savedFixtures())]]);
+  state.library.openSavedPlayground("a");
+  const setItem = state.browser.sessionStorage.setItem;
+  let writes = 0;
+  state.browser.sessionStorage.setItem = (key, value) => {
+    if (++writes === 1) throw new Error("Session storage is full");
+    setItem(key, value);
+  };
+  state.editor.setCode("// latest working copy");
+  assert.equal(state.editor.draftStorageUnavailable.value, true);
+  assert.equal(state.editor.code.value, "// latest working copy");
+  assert.equal(state.editor.saveDraft(), true);
+  assert.equal(state.editor.draftStorageUnavailable.value, false);
+  state.editor.saveDraft();
+  assert.equal(writes, 2);
+  const reloaded = workflow([...state.values], [...state.sessions]);
+  assert.equal(reloaded.editor.code.value, "// latest working copy");
 });
 
 test("opening another mode cannot lose a paused saved editor's changes", () => {
