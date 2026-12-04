@@ -27,7 +27,7 @@ export const test = base.extend({
   },
 });
 
-export async function copyShareText(page: Page, option?: "Copy selection link" | "Copy embed code") {
+export async function copyShareText(page: Page, option: "Copy link" | "Copy selection link" | "Copy embed code" = "Copy link") {
   // Clipboard permissions differ by engine. Capture the actual write at the OS boundary.
   await page.evaluate(() => {
     sessionStorage.removeItem("smoke:clipboard");
@@ -37,8 +37,8 @@ export async function copyShareText(page: Page, option?: "Copy selection link" |
       },
     });
   });
-  if (option) await page.getByRole("button", { name: "Share options", exact: true }).click();
-  await page.getByRole("button", { name: option ?? "Share", exact: true }).click();
+  await page.getByRole("button", { name: "Share", exact: true }).click();
+  await page.getByRole("button", { name: option, exact: true }).click();
   const read = () => page.evaluate(() => sessionStorage.getItem("smoke:clipboard") ?? "");
   await expect.poll(read).not.toBe("");
   return read();

@@ -9,18 +9,7 @@
 }
 
 /* The action bar stays above editor completions and share controls. */
-.editor-actions { z-index: 5; }
-
-.editor-actions__title {
-  margin-right: auto;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--text-primary);
-  font-size: var(--text-ui);
-  font-weight: 600;
-}
+.editor-actions { z-index: 5; justify-content: flex-end; }
 
 .editor-run { flex-shrink: 0; }
 
@@ -64,7 +53,7 @@
 }
 
 @container (max-width: 23rem) {
-  .editor-actions { gap: var(--space-1); padding-inline: var(--space-2); }
+  .editor-actions { gap: var(--space-1); }
   .editor-actions .format-code-button span { display: none; }
 }
 

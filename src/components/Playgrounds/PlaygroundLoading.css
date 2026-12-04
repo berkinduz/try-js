@@ -76,6 +76,7 @@
 .startup__pane-head i {
   width: 48px;
   height: 10px;
+  margin-inline-start: auto;
 }
 .startup__lines {
   padding: var(--space-4) var(--space-6);

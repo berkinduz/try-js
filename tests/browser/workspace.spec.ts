@@ -3,14 +3,16 @@ import { encodeToHash } from "../../src/utils/share";
 import { editor, output, shortcut, test } from "./browser-fixtures";
 
 test("/typescript opens TypeScript directly and restores it after history or reload", async ({ page }) => {
-  const typed = page.getByRole("textbox", { name: "TypeScript code editor" });
+  const typed = page.getByRole("region", { name: "TypeScript editor", exact: true })
+    .getByRole("textbox", { name: "TypeScript code editor" });
   const response = await page.goto("/typescript");
   expect(response?.status()).toBe(200);
   await expect(typed).toBeVisible();
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://tryjs.app/typescript");
   await expect(page.getByRole("link", { name: "TypeScript", exact: true })).toHaveAttribute("aria-current", "page");
   await page.getByRole("link", { name: "JavaScript", exact: true }).click();
-  await expect(page.getByRole("textbox", { name: "JavaScript code editor" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "JavaScript editor", exact: true })
+    .getByRole("textbox", { name: "JavaScript code editor" })).toBeVisible();
   await page.goBack();
   await expect(typed).toBeVisible();
   await page.reload();

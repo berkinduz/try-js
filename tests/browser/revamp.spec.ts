@@ -95,9 +95,11 @@ const scenes = [
   { name: "share", path: "/", async ready(page: Page) {
     await page.getByRole("button", { name: "Multiply a number", exact: true }).click();
     await expect(output(page)).toContainText("6");
-    await page.getByRole("button", { name: "Share options", exact: true }).click();
-    await expect(page.getByRole("button", { name: "Copy selection link", exact: true })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Export as image", exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Share", exact: true }).click();
+    const linkActions = page.getByRole("group", { name: "Link", exact: true }).getByRole("button");
+    await expect(linkActions).toHaveText(["Copy link", "Copy selection link", "Copy embed code"]);
+    const exportActions = page.getByRole("group", { name: "Export", exact: true }).getByRole("button");
+    await expect(exportActions).toHaveText(["Export as image"]);
   } },
   { name: "mobile-js", path: "/", async ready(page: Page) {
     await editor(page).fill(syntaxError);

@@ -3,13 +3,15 @@ import { createServer } from "node:http";
 import { expect } from "@playwright/test";
 import { blockExternalRequests, copyShareText, editor, output, test } from "./browser-fixtures";
 
-test("Share copies the link directly and opens its code in a fresh browser context", async ({ page, browser }) => {
+test("Copy link in the Share menu opens its code in a fresh browser context", async ({ page, browser }) => {
   await page.goto("/");
   const source = 'console.log("shared code smoke")';
   await editor(page).fill(source);
   const link = await copyShareText(page);
   await expect(page.getByText("Link copied", { exact: true })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Share options", exact: true })).toHaveAttribute("aria-expanded", "false");
+  const share = page.getByRole("button", { name: "Share", exact: true });
+  await expect(share).toHaveAttribute("aria-expanded", "false");
+  await expect(share).toBeFocused();
 
   const recipient = await browser.newContext();
   try {

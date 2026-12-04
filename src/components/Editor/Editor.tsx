@@ -175,9 +175,8 @@ export function Editor({ navigation, onRun, onStop, showRun }: {
   };
 
   return (
-    <div class="editor-wrapper">
+    <section class="editor-wrapper" aria-label={language.value === "typescript" ? "TypeScript editor" : "JavaScript editor"}>
       <div class="workspace-pane-bar editor-actions">
-        <span class="editor-actions__title">{language.value === "typescript" ? "main.ts" : "main.js"}</span>
         <FormatButton />
         <ShareMenu />
         {showExecutionControl && <button type="button" class={`ui-button editor-run ${running ? "" : "ui-button--primary"}`}
@@ -195,6 +194,6 @@ export function Editor({ navigation, onRun, onStop, showRun }: {
         {showPlaceholder && <EditorEmptyState surface={language.value} editor={viewRef} onLoad={loadQuickExample} />}
         <CopyCodeButton />
       </div>
-    </div>
+    </section>
   );
 }

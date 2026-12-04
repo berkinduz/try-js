@@ -9,7 +9,7 @@ export function PlaygroundLoading({ path, failed = false, preview = path === "/w
 }) {
   const seo = getRouteSeo(path);
   const embed = path === "/embed";
-  const filename = path === "/typescript" ? "main.ts" : path === "/react" ? "App.jsx" : path === "/web" ? "index.html" : "main.js";
+  const filename = path === "/react" ? "App.jsx" : path === "/web" ? "index.html" : null;
   return (
     <main
       class="startup"
@@ -51,7 +51,7 @@ export function PlaygroundLoading({ path, failed = false, preview = path === "/w
         <div class="startup__panes">
           <section class="startup__editor">
             <div class="startup__pane-head">
-              <span>{filename}</span>
+              {filename && <span>{filename}</span>}
               <i />
             </div>
             <div class="startup__lines">

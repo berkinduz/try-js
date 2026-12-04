@@ -23,7 +23,7 @@ function selectionSnapshot(state: PlaygroundState, selection: string): Playgroun
 export function ShareMenu() {
   const [open, setOpen] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
-  const optionsRef = useRef<HTMLButtonElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const id = useId();
   const selection = selectedText.value;
 
@@ -37,7 +37,7 @@ export function ShareMenu() {
       event.preventDefault();
       event.stopPropagation();
       setOpen(false);
-      optionsRef.current?.focus();
+      triggerRef.current?.focus();
     };
     wrapperRef.current?.querySelector<HTMLButtonElement>(".playground-share-menu button:not(:disabled)")?.focus();
     document.addEventListener("pointerdown", closeOutside);
@@ -60,7 +60,7 @@ export function ShareMenu() {
 
   const share = async (scope: "document" | "selection" | "embed") => {
     setOpen(false);
-    if (scope !== "document") optionsRef.current?.focus();
+    triggerRef.current?.focus();
     const snapshot = capturePlayground();
     const state = scope === "selection" ? selectionSnapshot(snapshot, selection) : snapshot;
     const surface = playgroundSurface(state);
@@ -83,22 +83,17 @@ export function ShareMenu() {
   };
 
   return <div class={`playground-share ${open ? "is-open" : ""}`} ref={wrapperRef}>
-    <button type="button" class="ui-button ui-button--quiet pane-action playground-share__copy"
-      title="Copy playground link" aria-label="Share" onClick={() => { void share("document"); }}>
+    <button type="button" ref={triggerRef} class="ui-button ui-button--quiet pane-action"
+      title="Share" aria-label="Share" aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => setOpen(!open)}>
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
         <circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" />
         <path d="m8.6 13.5 6.8 4m0-11-6.8 4" />
       </svg><span>Share</span>
     </button>
-    <button type="button" ref={optionsRef} class="ui-button ui-button--quiet pane-action playground-share__toggle"
-      title="Share options" aria-label="Share options" aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => setOpen(!open)}>
-      <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="m4 6 4 4 4-4" />
-      </svg>
-    </button>
     {open && <div class="playground-share-menu" id={id}>
       <div class="playground-share-menu__group" role="group" aria-labelledby={`${id}-link`}>
         <p id={`${id}-link`}>Link</p>
+        <button type="button" onClick={() => { void share("document"); }}>Copy link</button>
         {selection && <button type="button" onClick={() => { void share("selection"); }}>Copy selection link</button>}
         <button type="button" onClick={() => { void share("embed"); }}>Copy embed code</button>
       </div>
@@ -107,7 +102,7 @@ export function ShareMenu() {
         <button type="button" onClick={() => {
           setOpen(false);
           trackEvent("screenshot_export");
-          openScreenshotModal(selection || activeEditorContent(), optionsRef.current, activeEditorDialect());
+          openScreenshotModal(selection || activeEditorContent(), triggerRef.current, activeEditorDialect());
         }}>Export as image</button>
       </div>
     </div>}
