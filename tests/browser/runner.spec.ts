@@ -15,6 +15,53 @@ test("JavaScript syntax errors replace earlier output and mark the editor", asyn
   await expect(editor(page)).toBeFocused();
 });
 
+test("consecutive auto-runs never flash the console’s empty placeholder between results", async ({ page }) => {
+  await page.goto("/");
+  await editor(page).fill('console.log("first output");');
+  await expect(output(page)).toContainText("first output");
+  const emptyStates = await output(page).evaluateHandle((list) => {
+    const sightings: string[] = [];
+    new MutationObserver(() => {
+      const text = list.querySelector(".console-empty__title")?.textContent;
+      if (text === "No output yet") sightings.push(text);
+    }).observe(list, { childList: true, characterData: true, subtree: true });
+    return sightings;
+  });
+
+  for (const message of ["second output", "third output"]) {
+    await editor(page).fill(`console.log("${message}");`);
+    await expect(output(page)).toContainText(message);
+  }
+  await expect(output(page)).not.toContainText("second output");
+  await editor(page).fill("const silent = 42;");
+  await expect(output(page)).toContainText("Run complete");
+  await expect(output(page)).not.toContainText("third output");
+
+  await editor(page).fill('await new Promise(resolve => setTimeout(resolve, 300));\nthrow new Error("later failure");');
+  await expect(output(page)).toContainText("later failure");
+  expect(await emptyStates.jsonValue()).toEqual([]);
+});
+
+test("retained rows fade at first output and stay isolated from the other script mode", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("jspark:clearConsoleOnRun", "false"));
+  await page.goto("/");
+  await editor(page).fill('console.log("previous JavaScript run");');
+  const previous = output(page).locator(".console-output-row").filter({ hasText: "previous JavaScript run" });
+  await expect(previous).toBeVisible();
+
+  await editor(page).fill('await new Promise(resolve => setTimeout(resolve, 1000));\nconsole.log("new JavaScript run");');
+  await expect(page.getByRole("region", { name: "Console", exact: true }).getByRole("status")).toHaveText("Loading modules…");
+  await expect(previous).not.toHaveClass(/console-entry--previous/);
+  await expect(output(page)).toContainText("new JavaScript run");
+  await expect(previous).toHaveClass(/console-entry--previous/);
+
+  await page.getByRole("link", { name: "TypeScript", exact: true }).click();
+  await page.getByRole("textbox", { name: "TypeScript code editor" }).fill('console.log("TypeScript run");');
+  await expect(output(page)).toContainText("TypeScript run");
+  await expect(previous).toHaveCount(0);
+  await expect(output(page)).not.toContainText("new JavaScript run");
+});
+
 test("manual Run consumes the pending automatic execution for that edit", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("jspark:autoRunDelay", "800"));
   await page.goto("/");

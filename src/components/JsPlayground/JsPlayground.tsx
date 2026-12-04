@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
-import { effect } from "@preact/signals";
+import { batch, effect } from "@preact/signals";
 import { Editor } from "../Editor/Editor";
 import { copyActiveCode } from "../Editor/editor-clipboard";
 import { Console } from "../Console/Console";
@@ -29,18 +29,19 @@ export function JsPlayground() {
   const consolePanelId = useId();
   const [navigation, setNavigation] = useState<SourceLocation | null>(null);
   const debounceRef = useRef<ReturnType<typeof setTimeout>>();
+  const currentLanguage = language.value;
   const runner = useMemo(() => createExecutor({
     addConsoleEntry, addErrorEntry, locateError: locateConsoleError,
     beginRun: () => {
-      beginConsoleRun();
       if (!isEmbed) noteWorkspaceRun();
+      return beginConsoleRun();
     },
     setRunning: (running) => { isRunning.value = running; },
     setTime: (ms) => { executionTime.value = ms; },
     setLoadingModules: (loading) => { isLoadingModules.value = loading; },
     setTypeCheckStatus: (status) => { typeCheckStatus.value = status; },
-  }), [isEmbed]);
-  const currentSource = { code: code.value, language: language.value, version: playgroundVersion.value };
+  }), [isEmbed, currentLanguage]);
+  const currentSource = { code: code.value, language: currentLanguage, version: playgroundVersion.value };
   const navigateToError = useCallback((location: SourceLocation) => {
     const current = mode.value === "js" ? { code: code.value, language: language.value, version: playgroundVersion.value } : null;
     if (!isCurrentLocation(location, current)) return;
@@ -94,11 +95,11 @@ export function JsPlayground() {
     const timer = setTimeout(() => {
       setStopped(false);
       if (snapshot.code.trim()) runner.executeCode(snapshot);
-      else {
+      else batch(() => {
         runner.stopExecution();
-        beginConsoleRun();
-        executionTime.value = null;
-      }
+        const finishEmptyRun = beginConsoleRun();
+        finishEmptyRun();
+      });
     }, autoRunDelay.peek());
     debounceRef.current = timer;
     return () => clearTimeout(timer);

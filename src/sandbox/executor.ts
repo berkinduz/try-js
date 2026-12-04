@@ -1,3 +1,4 @@
+import { batch } from "@preact/signals";
 import { SANDBOX_BOOTSTRAP, SANDBOX_BOOTSTRAP_MODULE } from "./sandbox-bootstrap";
 import { prepareExecution, moduleLoader, loadTranspiler, locateSyntaxError } from "./execution-source";
 import type { ExecutionError } from "./execution-source";
@@ -26,7 +27,7 @@ interface ExecutionOutput {
     category?: ErrorCategory, severity?: ErrorEntry["severity"],
   ) => number;
   locateError: (id: number, location: SourceLocation, category: ErrorCategory) => void;
-  beginRun: () => void;
+  beginRun: () => () => void;
   setRunning: (running: boolean) => void;
   setTime: (ms: number | null) => void;
   setLoadingModules: (loading: boolean) => void;
@@ -66,9 +67,23 @@ export function createExecutor(output: ExecutionOutput) {
   }
   // Code to run when iframe sends "ready" (avoids srcdoc/onload race).
   let pendingCode: string | null = null;
+  let transitionOutput: (() => void) | null = null;
   // Type-checking state: run id prevents stale results from a previous run.
   let typeCheckRunId = 0;
   let typeCheckPromise: Promise<TypeDiagnostic[] | null> | null = null;
+
+  function transitionConsole() {
+    const transition = transitionOutput;
+    transitionOutput = null;
+    transition?.();
+  }
+
+  function publishOutput<Result>(write: () => Result): Result {
+    return batch(() => {
+      transitionConsole();
+      return write();
+    });
+  }
 
   /** Publish pending type diagnostics and report whether the run type-checked. */
   async function flushTypeErrors(): Promise<boolean> {
@@ -83,10 +98,11 @@ export function createExecutor(output: ExecutionOutput) {
     if (diagnostics === null) return false;
     let passed = true;
     for (const d of diagnostics) {
-      if (d.category === "error" || d.category === "warning") {
+      const { category } = d;
+      if (category === "error" || category === "warning") {
         passed = false;
         const location = source ? sourceLocation(source, { line: d.line, column: d.col }) : undefined;
-        output.addErrorEntry("error", d.message, undefined, d.line, d.col, location, "type", d.category);
+        publishOutput(() => output.addErrorEntry("error", d.message, undefined, d.line, d.col, location, "type", category));
       }
     }
     return passed;
@@ -135,7 +151,7 @@ export function createExecutor(output: ExecutionOutput) {
     } else if (!location && /(?:^|\n)eval code@(?:\n|$)/.test(error.stack ?? "")) {
       message += " Source location is unavailable in this browser.";
     }
-    return output.addErrorEntry(error.errorType, message, stack, location?.line, location?.column, location, category);
+    return publishOutput(() => output.addErrorEntry(error.errorType, message, stack, location?.line, location?.column, location, category));
   }
 
   function reportRuntimeError(error: RuntimeError) {
@@ -164,9 +180,12 @@ export function createExecutor(output: ExecutionOutput) {
     output.setLoadingModules(false);
     output.setTime(duration);
     const completedRun = activeRun;
+    const completedId = nextExecutionId;
     const runtimeSucceeded = !executionHadError;
     activeRun = null;
     void flushTypeErrors().then((typeCheckSucceeded) => {
+      if (completedId !== nextExecutionId) return;
+      transitionConsole();
       if (runtimeSucceeded && typeCheckSucceeded && completedRun) {
         trackSuccessfulRun(
           completedRun.surface,
@@ -185,11 +204,11 @@ export function createExecutor(output: ExecutionOutput) {
     switch (data.type) {
       case "console": {
         const error = data.args.find((argument) => argument.type === "error");
-        output.addConsoleEntry(data.method, data.args, error ? errorLocation(error) : undefined);
+        publishOutput(() => output.addConsoleEntry(data.method, data.args, error ? errorLocation(error) : undefined));
         break;
       }
       case "result":
-        output.addConsoleEntry("result", [data.value]);
+        publishOutput(() => output.addConsoleEntry("result", [data.value]));
         break;
       case "error":
         reportRuntimeError(data);
@@ -212,7 +231,7 @@ export function createExecutor(output: ExecutionOutput) {
     const executionId = ++nextExecutionId;
     window.addEventListener("message", handleMessage);
     cleanup();
-    output.beginRun();
+    transitionOutput = output.beginRun();
     executionDone = false;
     executionHadError = false;
     activeRun = {
@@ -221,7 +240,6 @@ export function createExecutor(output: ExecutionOutput) {
       eligibleAtStart: isSuccessfulRunEligible(trigger),
       editedAtStart: isSuccessfulRunEligible("auto"),
     };
-    output.setTime(null);
 
     // Start type checking for TypeScript (non-blocking, results shown after execution)
     ++typeCheckRunId;
@@ -255,7 +273,7 @@ export function createExecutor(output: ExecutionOutput) {
       compiler = await loadTranspiler();
     } catch {
       if (executionId === nextExecutionId) {
-        failBeforeExecution("Could not load the TypeScript compiler. Check your connection and reload the editor to try again.");
+        failExecution("Could not load the TypeScript compiler. Check your connection and reload the editor to try again.");
       }
       return;
     }
@@ -264,16 +282,19 @@ export function createExecutor(output: ExecutionOutput) {
     const result = compiler.transpile(snapshot.code, "typescript");
     if (result.error !== null) {
       const location = sourceLocation(snapshot, result.location);
-      failBeforeExecution(result.error, location, "syntax");
+      failExecution(result.error, location, "syntax");
       return;
     }
     startExecution(snapshot, result, executionId);
   }
 
-  function failBeforeExecution(message: string, location?: SourceLocation, category: ErrorCategory = "runtime") {
+  function failExecution(message: string, location?: SourceLocation, category: ErrorCategory = "runtime") {
     executionHadError = true;
     activeRun = null;
-    output.addErrorEntry("error", message, undefined, location?.line, location?.column, location, category);
+    publishOutput(() => {
+      output.addErrorEntry("error", message, undefined, location?.line, location?.column, location, category);
+      output.setTime(null);
+    });
     executionDone = true;
     clearTimeout(runningIndicatorId ?? undefined);
     runningIndicatorId = null;
@@ -310,15 +331,7 @@ export function createExecutor(output: ExecutionOutput) {
     // Execution timeout
     timeoutId = setTimeout(() => {
       cleanup();
-      executionHadError = true;
-      activeRun = null;
-      output.addErrorEntry(
-        "error",
-        `Execution timed out after ${EXECUTION_TIMEOUT / 1000}s. Possible infinite loop?`
-      );
-      executionDone = true;
-      output.setRunning(false);
-      void flushTypeErrors();
+      failExecution(`Execution timed out after ${EXECUTION_TIMEOUT / 1000}s. Possible infinite loop?`);
     }, EXECUTION_TIMEOUT);
   }
 
@@ -342,15 +355,7 @@ export function createExecutor(output: ExecutionOutput) {
     // Longer timeout for module execution (network fetches)
     timeoutId = setTimeout(() => {
       cleanup();
-      executionHadError = true;
-      activeRun = null;
-      output.addErrorEntry(
-        "error",
-        `Execution timed out after ${MODULE_EXECUTION_TIMEOUT / 1000}s. Check your imports or network connection.`
-      );
-      executionDone = true;
-      output.setRunning(false);
-      void flushTypeErrors();
+      failExecution(`Execution timed out after ${MODULE_EXECUTION_TIMEOUT / 1000}s. Check your imports or network connection.`);
     }, MODULE_EXECUTION_TIMEOUT);
   }
 
@@ -360,6 +365,7 @@ export function createExecutor(output: ExecutionOutput) {
     cleanup();
     ++typeCheckRunId;
     typeCheckPromise = null;
+    transitionOutput = null;
     executionDone = true;
     activeRun = null;
     output.setRunning(false);

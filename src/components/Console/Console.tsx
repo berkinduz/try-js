@@ -118,8 +118,8 @@ export function Console(props: EditorConsoleProps | DrawerConsoleProps) {
           <div class="console-empty">
             <span class="console-empty__prompt" aria-hidden="true">&gt;_</span>
             <div>
-              <p class="console-empty__title" role={finished && !running ? "status" : undefined}>{finished && !running ? "Run complete" : "No output yet"}</p>
-              <p class="console-empty__text">{finished && !running
+              <p class="console-empty__title" role={finished ? "status" : undefined}>{finished ? "Run complete" : "No output yet"}</p>
+              <p class="console-empty__text">{finished
                 ? <>This run produced no output. Add <kbd>console.log()</kbd> to inspect a value.</>
                 : <>Results from <kbd>console.log()</kbd>, errors and timers appear here.</>}</p>
             </div>

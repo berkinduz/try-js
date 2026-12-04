@@ -1,15 +1,15 @@
-import type { Signal } from "@preact/signals";
+import { batch, type Signal } from "@preact/signals";
 import { useCallback, useEffect, useId, useRef, useState } from "preact/hooks";
 import type { UiTheme } from "../../data/themes";
 import type { PreviewSurface } from "../../sandbox/preview-console-bootstrap";
 import { PREVIEW_SCHEME_MESSAGE, type PreviewDocument } from "../../sandbox/preview-document";
 import { readPreviewMessage } from "../../sandbox/preview-messages";
 import { sourceLocation, type SourceLocation, type SourcePosition, type SourceSnapshot } from "../../sandbox/source-location";
-import type { OutputEntry } from "../../state/console";
+import { prepareConsoleOutput, type OutputEntry } from "../../state/console";
 import { theme } from "../../state/editor";
 import { previewRunRequests, previewRunStatus } from "../../state/preview-console";
 import { embedMode } from "../../state/ui";
-import { autoRunDelay, autoRunEnabled, clearConsoleOnRun } from "../../state/settings";
+import { autoRunDelay, autoRunEnabled } from "../../state/settings";
 import { isSuccessfulRunEligible, trackSuccessfulRun, trackEvent, type RunTrigger } from "../../utils/analytics";
 import { Console } from "../Console/Console";
 import { noteWorkspaceRun } from "../StatusBar/UsageFeedback";
@@ -49,6 +49,7 @@ export function PreviewPane({ surface, empty, output, consoleOpen, source, onNav
   const bodyRef = useRef<HTMLDivElement>(null);
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const generationRef = useRef(0);
+  const transitionOutput = useRef<(() => void) | null>(null);
   const request = previewRunRequests[surface].value;
   const handledRequests = useRef({ request, retryCount });
   const automatic = embedMode.value || autoRunEnabled.value;
@@ -80,11 +81,17 @@ export function PreviewPane({ surface, empty, output, consoleOpen, source, onNav
     previewRunStatus[surface].value = { running: false, duration: null };
   }, [surface]);
 
+  const publishOutput = useCallback((entry?: OutputEntry) => {
+    const transition = transitionOutput.current;
+    transitionOutput.current = null;
+    batch(() => {
+      transition?.();
+      if (entry) output.value = [...output.peek(), entry].slice(-500);
+    });
+  }, [output]);
+
   useEffect(() => {
     let mounted = true;
-    const append = (entry: OutputEntry) => {
-      output.value = [...output.value, entry].slice(-500);
-    };
 
     const receive = (event: MessageEvent<unknown>) => {
       const generation = generationRef.current;
@@ -99,6 +106,7 @@ export function PreviewPane({ surface, empty, output, consoleOpen, source, onNav
         eligibleGenerationRef.current = null;
         trackSuccessfulRun(surface, activeDocument.trigger, eligible);
         setFinished(true);
+        publishOutput();
         finishRun();
       } else if (message.type === "error") {
         const id = ++entryId;
@@ -106,14 +114,14 @@ export function PreviewPane({ surface, empty, output, consoleOpen, source, onNav
         const report = (position?: SourcePosition) => {
           if (!mounted || generation !== generationRef.current || documentRef.current !== activeDocument) return;
           const location = sourceLocation(activeDocument.source, position);
-          append({ kind: "error", id, timestamp, errorType: message.errorType,
+          publishOutput({ kind: "error", id, timestamp, errorType: message.errorType,
             category: message.category, message: message.message, location });
           setFinished(true);
           finishRun();
         };
         void Promise.resolve().then(() => activeDocument.preview.locate(message.error, message.category)).then(report, () => report());
       } else {
-        append({ id: ++entryId, kind: "console", method: message.method,
+        publishOutput({ id: ++entryId, kind: "console", method: message.method,
           args: message.args.map(value => ({ type: "string", value })), timestamp: Date.now() });
       }
     };
@@ -122,7 +130,7 @@ export function PreviewPane({ surface, empty, output, consoleOpen, source, onNav
       mounted = false;
       window.removeEventListener("message", receive);
     };
-  }, [surface, output, finishRun]);
+  }, [surface, publishOutput, finishRun]);
 
   useEffect(() => {
     const manual = request !== handledRequests.current.request;
@@ -140,9 +148,10 @@ export function PreviewPane({ surface, empty, output, consoleOpen, source, onNav
       previewRunStatus[surface].value = { running: !empty, duration: null };
       if (!empty && !embedMode.peek()) noteWorkspaceRun();
       eligibleGenerationRef.current = isSuccessfulRunEligible(trigger) ? generation : null;
-      output.value = clearConsoleOnRun.peek() ? [] : output.peek().map(entry => entry.previous ? entry : { ...entry, previous: true });
-      setFinished(false);
+      transitionOutput.current = prepareConsoleOutput(output);
       if (empty) {
+        setFinished(false);
+        publishOutput();
         iframe.srcdoc = "";
         setHasPreview(false);
         setPreparing(false);
@@ -158,8 +167,8 @@ export function PreviewPane({ surface, empty, output, consoleOpen, source, onNav
       const reportFailure = (error: unknown) => {
         if (generation !== generationRef.current) return;
         const message = error instanceof Error ? error.message : "Could not prepare the preview.";
-        output.value = [...output.peek(), { id: ++entryId, kind: "error" as const, errorType: "error" as const,
-          category: "runtime" as const, message, timestamp: Date.now() }].slice(-500);
+        publishOutput({ id: ++entryId, kind: "error", errorType: "error",
+          category: "runtime", message, timestamp: Date.now() });
         setFinished(true);
         setPreparing(false);
         finishRun();
@@ -184,7 +193,7 @@ export function PreviewPane({ surface, empty, output, consoleOpen, source, onNav
       if (previewRunRequests[surface].peek() === request && (embedMode.peek() || autoRunEnabled.peek())) run();
     }, autoRunDelay.peek());
     return () => clearTimeout(timeout);
-  }, [output, buildDocument, source, empty, request, retryCount, automatic, surface, finishRun]);
+  }, [output, buildDocument, source, empty, request, retryCount, automatic, surface, finishRun, publishOutput]);
 
   function startResize(event: PointerEvent & { currentTarget: HTMLDivElement }) {
     if (event.button !== 0 || drag.current) return;

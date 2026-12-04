@@ -1,4 +1,4 @@
-import { signal } from "@preact/signals";
+import { signal, type Signal } from "@preact/signals";
 import type { SerializedValue } from "../utils/format";
 import type { SourceLocation } from "../sandbox/source-location";
 import type { TypeCheckStatus } from "../sandbox/executor";
@@ -111,8 +111,17 @@ export function clearConsole() {
   consoleOutput.value = [];
 }
 
+/** Capture the run's history preference without changing the currently displayed rows. */
+export function prepareConsoleOutput(output: Signal<OutputEntry[]>) {
+  const clear = clearConsoleOnRun.peek();
+  return () => {
+    const entries = output.peek();
+    if (entries.length) output.value = clear ? [] : entries.map((entry) =>
+      entry.previous ? entry : { ...entry, previous: true });
+  };
+}
+
 export function beginConsoleRun() {
   editorErrors.value = [];
-  consoleOutput.value = clearConsoleOnRun.peek() ? [] : consoleOutput.peek().map((entry) =>
-    entry.previous ? entry : { ...entry, previous: true });
+  return prepareConsoleOutput(consoleOutput);
 }
