@@ -51,7 +51,7 @@
   outline: none;
 }
 
-/* Only example buttons receive clicks. The hint and sample leave the editor open. */
+/* Keep the editor clickable around the starter buttons. */
 .editor-placeholder {
   position: absolute;
   inset: var(--pane-bar-height) 0 0;
@@ -99,23 +99,18 @@
   border: 1px solid color-mix(in srgb, var(--accent-ink) 48%, transparent);
   border-radius: var(--radius-control);
   background: color-mix(in srgb, var(--accent) 7%, transparent);
-}
-
-.editor-placeholder__quick {
-  min-height: var(--space-6);
-  margin-block: calc(-1 * var(--space-1));
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: transparent;
   color: var(--text-secondary);
-  font: 600 var(--text-ui)/var(--leading-control) var(--font-sans);
+  font: inherit;
   text-align: start;
   cursor: pointer;
   pointer-events: auto;
 }
 
-.editor-placeholder__quick:hover {
+.editor-placeholder__sample-label {
+  font: 600 var(--text-ui)/var(--leading-control) var(--font-sans);
+}
+
+.editor-placeholder__sample:hover .editor-placeholder__sample-label {
   color: var(--text-primary);
   text-decoration: underline;
 }

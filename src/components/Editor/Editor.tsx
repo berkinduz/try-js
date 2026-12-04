@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useLayoutEffect } from "preact/hooks";
+import { useState, useRef, useEffect, useLayoutEffect, useId } from "preact/hooks";
 import { EditorView } from "@codemirror/view";
 import { EditorState, Transaction } from "@codemirror/state";
 import {
@@ -92,6 +92,8 @@ export function Editor({ navigation, onRun, onStop, showRun }: {
   const containerRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
   const quickExampleRef = useRef<HTMLButtonElement>(null);
+  const quickExampleLabelId = useId();
+  const quickExampleHintId = useId();
   const [editorFocused, setEditorFocused] = useState(false);
   const [runningNotice, setRunningNotice] = useState(false);
 
@@ -274,20 +276,20 @@ export function Editor({ navigation, onRun, onStop, showRun }: {
             <h2 class="editor-placeholder__intro">
               {showRun ? "Type or paste code, then choose Run" : "Start typing to run code"}
             </h2>
-            <div class="editor-placeholder__sample">
-              <button
-                ref={quickExampleRef}
-                type="button"
-                class="editor-placeholder__quick"
-                onClick={loadQuickExample}
-              >
-                Try a quick example
-              </button>
+            <button
+              ref={quickExampleRef}
+              type="button"
+              class="editor-placeholder__sample"
+              aria-labelledby={quickExampleLabelId}
+              aria-describedby={quickExampleHintId}
+              onClick={loadQuickExample}
+            >
+              <span id={quickExampleLabelId} class="editor-placeholder__sample-label">Try a quick example</span>
               <code>{QUICK_EXAMPLE}</code>
-              <p class="editor-placeholder__sample-hint">
+              <span id={quickExampleHintId} class="editor-placeholder__sample-hint">
                 Change the selected number. {showRun ? "Choose Run to see the output." : "Results update automatically."}
-              </p>
-            </div>
+              </span>
+            </button>
 
             <p class="editor-placeholder__divider">or explore more</p>
             <div class="editor-placeholder__grid">

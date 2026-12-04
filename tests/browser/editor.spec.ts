@@ -2,9 +2,14 @@ import { expect } from "@playwright/test";
 import { editor, output, shortcut, test } from "./browser-fixtures";
 import { serveReactRuntime } from "./react-runtime";
 
-test("the first JavaScript example runs and updates after editing", async ({ page }) => {
+test("clicking the quick example card runs the first JavaScript example", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: /try a quick example/i }).click();
+  const example = page.locator(".editor-placeholder__sample");
+  const point = await example.evaluate((element) => {
+    const box = element.getBoundingClientRect();
+    return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  });
+  await page.mouse.click(point.x, point.y);
   await expect(output(page).getByText("6", { exact: true })).toBeVisible();
 
   await editor(page).fill("const numbers = [2, 4];\nnumbers.map((number) => number * 10).join(', ')");
@@ -26,6 +31,14 @@ test("the starter panel previews code and opens its example destinations", async
 
   await starter.getByRole("button", { name: /^Web Playground/ }).click();
   await expect(page).toHaveURL(/\/web$/);
+});
+
+test("the npm starter puts its package imports in the editor", async ({ page }) => {
+  await page.goto("/");
+  const examples = page.locator(".editor-placeholder");
+  await examples.getByRole("button", { name: /^NPM Imports/ }).click();
+  await expect(editor(page)).toContainText('import dayjs from "dayjs"');
+  await expect(editor(page)).toContainText('import _ from "lodash"');
 });
 
 test("the starter hint lets a click reach the editor without loading an example", async ({ page }) => {
