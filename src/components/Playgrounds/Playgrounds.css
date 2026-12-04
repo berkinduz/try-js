@@ -63,7 +63,6 @@
 .playgrounds-notice button { padding: var(--space-0-5); border: 0; background: transparent; color: var(--text-primary); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .playgrounds-dialog .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .playground-share { position: relative; }
-.playground-share > .editor-action-btn { color: var(--text-secondary); }
 .playground-share-menu { position: absolute; top: calc(100% + 6px); right: 0; z-index: 60; min-width: 170px; padding: var(--space-1); border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--bg-secondary); box-shadow: var(--shadow-popover); }
 .playground-share-menu button { display: block; width: 100%; border: 0; border-radius: var(--radius-sm); padding: var(--space-2) var(--space-2-5); background: transparent; color: var(--text-primary); font: var(--text-ui) var(--font-sans); text-align: left; white-space: nowrap; cursor: pointer; }
 .playground-share-menu button:hover { background: var(--bg-tertiary); }
@@ -85,5 +84,3 @@
 
 .playground-share-menu button:disabled { color: var(--text-muted); cursor: default; }
 .playground-share-menu button:disabled:hover { background: transparent; }
-
-@media (max-width: 767px) { .playgrounds-save-draft { display: none; } }

@@ -3,7 +3,7 @@ import {
   libraryError, openLibrary, playgroundDialog, requestPlaygroundTransition,
   savedElsewhere, updateSavedPlayground,
 } from "../../state/playgrounds";
-import { modifierLabel, useKeyboard } from "../../hooks/useKeyboard";
+import { useKeyboard } from "../../hooks/useKeyboard";
 import { showToast } from "../Toast/Toast";
 import "./Playgrounds.css";
 
@@ -25,17 +25,12 @@ function save() {
 
 export function PlaygroundActions() {
   useKeyboard([{ key: "s", mod: true, handler: save }]);
-  return <>
-    {!activePlayground.value && <button type="button" class="ui-button ui-button--quiet playgrounds-save-draft"
-      onClick={save} disabled={!canSavePlayground.value} aria-label="Save playground"
-      title={`Save a named copy (${modifierLabel}+S)`}>Save</button>}
-    <button id="playground-library" type="button" class="ui-button playgrounds-trigger"
+  return <button id="playground-library" type="button" class="ui-button ui-button--quiet playgrounds-trigger"
     onClick={() => playgroundDialog.value ? playgroundDialog.value = null : openLibrary()}
     aria-haspopup="dialog" aria-expanded={playgroundDialog.value !== null} aria-label="My playgrounds" aria-controls={playgroundDialog.value ? "playground-dialog" : undefined}>
     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10H3z" /></svg>
     <span>My playgrounds</span>
-    </button>
-  </>;
+    </button>;
 }
 
 export function PlaygroundContext() {

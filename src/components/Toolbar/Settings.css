@@ -1,0 +1,62 @@
+.settings-panel {
+  position: fixed;
+  inset: calc(var(--toolbar-height) + var(--space-1)) var(--space-4) auto auto;
+  width: min(23rem, calc(100vw - var(--space-8)));
+  max-height: calc(100dvh - var(--toolbar-height) - var(--space-8));
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.settings-panel__header, .settings-panel__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.settings-panel__header { margin-bottom: var(--space-3); }
+.settings-panel__header h2 { font-size: var(--text-title); font-weight: 650; }
+.settings-panel__close { width: var(--control-height); padding: 0; }
+
+.settings-panel fieldset { border: 0; margin: 0; min-width: 0; }
+.settings-panel fieldset + fieldset { margin-top: var(--space-4); }
+.settings-panel legend { padding: 0; margin-bottom: var(--space-1); color: var(--text-secondary); font-size: var(--text-sm); }
+
+.settings-panel__row {
+  min-height: var(--toolbar-height);
+  border-top: 1px solid var(--border-subtle);
+  font-size: var(--text-ui);
+  cursor: pointer;
+}
+
+.settings-panel__row select {
+  min-height: var(--control-height);
+  max-width: 48%;
+  padding-inline: var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font: inherit;
+}
+
+.settings-panel__row input {
+  flex: none;
+  margin-inline-end: var(--space-1);
+  width: var(--space-4);
+  height: var(--space-4);
+  accent-color: var(--accent-ink);
+  cursor: pointer;
+}
+
+.settings-panel__row small {
+  display: block;
+  margin-top: var(--space-1);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}

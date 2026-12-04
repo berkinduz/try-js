@@ -74,8 +74,9 @@ In React, export your component as the default export. Imports use a shared Reac
 ## Make the editor comfortable
 
 - **Format when you choose.** Use **Format** above any editor, or **Shift+Alt+F** (**⇧⌥F** on Mac), for JS, TS, HTML, CSS or JSX. It formats the active tab, works with Vim enabled, and can be reversed with one Undo. Prettier and the needed parsers load on the first request; formatting runs in your browser and does not save a named playground.
-- **Use familiar keys.** Optional **Vim** keybindings are available from the status bar. Standard editing is the default; the Vim extension loads when enabled.
-- **Arrange your space.** Choose among six syntax themes and three editor fonts, and drag the divider to resize the panes. These preferences stay in this browser. Small screens use **Editor / Console** or **Editor / Preview** tabs.
+- **Use familiar keys.** Open **Settings** to enable Vim or turn off automatic suggestions. Press **Ctrl+Space** to open suggestions and **Tab** to accept one. **Enter** starts a new line.
+- **Arrange your space.** Use **Settings** to choose a syntax theme, editor font, cursor shape and blink preference. Drag the divider to resize the panes. Preferences stay in this browser. Small screens use **Editor / Console** or **Editor / Preview** tabs.
+- **Control execution.** JavaScript and TypeScript run automatically by default. Press **Cmd/Ctrl+Enter** to run immediately, or switch off **Run automatically** in **Settings** to bring back the Run button.
 
 ## Share a working example
 
@@ -85,6 +86,7 @@ Open **Share** above the editor:
 | --- | --- |
 | **Copy link** | A snapshot of the current JS, TS, Web or React playground, including CSS and empty tabs. Anyone with the full link can open its code. Copy a new link after making changes. |
 | **Copy embed code** | An iframe using the dedicated `/embed` view, with the editor and output visible and site navigation removed. Useful for a runnable example in a post or documentation. |
+| **Copy code** — JS/TS | The current script as plain text. |
 | **Download playground (.json)** | A portable TryJS file you can import later or share as a file. |
 | **Export as image** — JS/TS | A PNG of your code or selection, with syntax themes, window frames, padding and backgrounds. Download it or copy it to the clipboard. |
 

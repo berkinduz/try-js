@@ -2,12 +2,23 @@ import { expect } from "@playwright/test";
 import { encodeToHash } from "../../src/utils/share";
 import { editor, output, shortcut, test } from "./browser-fixtures";
 
-test("Run is available by pointer and confirms an execution without output", async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem("jspark:autoRunDelay", "5000"));
+test("automatic runs stay out of the action bar and manual mode keeps a Run button", async ({ page }) => {
   await page.goto("/");
+  const run = page.getByRole("button", { name: "Run code", exact: true });
+  await expect(run).toHaveCount(0);
+  await editor(page).fill('console.log("Runs automatically")');
+  await expect(output(page)).toContainText("Runs automatically");
+
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  await page.getByRole("checkbox", { name: "Run automatically", exact: true }).uncheck();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Clear console" }).click();
   await editor(page).fill("const result = 42;");
-  await page.getByRole("button", { name: "Run code", exact: true }).click();
+  await expect(output(page)).toContainText("No output yet");
+  await run.click();
   await expect(output(page)).toContainText("Run complete");
+  await page.reload();
+  await expect(run).toBeVisible();
 });
 
 test("React is reachable from the script workspace in one action", async ({ page }) => {
@@ -96,4 +107,56 @@ test("compiler suggestions add new members without duplicating built-in ones", a
   const suggestions = page.getByRole("listbox", { name: "Completions" });
   await expect(suggestions.getByText("dirxml", { exact: true })).toBeVisible();
   await expect(suggestions.getByText("dir", { exact: true })).toHaveCount(1);
+});
+
+test("Enter starts a new line while Tab explicitly accepts a code suggestion", async ({ page }) => {
+  await page.goto("/");
+  const code = editor(page);
+  const suggestions = page.getByRole("listbox", { name: "Completions" });
+  const lines = page.locator(".cm-content .cm-line");
+  await code.fill("console.lo");
+  await code.press("Control+Space");
+  await expect(suggestions.getByText("log", { exact: true })).toBeVisible();
+  await page.waitForTimeout(100);
+  await code.press("Enter");
+  await expect(lines).toHaveCount(2);
+  await expect(lines.first()).toHaveText("console.lo");
+
+  await code.fill("console.lo");
+  await code.press("Control+Space");
+  await expect(suggestions.getByText("log", { exact: true })).toBeVisible();
+  await page.waitForTimeout(100);
+  await code.press("Tab");
+  await expect(lines).toHaveCount(1);
+  await expect(lines.first()).toHaveText("console.log");
+});
+
+test("automatic completion offers relevant members and stays out of comments", async ({ page }) => {
+  await page.goto("/");
+  const code = editor(page);
+  const suggestions = page.getByRole("listbox", { name: "Completions" });
+  await code.pressSequentially("console.lo");
+  await expect(suggestions.getByText("log", { exact: true })).toBeVisible();
+  await page.waitForTimeout(350);
+  await expect(suggestions.getByText("timeLog", { exact: true })).toHaveCount(0);
+
+  await code.fill("// con");
+  await code.press("Control+Space");
+  await page.waitForTimeout(350);
+  await expect(suggestions).toHaveCount(0);
+});
+
+test("manual completion still works after automatic suggestions are turned off", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  await page.getByRole("checkbox", { name: "Automatic suggestions" }).uncheck();
+  await page.keyboard.press("Escape");
+
+  const code = editor(page);
+  await code.pressSequentially("console.lo");
+  const suggestions = page.getByRole("listbox", { name: "Completions" });
+  await page.waitForTimeout(350);
+  await expect(suggestions).toHaveCount(0);
+  await code.press("Control+Space");
+  await expect(suggestions.getByText("log", { exact: true })).toBeVisible();
 });

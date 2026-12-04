@@ -4,6 +4,7 @@ import { trackEvent } from "../utils/analytics";
 import { readLocal, writeLocal } from "../utils/storage";
 
 export type EditorFontId = "geist-mono" | "fira-code" | "jetbrains-mono";
+export type CursorShape = "line" | "block" | "underline";
 
 export const EDITOR_FONTS: { id: EditorFontId; label: string; fontFamily: string }[] = [
   { id: "geist-mono", label: "Geist Mono", fontFamily: '"Geist Mono", monospace' },
@@ -34,9 +35,36 @@ function loadEditorFont(): EditorFontId {
 }
 
 export const autoRunDelay = signal<number>(loadSetting("autoRunDelay", AUTO_RUN_DELAY));
+export const autoRunEnabled = signal(loadSetting<boolean>("autoRunEnabled", true) !== false);
+export const automaticSuggestions = signal(loadSetting<boolean>("automaticSuggestions", true) !== false);
 export const splitRatio = signal<number>(loadSetting("splitRatio", DEFAULT_SPLIT_RATIO));
 export const editorFont = signal<EditorFontId>(loadEditorFont());
 export const vimEnabled = signal(loadSetting<boolean>("vimEnabled", false) === true);
+const storedCursor = loadSetting<CursorShape>("cursorShape", "line");
+export const cursorShape = signal<CursorShape>(storedCursor === "block" || storedCursor === "underline" ? storedCursor : "line");
+export const cursorBlink = signal(loadSetting<boolean>("cursorBlink", true) !== false);
+
+export function setAutoRunEnabled(enabled: boolean) {
+  autoRunEnabled.value = enabled;
+  saveSetting("autoRunEnabled", enabled);
+}
+
+export function setAutomaticSuggestions(enabled: boolean) {
+  automaticSuggestions.value = enabled;
+  saveSetting("automaticSuggestions", enabled);
+}
+
+export function setCursorShape(shape: CursorShape) {
+  cursorShape.value = shape;
+  saveSetting("cursorShape", shape);
+  applyCursorPreferences();
+}
+
+export function setCursorBlink(enabled: boolean) {
+  cursorBlink.value = enabled;
+  saveSetting("cursorBlink", enabled);
+  applyCursorPreferences();
+}
 
 export function setVimEnabled(enabled: boolean) {
   vimEnabled.value = enabled;
@@ -48,7 +76,16 @@ function applyEditorFontToDocument() {
   const font = EDITOR_FONTS.find((f) => f.id === editorFont.value);
   if (font) document.documentElement.style.setProperty("--editor-font", font.fontFamily);
 }
-if (typeof document !== "undefined") applyEditorFontToDocument();
+
+function applyCursorPreferences() {
+  document.documentElement.dataset.cursorShape = cursorShape.value;
+  document.documentElement.dataset.cursorBlink = cursorBlink.value ? "on" : "off";
+}
+
+if (typeof document !== "undefined") {
+  applyEditorFontToDocument();
+  applyCursorPreferences();
+}
 
 export function setSplitRatio(val: number) {
   splitRatio.value = val;

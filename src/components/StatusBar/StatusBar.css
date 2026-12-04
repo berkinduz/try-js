@@ -13,43 +13,32 @@
   flex-shrink: 0;
 }
 
-.statusbar__left, .statusbar__right, .statusbar__appearance, .statusbar__setting {
+.statusbar__left, .statusbar__right {
   display: flex;
   align-items: center;
   gap: var(--space-2);
   min-width: 0;
 }
 
-.statusbar__right { gap: var(--space-4); }
-.statusbar__setting { white-space: nowrap; }
-.statusbar__mobile-examples { display: none; }
+.statusbar__right { flex: none; white-space: nowrap; }
 .statusbar__disclosure { position: relative; }
 
-.statusbar__control, .statusbar__select {
+.statusbar__control {
   min-height: calc(var(--control-height) - var(--space-2));
   padding-inline: var(--space-2);
-  border: 1px solid var(--border);
+  border: 1px solid transparent;
   border-radius: var(--radius-sm);
-  background: var(--bg-secondary);
-  color: var(--text-primary);
+  background: transparent;
+  color: var(--text-secondary);
   font: 500 var(--text-sm)/var(--leading-control) var(--font-sans);
   cursor: pointer;
 }
 
-.statusbar__control {
-  border-color: transparent;
-  background: transparent;
-  color: var(--text-secondary);
-}
-
-.statusbar__control:is(:hover, [aria-expanded="true"], [aria-pressed="true"]),
-.statusbar__select:hover {
+.statusbar__control:is(:hover, [aria-expanded="true"]) {
   border-color: var(--border);
   background: var(--bg-tertiary);
   color: var(--text-primary);
 }
-
-.statusbar__control[aria-pressed="true"] { color: var(--accent-ink); }
 
 .statusbar__elapsed {
   font-family: var(--font-mono);
@@ -80,6 +69,13 @@
 .statusbar__panel ul { margin: var(--space-2) 0 var(--space-3); padding-inline-start: var(--space-4); }
 .statusbar__panel li + li { margin-top: var(--space-1); }
 .statusbar__panel a { color: var(--accent-ink); text-underline-offset: 0.18em; }
+.statusbar__help-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--border);
+}
 
 .statusbar__panel dl { display: grid; gap: var(--space-2); }
 .statusbar__panel dl > div { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); }
@@ -93,14 +89,9 @@
 }
 
 @media (max-width: 767px) {
-  .statusbar { align-items: stretch; flex-wrap: wrap; gap: var(--space-1); padding: var(--space-1) var(--space-2); }
-  .statusbar__left { width: 100%; flex-wrap: wrap; gap: var(--space-1); }
-  .statusbar__right { width: 100%; }
-  .statusbar__appearance { width: 100%; }
-  .statusbar__setting { flex: 1; }
-  .statusbar__setting > span, .statusbar__elapsed { display: none; }
-  .statusbar__select { flex: 1; min-width: 0; }
-  .statusbar__mobile-examples { display: inline-block; }
+  .statusbar { gap: var(--space-1); padding: var(--space-1) var(--space-2); }
+  .statusbar__left { flex-wrap: wrap; gap: var(--space-1); }
+  .statusbar__elapsed { display: none; }
   .statusbar__panel { inset-inline-start: auto; }
   .statusbar__disclosure:nth-child(2) .statusbar__panel { margin-inline-start: calc(-1 * var(--space-8)); }
 }

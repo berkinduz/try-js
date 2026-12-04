@@ -7,7 +7,7 @@ import { StatusBar } from "../StatusBar/StatusBar";
 import { SplitPane } from "../SplitPane/SplitPane";
 import { code, language, mode, saveDraft, playgroundVersion } from "../../state/editor";
 import { addConsoleEntry, addErrorEntry, clearConsole, consoleOutput, executionTime, isLoadingModules, isRunning, typeCheckStatus } from "../../state/console";
-import { autoRunDelay } from "../../state/settings";
+import { autoRunDelay, autoRunEnabled } from "../../state/settings";
 import { createExecutor } from "../../sandbox/executor";
 import { useKeyboard } from "../../hooks/useKeyboard";
 import { embedMode } from "../../state/ui";
@@ -22,6 +22,7 @@ export function JsPlayground() {
   const isEmbed = embedMode.value;
   const [isMobile, setIsMobile] = useState(window.innerWidth < MOBILE_BREAKPOINT);
   const [mobileTab, setMobileTab] = useState<"editor" | "console">("editor");
+  const [stopped, setStopped] = useState(false);
   const editorPanelId = useId();
   const consolePanelId = useId();
   const [navigation, setNavigation] = useState<SourceLocation | null>(null);
@@ -66,6 +67,7 @@ export function JsPlayground() {
     clearTimeout(debounceRef.current);
     const snapshot = { code: code.peek(), language: language.peek(), version: playgroundVersion.peek() };
     if (!snapshot.code.trim()) return;
+    setStopped(false);
     trackEvent("code_run", { language: snapshot.language, trigger: "manual" });
     runner.executeCode(snapshot, "manual");
   }, [runner]);
@@ -73,22 +75,27 @@ export function JsPlayground() {
   const stop = useCallback(() => {
     clearTimeout(debounceRef.current);
     runner.stopExecution();
+    setStopped(true);
     showToast("Run stopped.");
   }, [runner]);
 
   // Signal edits queue the timer synchronously, including edits followed by a keyboard Run.
   useLayoutEffect(() => effect(() => {
     const snapshot = { code: code.value, language: language.value, version: playgroundVersion.peek() };
+    const automatic = isEmbed || autoRunEnabled.value;
+    if (!automatic && snapshot.code.trim()) return;
     const timer = setTimeout(() => {
+      setStopped(false);
       if (snapshot.code.trim()) runner.executeCode(snapshot);
       else {
         runner.stopExecution();
         clearConsole();
+        executionTime.value = null;
       }
     }, autoRunDelay.peek());
     debounceRef.current = timer;
     return () => clearTimeout(timer);
-  }), [runner]);
+  }), [runner, isEmbed]);
 
   // Save code to localStorage on change (debounced)
   useEffect(() => {
@@ -107,9 +114,11 @@ export function JsPlayground() {
   ]);
 
   const consolePane = <Console currentSource={currentSource} onNavigate={navigateToError} onRetryTypes={runner.retryTypeChecking} />;
+  const automatic = isEmbed || autoRunEnabled.value;
+  const editorPane = <Editor navigation={navigation} onRun={run} onStop={stop} showRun={!automatic || stopped} />;
   if (isMobile && isEmbed) {
     return <div class="app" style={{ display: "flex", flexDirection: "column", height: "100%" }}>
-      <div class="embed-mobile-layout"><Editor navigation={navigation} onRun={run} onStop={stop} />{consolePane}</div>
+      <div class="embed-mobile-layout">{editorPane}{consolePane}</div>
       <EmbedOpenLink />
     </div>;
   }
@@ -154,7 +163,7 @@ export function JsPlayground() {
         <span class="sr-only" role="status" aria-label="Console activity">{status}</span>
         <div style={{ flex: 1, minHeight: 0, overflow: "hidden" }}>
           <div id={editorPanelId} hidden={mobileTab !== "editor"} style={{ height: "100%" }}>
-            <Editor navigation={navigation} onRun={run} onStop={stop} />
+            {editorPane}
           </div>
           <div id={consolePanelId} hidden={mobileTab !== "console"} style={{ height: "100%" }}>
             {consolePane}
@@ -169,7 +178,7 @@ export function JsPlayground() {
     <div class="app" style={{ display: "flex", flexDirection: "column", height: "100%" }}>
       {!isEmbed && <Toolbar />}
       <SplitPane
-        left={<Editor navigation={navigation} onRun={run} onStop={stop} />}
+        left={editorPane}
         right={consolePane}
       />
       {!isEmbed && <StatusBar />}

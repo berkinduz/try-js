@@ -156,26 +156,39 @@ button:disabled {
 .tryjs-brand {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
+  min-height: var(--control-height);
   color: var(--text-primary);
   font-size: var(--text-reading);
-  font-weight: 700;
+  font-weight: 750;
   letter-spacing: -0.035em;
   text-decoration: none;
   white-space: nowrap;
 }
 
-.tryjs-brand__mark {
-  display: grid;
-  width: var(--control-height);
-  height: var(--control-height);
-  place-items: end;
-  padding: var(--space-1);
-  border-radius: var(--radius-sm);
-  background: var(--accent);
-  color: var(--on-accent);
-  font: 800 var(--text-base)/var(--leading-none) var(--font-sans);
-  letter-spacing: -0.04em;
+.tryjs-brand:hover { color: var(--accent-ink); }
+
+:root:is([data-cursor-shape="block"], [data-cursor-shape="underline"]) .cm-editor .cm-cursor {
+  margin-left: 0;
+  width: 1ch;
+  font: var(--font-size) var(--editor-font);
+  border-left: 0;
+}
+
+:root[data-cursor-shape="block"] .cm-editor .cm-cursor {
+  border: 1px solid var(--accent-ink);
+  background: color-mix(in srgb, var(--accent-ink) 24%, transparent);
+}
+
+:root[data-cursor-shape="underline"] .cm-editor .cm-cursor {
+  border-bottom: 2px solid var(--accent-ink);
+}
+
+:root[data-cursor-blink="off"] .cm-editor.cm-focused > .cm-scroller > .cm-cursorLayer {
+  animation-iteration-count: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root .cm-editor.cm-focused > .cm-scroller > .cm-cursorLayer { animation-iteration-count: 0; }
 }
 
 .ui-button {

@@ -1,5 +1,5 @@
 import { useId, useLayoutEffect, useRef, useState } from "preact/hooks";
-import { capturePlayground, mode } from "../../state/editor";
+import { capturePlayground, code, mode } from "../../state/editor";
 import { selectedText } from "../../state/selection";
 import { generateEmbedCode, shareToClipboard } from "../../utils/share";
 import { downloadText } from "../../utils/download";
@@ -68,6 +68,17 @@ export function ShareMenu() {
     }
   };
 
+  const copyCode = async () => {
+    setOpen(false);
+    buttonRef.current?.focus();
+    try {
+      await navigator.clipboard.writeText(code.value);
+      showToast("Code copied.");
+    } catch {
+      showToast("Could not copy code. Select it in the editor and copy it manually.", "error", 4500);
+    }
+  };
+
   return <div class={`playground-share ${open ? "is-open" : ""}`} ref={wrapperRef}>
     <button type="button" ref={buttonRef} class="ui-button ui-button--quiet pane-action"
       title="Share" aria-label="Share" aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => setOpen(!open)}>
@@ -80,6 +91,7 @@ export function ShareMenu() {
       <button type="button" onClick={() => { void share("document"); }}>Copy link</button>
       {selection && <button type="button" onClick={() => { void share("selection"); }}>Copy selection link</button>}
       <button type="button" onClick={() => { void share("embed"); }}>Copy embed code</button>
+      {isScript && <button type="button" disabled={!code.value.trim()} onClick={() => { void copyCode(); }}>Copy code</button>}
       <button type="button" onClick={() => {
         setOpen(false);
         buttonRef.current?.focus();

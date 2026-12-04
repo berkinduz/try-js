@@ -38,10 +38,12 @@ async function contrast(locator: Locator, property = "color") {
 
 test("first-use text retains AA contrast across all six shipped themes", async ({ page }) => {
   await page.goto("/");
+  const settings = page.getByRole("button", { name: "Settings", exact: true });
+  await settings.click();
   const themes = page.getByRole("combobox", { name: "Syntax theme" });
   const text = [
     page.locator(".toolbar__logo--ts"),
-    page.locator(".editor-placeholder__quick-hint"),
+    page.locator(".editor-placeholder__intro"),
     page.locator(".console-empty__text"),
   ];
   for (const theme of ["one-dark", "one-light", "dracula", "github-light", "monokai", "solarized-dark"]) {
@@ -52,13 +54,16 @@ test("first-use text retains AA contrast across all six shipped themes", async (
     }
   }
   await page.reload();
+  await settings.click();
   await expect(themes).toHaveValue("solarized-dark");
 });
 
 test("the active mobile tab has readable text and a high-contrast marker in a light theme", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
   await page.getByRole("combobox", { name: "Syntax theme" }).selectOption("github-light");
+  await page.keyboard.press("Escape");
   const tab = page.locator(".mobile-tab.active");
   await expect.poll(() => contrast(tab)).toBeGreaterThanOrEqual(4.5);
   await expect.poll(() => contrast(tab, "border-bottom-color")).toBeGreaterThanOrEqual(3);
@@ -67,6 +72,7 @@ test("the active mobile tab has readable text and a high-contrast marker in a li
 test("editor syntax stays readable in both dark and light palettes", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("textbox").fill('// Readable comment\nconst message = "Hello";\nconsole.log(message, 42, /hello/);');
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
   const theme = page.getByRole("combobox", { name: "Syntax theme" });
   for (const value of ["one-dark", "one-light", "dracula", "github-light", "monokai", "solarized-dark"]) {
     await theme.selectOption(value);
@@ -100,14 +106,14 @@ test("axe checks editor language names, empty-state controls and theme contrast"
   }
 });
 
-test("reduced motion reveals the support label without a size transition", async ({ page }) => {
+test("Help keeps the external support link reachable with reduced motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
+  await page.getByRole("button", { name: "Help", exact: true }).click();
   const support = page.getByRole("link", { name: "Buy Me a Coffee" });
-  const label = support.locator(".toolbar__bmc-text");
-  await expect(label).toHaveCSS("transition-duration", "0s");
-  await support.hover();
-  expect((await label.boundingBox())?.width).toBeGreaterThan(60);
+  await expect(support).toBeVisible();
+  await expect(support).toHaveAttribute("href", "https://buymeacoffee.com/berkinduz");
+  await expect(support).toHaveCSS("transition-duration", "0s");
 });
 
 test("the separator resizes from the keyboard, clamps both panes and keeps the saved ratio", async ({ page }) => {

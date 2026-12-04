@@ -25,12 +25,13 @@
   gap: var(--space-1);
 }
 .startup__modes span {
-  padding: var(--space-1) var(--space-2-5);
-  font: 800 var(--text-base)/var(--leading-none) var(--font-mono);
+  padding: var(--space-1) var(--space-2);
+  font: 550 var(--text-ui)/var(--leading-none) var(--font-sans);
   color: var(--text-muted);
 }
+.startup__modes .tryjs-brand { margin-inline-end: var(--space-2); }
 .startup__tools {
-  gap: var(--space-4);
+  gap: var(--space-2);
 }
 .startup__tools i {
   width: 24px;
@@ -102,7 +103,6 @@
 }
 .startup__footer i:last-child {
   margin-left: auto;
-  width: 84px;
 }
 .startup__error,
 .startup__noscript {
@@ -142,16 +142,6 @@
 }
 .startup__noscript a {
   color: var(--text-primary);
-}
-@media (max-width: 820px) {
-  .startup__toolbar {
-    height: 52px;
-  }
-}
-@media (max-width: 768px) {
-  .startup__footer {
-    height: 58px;
-  }
 }
 @media (max-width: 767px) {
   .startup__mobile-tabs {

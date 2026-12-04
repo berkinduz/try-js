@@ -24,12 +24,14 @@ export function PlaygroundLoading({ path, failed = false, preview = path === "/w
         {!embed && (
           <header class="startup__toolbar">
             <div class="startup__modes">
+              <strong class="tryjs-brand">TryJS</strong>
               <span>JS</span>
               <span>TS</span>
               <span>Web</span>
               <span>React</span>
             </div>
             <div class="startup__tools">
+              <i />
               <i />
               <i />
             </div>

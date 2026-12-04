@@ -1,11 +1,13 @@
 import { Compartment, EditorState } from "@codemirror/state";
 import type { Extension } from "@codemirror/state";
+import { effect } from "@preact/signals";
 import { javascript } from "@codemirror/lang-javascript";
 import {
   autocompletion,
   acceptCompletion,
   closeBrackets,
   closeBracketsKeymap,
+  completionKeymap,
 } from "@codemirror/autocomplete";
 import {
   defaultKeymap,
@@ -43,6 +45,7 @@ import { tsHoverTooltip } from "./hover";
 import { importQuickFixLinter } from "./import-quick-fixes";
 import { optionalVim } from "./vim";
 import { formatLanguage, formattingExtensions } from "./formatting";
+import { automaticSuggestions } from "../../state/settings";
 
 type ScriptLanguage = Language | "jsx";
 type MarkupLanguage = { language: "html" | "css"; syntax: Extension; label?: string };
@@ -50,6 +53,8 @@ export type EditorDialect = ScriptLanguage | MarkupLanguage;
 
 export const languageCompartment = new Compartment();
 export const themeCompartment = new Compartment();
+const completionCompartment = new Compartment();
+const suggestionKeys = completionKeymap.filter(binding => binding.key !== "Enter");
 
 const EDITOR_LABELS: Record<ScriptLanguage | MarkupLanguage["language"], string> = {
   javascript: "JavaScript code editor",
@@ -102,6 +107,32 @@ const keyboardScroll = ViewPlugin.define(view => {
   };
 });
 
+function editorCompletions(automatic: boolean): Extension {
+  return autocompletion({
+    activateOnTyping: automatic,
+    defaultKeymap: false,
+    filterStrict: true,
+    maxRenderedOptions: 9,
+    optionClass: completion => completion.type === "snippet" ? "cm-completion-snippet" : "",
+  });
+}
+
+const syncCompletionPreference = ViewPlugin.define(view => {
+  let current = automaticSuggestions.peek();
+  let destroyed = false;
+  const stop = effect(() => {
+    const next = automaticSuggestions.value;
+    if (next === current) return;
+    current = next;
+    queueMicrotask(() => {
+      if (!destroyed && current === next) {
+        view.dispatch({ effects: completionCompartment.reconfigure(editorCompletions(next)) });
+      }
+    });
+  });
+  return { destroy() { destroyed = true; stop(); } };
+});
+
 export function createExtensions(
   dialect: EditorDialect,
   uiTheme: UiTheme,
@@ -137,22 +168,8 @@ export function createExtensions(
     indentOnInput(),
     bracketMatching(),
     closeBrackets(),
-    autocompletion({
-      activateOnTyping: true,
-      maxRenderedOptions: 9,
-      icons: true,
-      defaultKeymap: true,
-      optionClass: (completion: { type?: string }) => {
-        if (completion.type === "snippet") return "cm-completion-snippet";
-        if (completion.type === "function" || completion.type === "method")
-          return "cm-completion-function";
-        if (completion.type === "keyword") return "cm-completion-keyword";
-        if (completion.type === "type" || completion.type === "class")
-          return "cm-completion-type";
-        if (completion.type === "property") return "cm-completion-property";
-        return "";
-      },
-    }),
+    completionCompartment.of(editorCompletions(automaticSuggestions.peek())),
+    syncCompletionPreference,
     rectangularSelection(),
     crosshairCursor(),
     highlightActiveLine(),
@@ -161,6 +178,7 @@ export function createExtensions(
     keymap.of([
       // Accept completion on Tab (before indentWithTab so it takes priority)
       { key: "Tab", run: acceptCompletion },
+      ...suggestionKeys,
       ...closeBracketsKeymap,
       ...defaultKeymap,
       ...searchKeymap,

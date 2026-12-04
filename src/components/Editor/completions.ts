@@ -16,6 +16,8 @@ import type {
   CompletionSource,
 } from "@codemirror/autocomplete";
 import { snippetCompletion } from "@codemirror/autocomplete";
+import { completionPath } from "@codemirror/lang-javascript";
+import { syntaxTree } from "@codemirror/language";
 import { tsCompletionSource } from "../../sandbox/ts-completions";
 
 // ---------------------------------------------------------------------------
@@ -760,11 +762,11 @@ function membersToCompletions(members: MemberInfo[], from: number): CompletionRe
  */
 function dotAccessCompletion(ctx: CompletionContext): CompletionResult | null {
   // Match `identifier.` optionally followed by a partial member name
-  const word = ctx.matchBefore(/(\w+)\.\w*$/);
-  if (!word) return null;
+  const word = ctx.matchBefore(/[\w$]+\??\.[\w$]*$/);
+  if (!word || completionPath(ctx)?.path.length !== 1) return null;
 
   const dotIdx = word.text.indexOf(".");
-  const objName = word.text.slice(0, dotIdx);
+  const objName = word.text.slice(0, dotIdx).replace(/\?$/, "");
   const from = word.from + dotIdx + 1;
 
   // Check known global objects
@@ -813,8 +815,10 @@ function escapeRegex(str: string): string {
 // ---------------------------------------------------------------------------
 
 function npmImportCompletion(ctx: CompletionContext): CompletionResult | null {
+  const node = syntaxTree(ctx.state).resolveInner(ctx.pos, -1);
+  if (node.name !== "String" || node.parent?.name !== "ImportDeclaration") return null;
   // Match: import ... from "partial  or  import "partial
-  const match = ctx.matchBefore(/(?:from\s+|import\s+)['"][\w@./-]*/);
+  const match = ctx.matchBefore(/\b(?:from|import)\s+['"][\w@./-]*$/);
   if (!match) return null;
 
   const quoteIdx = match.text.search(/['"]/);
@@ -857,12 +861,17 @@ function jsxAttributeCompletion(ctx: CompletionContext): CompletionResult | null
 // Snippet source
 // ---------------------------------------------------------------------------
 
+function expressionWord(ctx: CompletionContext) {
+  const path = completionPath(ctx);
+  return path && !path.path.length ? ctx.matchBefore(/[\w$]+$/) : null;
+}
+
 function snippetSource(
   isTypeScript: boolean,
   isJsx: boolean,
 ): (ctx: CompletionContext) => CompletionResult | null {
   return (ctx: CompletionContext) => {
-    const word = ctx.matchBefore(/\w+/);
+    const word = expressionWord(ctx);
     if (!word || word.from === word.to) return null;
 
     let options = [...SNIPPETS];
@@ -882,7 +891,7 @@ function snippetSource(
 // ---------------------------------------------------------------------------
 
 function reactHooksSource(ctx: CompletionContext): CompletionResult | null {
-  const word = ctx.matchBefore(/\w+/);
+  const word = expressionWord(ctx);
   if (!word || word.from === word.to) return null;
 
   return {
@@ -950,12 +959,8 @@ const GLOBAL_IDENTIFIERS: Completion[] = [
 ];
 
 function globalIdentifierSource(ctx: CompletionContext): CompletionResult | null {
-  const word = ctx.matchBefore(/\w+/);
+  const word = expressionWord(ctx);
   if (!word || word.from === word.to) return null;
-
-  // Don't show global identifiers after a dot (that's handled by dotAccessCompletion)
-  const charBefore = word.from > 0 ? ctx.state.doc.sliceString(word.from - 1, word.from) : "";
-  if (charBefore === ".") return null;
 
   return {
     from: word.from,
@@ -970,23 +975,41 @@ function globalIdentifierSource(ctx: CompletionContext): CompletionResult | null
 
 type CompletionMode = "javascript" | "typescript" | "jsx";
 
+const textNodes = new Set(["LineComment", "BlockComment", "String", "TemplateString", "RegExp", "JSXText", "JSXAttributeValue"]);
+
+function isCodePosition(ctx: CompletionContext): boolean {
+  let node = syntaxTree(ctx.state).resolveInner(ctx.pos, -1);
+  for (;;) {
+    if (node.name === "Interpolation" || node.name === "JSXEscape") return true;
+    if (textNodes.has(node.name)) return false;
+    if (!node.parent) return true;
+    node = node.parent;
+  }
+}
+
 export function getCompletionSources(mode: CompletionMode): CompletionSource[] {
   const isTs = mode === "typescript";
   const isJsx = mode === "jsx";
 
-  const sources = [
+  const codeSources = [
     dotAccessCompletion,
-    npmImportCompletion,
     snippetSource(isTs, isJsx),
     globalIdentifierSource,
   ];
 
   if (isJsx) {
-    sources.push(jsxAttributeCompletion);
-    sources.push(reactHooksSource);
+    codeSources.push(jsxAttributeCompletion, reactHooksSource);
   }
+  const sources = [npmImportCompletion, ...codeSources.map(source =>
+    (context: CompletionContext) => isCodePosition(context) ? source(context) : null,
+  )];
 
   const compilerSource: CompletionSource = async context => {
+    if (!isCodePosition(context)) return null;
+    // Reserve the worker for member access, manual requests, and typed identifiers.
+    const member = context.matchBefore(/\.[\w$]*$/);
+    const prefix = expressionWord(context)?.text ?? "";
+    if (!context.explicit && !member && prefix.length < (isTs ? 2 : 3)) return null;
     const result = await tsCompletionSource(context, isJsx);
     if (!result) return null;
 

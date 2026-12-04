@@ -1,6 +1,6 @@
 import type { JSX } from "preact";
 import { language, mode, navigatePlayground } from "../../state/editor";
-import { ToolbarLinks } from "./ToolbarLinks";
+import { Settings } from "./Settings";
 import { PlaygroundActions, PlaygroundContext } from "../Playgrounds/PlaygroundActions";
 import { Brand } from "../Brand/Brand";
 import { openGallery } from "../Gallery/gallery-state";
@@ -37,10 +37,13 @@ export function Toolbar() {
       </div>
       <div class="toolbar__utilities">
         <button type="button" class="ui-button ui-button--quiet toolbar__examples" aria-label="Browse examples" aria-haspopup="dialog" onClick={openGallery}>
-          Examples
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 6v14M3 4h4c2 0 3.5.8 5 2 1.5-1.2 3-2 5-2h4v13h-4c-2 0-3.5.8-5 2-1.5-1.2-3-2-5-2H3z" />
+          </svg>
+          <span>Examples</span>
         </button>
         <PlaygroundActions />
-        <ToolbarLinks />
+        <Settings />
       </div>
     </header>
     <PlaygroundContext />

@@ -1,10 +1,8 @@
 import { useLayoutEffect, useId, useRef, useState } from "preact/hooks";
 import { executionTime, isRunning } from "../../state/console";
-import { syntaxTheme, setSyntaxTheme, mode } from "../../state/editor";
-import { editorFont, setEditorFont, EDITOR_FONTS, vimEnabled, setVimEnabled } from "../../state/settings";
-import type { EditorFontId } from "../../state/settings";
-import { SYNTAX_THEMES, type SyntaxThemeId } from "../../data/themes";
-import { openGallery } from "../Gallery/gallery-state";
+import { mode } from "../../state/editor";
+import { autoRunEnabled } from "../../state/settings";
+import { trackSupportClick } from "../../utils/analytics";
 import { formatShortcutLabel } from "../Editor/formatting";
 import { modifierLabel } from "../../hooks/useKeyboard";
 import { UsageFeedback } from "./UsageFeedback";
@@ -17,6 +15,7 @@ export function StatusBar() {
   const helpRef = useRef<HTMLButtonElement>(null);
   const shortcutsRef = useRef<HTMLButtonElement>(null);
   const isScript = mode.value === "js";
+  const automatic = autoRunEnabled.value;
   const time = executionTime.value;
   const elapsed = isScript && !isRunning.value && time !== null
     ? time < 1 ? "<1 ms" : `${Math.round(time)} ms` : "";
@@ -25,6 +24,8 @@ export function StatusBar() {
     [`${modifierLabel}+L`, "Clear console"],
     [`${modifierLabel}+S`, "Save playground"],
     [formatShortcutLabel, "Format code"],
+    ["Ctrl+Space", "Show suggestions"],
+    ["Tab", "Accept a suggestion"],
     ["Esc, then Tab", "Leave editor"],
   ];
 
@@ -50,7 +51,7 @@ export function StatusBar() {
     };
   }, [panel]);
 
-  return <footer class="statusbar" aria-label="Workspace settings">
+  return <footer class="statusbar" aria-label="Workspace status and help">
     <div class="statusbar__left">
       <div class="statusbar__disclosure">
         <button type="button" ref={helpRef} class="statusbar__control statusbar__help-btn"
@@ -59,13 +60,19 @@ export function StatusBar() {
         {panel === "help" && <section id={helpId} class="statusbar__panel" aria-label="Quick guide">
           <strong>Quick guide</strong>
           <ul>
-            <li>Type or paste code. The console or preview updates automatically.</li>
+            <li>{isScript && !automatic ? "Choose Run or use the run shortcut to execute your code." : "Type or paste code. The console or preview updates automatically."}</li>
             <li>Press Escape, then Tab to move focus out of the editor.</li>
             <li>Use a package name in an import to try a browser-compatible npm package.</li>
             <li><b>My playgrounds</b> stores named copies in this browser. Use JSON to keep a backup.</li>
             <li><b>Share</b> copies a link, embed code, or downloads the current playground.</li>
           </ul>
-          <a href="/features">Explore all features →</a>
+          <nav class="statusbar__help-links" aria-label="TryJS resources">
+            <a href="/features">Features</a>
+            <a href="/snippets">Example library</a>
+            <a href="https://github.com/berkinduz/try-js" target="_blank" rel="noopener noreferrer">GitHub repository</a>
+            <a href="https://buymeacoffee.com/berkinduz" target="_blank" rel="noopener noreferrer"
+              onClick={() => trackSupportClick("toolbar")}>Buy Me a Coffee</a>
+          </nav>
         </section>}
       </div>
       <div class="statusbar__disclosure">
@@ -82,34 +89,11 @@ export function StatusBar() {
           </dl>
         </section>}
       </div>
-      <button type="button" class="statusbar__control statusbar__mobile-examples"
-        aria-label="Browse examples" aria-haspopup="dialog" onClick={openGallery}>Examples</button>
       <UsageFeedback />
     </div>
-    <div class="statusbar__right">
-      {isScript && <span class="statusbar__elapsed" aria-label={elapsed ? `Execution time ${elapsed}` : undefined}>{elapsed}</span>}
-      <div class="statusbar__appearance">
-        <button type="button" class="statusbar__control statusbar__vim-btn"
-          aria-label="Vim mode" aria-pressed={vimEnabled.value}
-          title={vimEnabled.value ? "Vim is on. Press i to edit, Escape for normal mode." : "Use Vim keybindings"}
-          onClick={() => setVimEnabled(!vimEnabled.value)}>Vim</button>
-        <label class="statusbar__setting"><span>Font</span>
-          <select class="statusbar__select" value={editorFont.value} title="Editor font" aria-label="Editor font"
-            onChange={event => setEditorFont(event.currentTarget.value as EditorFontId)}>
-            {EDITOR_FONTS.map(font => <option key={font.id} value={font.id}>{font.label}</option>)}
-          </select>
-        </label>
-        <label class="statusbar__setting"><span>Theme</span>
-          <select class="statusbar__select" value={syntaxTheme.value} title="Syntax theme" aria-label="Syntax theme"
-            onChange={event => setSyntaxTheme(event.currentTarget.value as SyntaxThemeId)}>
-            {(["light", "dark"] as const).map(uiMode => <optgroup key={uiMode} label={uiMode === "light" ? "Light" : "Dark"}>
-              {SYNTAX_THEMES.filter(theme => theme.mode === uiMode).map(theme =>
-                <option key={theme.id} value={theme.id}>{theme.label}</option>
-              )}
-            </optgroup>)}
-          </select>
-        </label>
-      </div>
-    </div>
+    {isScript && <div class="statusbar__right">
+      <span>{automatic ? "Auto-run" : "Manual run"}</span>
+      {elapsed && <span class="statusbar__elapsed" aria-label={`Execution time ${elapsed}`}>{elapsed}</span>}
+    </div>}
   </footer>;
 }
