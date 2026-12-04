@@ -23,7 +23,7 @@ export function usePlaygroundDialog(kind: PlaygroundDialog["kind"] | undefined) 
     return () => {
       if (!restoreFocusRef.current) return;
       const previous = previousFocusRef.current;
-      if (previous?.isConnected && !previous.matches(":disabled")) previous.focus();
+      if (previous?.isConnected && previous !== document.body && !previous.matches(":disabled")) previous.focus();
       else document.getElementById("playground-library")?.focus();
     };
   }, [isOpen]);

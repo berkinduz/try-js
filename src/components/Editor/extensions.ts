@@ -20,6 +20,7 @@ import {
   foldGutter,
   foldKeymap,
   indentOnInput,
+  indentUnit,
 } from "@codemirror/language";
 import { lintKeymap } from "@codemirror/lint";
 import { highlightSelectionMatches, searchKeymap } from "@codemirror/search";
@@ -45,7 +46,7 @@ import { tsHoverTooltip } from "./hover";
 import { importQuickFixLinter } from "./import-quick-fixes";
 import { optionalVim } from "./vim";
 import { formatLanguage, formattingExtensions } from "./formatting";
-import { automaticSuggestions } from "../../state/settings";
+import { automaticSuggestions, lineWrapping, tabSize } from "../../state/settings";
 import { diagnosticExtensions } from "./diagnostics";
 
 type ScriptLanguage = Language | "jsx";
@@ -54,7 +55,7 @@ export type EditorDialect = ScriptLanguage | MarkupLanguage;
 
 export const languageCompartment = new Compartment();
 export const themeCompartment = new Compartment();
-const completionCompartment = new Compartment();
+const preferencesCompartment = new Compartment();
 const suggestionKeys = completionKeymap.filter(binding => binding.key !== "Enter");
 
 const EDITOR_LABELS: Record<ScriptLanguage | MarkupLanguage["language"], string> = {
@@ -119,20 +120,28 @@ function editorCompletions(automatic: boolean): Extension {
   });
 }
 
-const syncCompletionPreference = ViewPlugin.define(view => {
-  let current = automaticSuggestions.peek();
-  let destroyed = false;
+function editorPreferences(automatic: boolean, columns: number, wrap: boolean): Extension[] {
+  return [
+    editorCompletions(automatic),
+    EditorState.tabSize.of(columns),
+    indentUnit.of(" ".repeat(columns)),
+    wrap ? EditorView.lineWrapping : [],
+  ];
+}
+
+const syncEditorPreferences = ViewPlugin.define(view => {
+  let generation = 0;
   const stop = effect(() => {
-    const next = automaticSuggestions.value;
-    if (next === current) return;
-    current = next;
+    const next = editorPreferences(automaticSuggestions.value, tabSize.value, lineWrapping.value);
+    const revision = ++generation;
+    if (revision === 1) return;
     queueMicrotask(() => {
-      if (!destroyed && current === next) {
-        view.dispatch({ effects: completionCompartment.reconfigure(editorCompletions(next)) });
+      if (revision === generation) {
+        view.dispatch({ effects: preferencesCompartment.reconfigure(next) });
       }
     });
   });
-  return { destroy() { destroyed = true; stop(); } };
+  return { destroy() { ++generation; stop(); } };
 });
 
 export function createExtensions(
@@ -171,8 +180,8 @@ export function createExtensions(
     indentOnInput(),
     bracketMatching(),
     closeBrackets(),
-    completionCompartment.of(editorCompletions(automaticSuggestions.peek())),
-    syncCompletionPreference,
+    preferencesCompartment.of(editorPreferences(automaticSuggestions.peek(), tabSize.peek(), lineWrapping.peek())),
+    syncEditorPreferences,
     rectangularSelection(),
     crosshairCursor(),
     highlightActiveLine(),

@@ -50,8 +50,8 @@
 
 .editor-container .cm-scroller {
   overflow: auto;
-  font-family: var(--font-mono);
-  font-size: var(--font-size);
+  font-family: var(--editor-font);
+  font-size: var(--editor-font-size);
   line-height: var(--leading-code);
 }
 

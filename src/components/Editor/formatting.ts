@@ -59,7 +59,7 @@ export async function formatEditor(view: EditorView): Promise<void> {
   formatting.value = true;
   try {
     const positions = state.selection.ranges.flatMap((range) => [range.anchor, range.head]);
-    const result = await formatCode(source, lang, positions);
+    const result = await formatCode(source, lang, positions, state.tabSize);
     if (!isCurrent()) { skipped(); return; }
     if (result.formatted === source) { showToast("Code is already formatted."); return; }
     const scrollTop = view.scrollDOM.scrollTop;

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "preact/hooks";
+import { useEffect, useState } from "preact/hooks";
 import {
   filterExamples,
   GOALS,
@@ -28,8 +28,11 @@ function readListFilters(): ExampleFilters {
   };
 }
 
-export function useExampleSearch({ persistInUrl = false } = {}) {
-  const [filters, setFilters] = useState(() => persistInUrl ? readListFilters() : defaultFilters);
+export function useExampleSearch({ persistInUrl = false, initialTechnology = "All" }: {
+  persistInUrl?: boolean;
+  initialTechnology?: ExampleTechnology;
+} = {}) {
+  const [filters, setFilters] = useState(() => persistInUrl ? readListFilters() : { ...defaultFilters, technology: initialTechnology });
 
   useEffect(() => {
     if (!persistInUrl) return;
@@ -65,20 +68,18 @@ export function useExampleSearch({ persistInUrl = false } = {}) {
 export function ExampleSearch({
   search,
   compact = false,
-  autoFocus = false,
 }: {
   search: ReturnType<typeof useExampleSearch>;
   compact?: boolean;
-  autoFocus?: boolean;
 }) {
-  const inputRef = useRef<HTMLInputElement>(null);
   const [interactive, setInteractive] = useState(false);
-  useEffect(() => {
-    setInteractive(true);
-  }, []);
-  useEffect(() => {
-    if (interactive && autoFocus) inputRef.current?.focus();
-  }, [interactive, autoFocus]);
+  useEffect(() => setInteractive(true), []);
+  const enabled = compact || interactive;
+
+  function chooseGoal(value: ExampleGoal) {
+    search.setGoal(value);
+    trackEvent("examples_filter_used", { filter: "goal", value });
+  }
   return (
     <div
       class={`examples-filters ${compact ? "examples-filters--compact" : ""}`}
@@ -98,9 +99,8 @@ export function ExampleSearch({
         </svg>
         <span class="sr-only">Search examples</span>
         <input
-          ref={inputRef}
           type="search"
-          disabled={!interactive}
+          disabled={!enabled}
           value={search.query}
           placeholder="Search by task, package or technology…"
           onInput={(event) => search.setQuery(event.currentTarget.value)}
@@ -112,7 +112,7 @@ export function ExampleSearch({
           <button
             key={value}
             type="button"
-            disabled={!interactive}
+            disabled={!enabled}
             aria-pressed={search.technology === value}
             onClick={() => {
               search.setTechnology(value);
@@ -126,17 +126,18 @@ export function ExampleSearch({
           </button>
         ))}
       </fieldset>
+      {compact && <fieldset class="examples-filter-row gallery-goals">
+        <legend class="sr-only">Goal</legend>
+        {GOALS.map(({ value, label }) => <button key={value} type="button" aria-pressed={search.goal === value}
+          onClick={() => chooseGoal(value)}>{label}</button>)}
+      </fieldset>}
       <div class="examples-filter-bottom">
-        <label class="examples-goal">
+        {!compact && <label class="examples-goal">
           Goal
           <select
-            disabled={!interactive}
+            disabled={!enabled}
             value={search.goal}
-            onChange={(event) => {
-              const value = event.currentTarget.value as ExampleGoal;
-              search.setGoal(value);
-              trackEvent("examples_filter_used", { filter: "goal", value });
-            }}
+            onChange={(event) => chooseGoal(event.currentTarget.value as ExampleGoal)}
           >
             {GOALS.map((goal) => (
               <option key={goal.value} value={goal.value}>
@@ -144,7 +145,7 @@ export function ExampleSearch({
               </option>
             ))}
           </select>
-        </label>
+        </label>}
         <span class="examples-result-count" role="status">
           {search.results.length}{" "}
           {search.results.length === 1 ? "example" : "examples"}

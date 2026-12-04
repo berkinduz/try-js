@@ -10,6 +10,12 @@ export function output(page: Page) {
   return page.locator(".console-list");
 }
 
+export async function chooseSetting(page: Page, name: string, value: string) {
+  const settings = page.getByRole("dialog", { name: "Settings", exact: true });
+  await settings.getByRole("combobox", { name, exact: true }).click();
+  await settings.getByRole("option", { name: value, exact: true }).click();
+}
+
 export async function blockExternalRequests(context: BrowserContext) {
   await context.route("https://**/*", (route) => route.abort());
 }

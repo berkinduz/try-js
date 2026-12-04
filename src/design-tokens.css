@@ -6,6 +6,7 @@
     sans-serif;
   --font-size: var(--text-base);
   --editor-font: "Geist Mono", monospace;
+  --editor-font-size: var(--text-base);
 
   --radius: var(--radius-control);
   --radius-sm: 0.25rem;

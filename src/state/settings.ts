@@ -1,10 +1,31 @@
-import { signal } from "@preact/signals";
+import { batch, effect, signal } from "@preact/signals";
+import { SYNTAX_THEMES, type SyntaxThemeId } from "../data/themes";
 import { AUTO_RUN_DELAY, DEFAULT_SPLIT_RATIO } from "../utils/constants";
 import { trackEvent } from "../utils/analytics";
 import { readLocal, writeLocal } from "../utils/storage";
+import { setInterfaceTheme } from "./interface-theme";
+
+export { interfaceTheme, setInterfaceTheme } from "./interface-theme";
+export type { InterfaceTheme } from "../data/themes";
 
 export type EditorFontId = "geist-mono" | "fira-code" | "jetbrains-mono";
 export type CursorShape = "line" | "block" | "underline";
+export type EditorTabSize = 2 | 4;
+
+const defaults = {
+  autoRunEnabled: true,
+  clearConsoleOnRun: true,
+  automaticSuggestions: true,
+  editorFont: "geist-mono",
+  editorFontSize: 14,
+  lineWrapping: false,
+  tabSize: 2,
+  vimEnabled: false,
+  cursorShape: "line",
+  cursorBlink: true,
+  syntaxTheme: "one-dark",
+  interfaceTheme: "system",
+} as const;
 
 export const EDITOR_FONTS: { id: EditorFontId; label: string; fontFamily: string }[] = [
   { id: "geist-mono", label: "Geist Mono", fontFamily: '"Geist Mono", monospace' },
@@ -31,19 +52,32 @@ function loadEditorFont(): EditorFontId {
   let stored = readLocal("jspark:editorFont");
   try { stored = JSON.parse(stored ?? "null") ?? stored; } catch { /* Legacy unquoted font IDs. */ }
   if (stored && validEditorFontIds.has(stored as EditorFontId)) return stored as EditorFontId;
-  return "geist-mono";
+  return defaults.editorFont;
+}
+
+function loadSyntaxTheme(): SyntaxThemeId {
+  const stored = readLocal("jspark:syntaxTheme");
+  return SYNTAX_THEMES.find((option) => option.id === stored)?.id ?? defaults.syntaxTheme;
+}
+
+function fontSizePreference(size: number): number {
+  return Number.isInteger(size) && size >= 12 && size <= 18 ? size : defaults.editorFontSize;
 }
 
 export const autoRunDelay = signal<number>(loadSetting("autoRunDelay", AUTO_RUN_DELAY));
-export const autoRunEnabled = signal(loadSetting<boolean>("autoRunEnabled", true) !== false);
-export const clearConsoleOnRun = signal(loadSetting<boolean>("clearConsoleOnRun", true) !== false);
-export const automaticSuggestions = signal(loadSetting<boolean>("automaticSuggestions", true) !== false);
+export const autoRunEnabled = signal(loadSetting<boolean>("autoRunEnabled", defaults.autoRunEnabled) !== false);
+export const clearConsoleOnRun = signal(loadSetting<boolean>("clearConsoleOnRun", defaults.clearConsoleOnRun) !== false);
+export const automaticSuggestions = signal(loadSetting<boolean>("automaticSuggestions", defaults.automaticSuggestions) !== false);
 export const splitRatio = signal<number>(loadSetting("splitRatio", DEFAULT_SPLIT_RATIO));
 export const editorFont = signal<EditorFontId>(loadEditorFont());
-export const vimEnabled = signal(loadSetting<boolean>("vimEnabled", false) === true);
-const storedCursor = loadSetting<CursorShape>("cursorShape", "line");
-export const cursorShape = signal<CursorShape>(storedCursor === "block" || storedCursor === "underline" ? storedCursor : "line");
-export const cursorBlink = signal(loadSetting<boolean>("cursorBlink", true) !== false);
+export const editorFontSize = signal(fontSizePreference(loadSetting<number>("editorFontSize", defaults.editorFontSize)));
+export const lineWrapping = signal(loadSetting<boolean>("lineWrapping", defaults.lineWrapping) === true);
+export const tabSize = signal<EditorTabSize>(loadSetting<number>("tabSize", defaults.tabSize) === 4 ? 4 : defaults.tabSize);
+export const vimEnabled = signal(loadSetting<boolean>("vimEnabled", defaults.vimEnabled) === true);
+const storedCursor = loadSetting<CursorShape>("cursorShape", defaults.cursorShape);
+export const cursorShape = signal<CursorShape>(storedCursor === "block" || storedCursor === "underline" ? storedCursor : defaults.cursorShape);
+export const cursorBlink = signal(loadSetting<boolean>("cursorBlink", defaults.cursorBlink) !== false);
+export const syntaxTheme = signal<SyntaxThemeId>(loadSyntaxTheme());
 
 export function setAutoRunEnabled(enabled: boolean) {
   autoRunEnabled.value = enabled;
@@ -63,13 +97,11 @@ export function setAutomaticSuggestions(enabled: boolean) {
 export function setCursorShape(shape: CursorShape) {
   cursorShape.value = shape;
   saveSetting("cursorShape", shape);
-  applyCursorPreferences();
 }
 
 export function setCursorBlink(enabled: boolean) {
   cursorBlink.value = enabled;
   saveSetting("cursorBlink", enabled);
-  applyCursorPreferences();
 }
 
 export function setVimEnabled(enabled: boolean) {
@@ -78,19 +110,36 @@ export function setVimEnabled(enabled: boolean) {
   trackEvent("editor_keymap_change", { keymap: enabled ? "vim" : "standard" });
 }
 
-function applyEditorFontToDocument() {
-  const font = EDITOR_FONTS.find((f) => f.id === editorFont.value);
-  if (font) document.documentElement.style.setProperty("--editor-font", font.fontFamily);
+export function setEditorFontSize(size: number) {
+  editorFontSize.value = fontSizePreference(size);
+  saveSetting("editorFontSize", editorFontSize.value);
 }
 
-function applyCursorPreferences() {
-  document.documentElement.dataset.cursorShape = cursorShape.value;
-  document.documentElement.dataset.cursorBlink = cursorBlink.value ? "on" : "off";
+export function setLineWrapping(enabled: boolean) {
+  lineWrapping.value = enabled;
+  saveSetting("lineWrapping", enabled);
+}
+
+export function setTabSize(size: EditorTabSize) {
+  tabSize.value = size;
+  saveSetting("tabSize", size);
+}
+
+export function setSyntaxTheme(id: SyntaxThemeId) {
+  trackEvent("theme_change", { theme: id });
+  syntaxTheme.value = id;
+  writeLocal("jspark:syntaxTheme", id);
 }
 
 if (typeof document !== "undefined") {
-  applyEditorFontToDocument();
-  applyCursorPreferences();
+  effect(() => {
+    const { dataset, style } = document.documentElement;
+    const font = EDITOR_FONTS.find((option) => option.id === editorFont.value);
+    if (font) style.setProperty("--editor-font", font.fontFamily);
+    style.setProperty("--editor-font-size", `${editorFontSize.value}px`);
+    dataset.cursorShape = cursorShape.value;
+    dataset.cursorBlink = cursorBlink.value ? "on" : "off";
+  });
 }
 
 export function setSplitRatio(val: number) {
@@ -102,6 +151,21 @@ export function setEditorFont(id: EditorFontId) {
   trackEvent("font_change", { font: id });
   editorFont.value = id;
   writeLocal("jspark:editorFont", id);
-  const font = EDITOR_FONTS.find((f) => f.id === id);
-  if (font) document.documentElement.style.setProperty("--editor-font", font.fontFamily);
+}
+
+export function resetSettings() {
+  batch(() => {
+    setInterfaceTheme(defaults.interfaceTheme);
+    setSyntaxTheme(defaults.syntaxTheme);
+    setEditorFont(defaults.editorFont);
+    setEditorFontSize(defaults.editorFontSize);
+    setCursorShape(defaults.cursorShape);
+    setCursorBlink(defaults.cursorBlink);
+    setLineWrapping(defaults.lineWrapping);
+    setTabSize(defaults.tabSize);
+    setVimEnabled(defaults.vimEnabled);
+    setAutomaticSuggestions(defaults.automaticSuggestions);
+    setAutoRunEnabled(defaults.autoRunEnabled);
+    setClearConsoleOnRun(defaults.clearConsoleOnRun);
+  });
 }

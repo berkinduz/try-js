@@ -26,7 +26,11 @@ function save() {
 export function PlaygroundActions() {
   useKeyboard([{ key: "s", mod: true, handler: save }]);
   return <button id="playground-library" type="button" class="ui-button ui-button--quiet playgrounds-trigger" title="My playgrounds"
-    onClick={() => playgroundDialog.value ? playgroundDialog.value = null : openLibrary()}
+    onClick={(event) => {
+      event.currentTarget.focus();
+      if (playgroundDialog.value) playgroundDialog.value = null;
+      else openLibrary();
+    }}
     aria-haspopup="dialog" aria-expanded={playgroundDialog.value !== null} aria-label="My playgrounds" aria-controls={playgroundDialog.value ? "playground-dialog" : undefined}>
     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10H3z" /></svg>
     <span>My playgrounds</span>
@@ -39,11 +43,11 @@ export function PlaygroundContext() {
   const dirty = hasUnsavedChanges.value;
   const conflict = savedElsewhere.value;
   const status = libraryError.value ? "Saved copy unavailable" : conflict ? "Saved copy changed or removed"
-    : dirty ? "Changes not saved" : "Saved in this browser";
+    : dirty ? "Changes not saved" : "";
   return <div class="playground-context" aria-label="Open playground">
     <div class="playground-identity">
       <span class="playground-identity__name" title={active.name}>{active.name}</span>
-      <span class={`playground-identity__status${dirty || conflict ? " is-unsaved" : ""}`} role="status">{status}</span>
+      {status && <span class="playground-identity__status" role="status">{status}</span>}
     </div>
     <div class="playground-context__actions">
       {(dirty || conflict) && <button type="button" class="ui-button ui-button--primary playgrounds-button" onClick={save}>

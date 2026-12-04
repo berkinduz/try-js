@@ -35,7 +35,7 @@ function loadPlugin(name: PluginName): Promise<Plugin> {
 }
 
 /** Load the standalone formatter and only the parsers used by this document. */
-export async function formatCode(source: string, language: FormatLanguage, positions: readonly number[]) {
+export async function formatCode(source: string, language: FormatLanguage, positions: readonly number[], tabWidth = 2) {
   const names: PluginName[] = language === "html" ? ["html"]
     : language === "css" ? ["postcss"]
     : [language === "typescript" ? "typescript" : "babel", "estree"];
@@ -54,6 +54,7 @@ export async function formatCode(source: string, language: FormatLanguage, posit
     parser: language === "javascript" || language === "jsx" ? "babel" : language,
     plugins: loadedPlugins,
     cursorOffset,
+    tabWidth,
     endOfLine: "lf",
     // HTML's script/style parsers are loaded above; unrelated tagged templates stay as written.
     embeddedLanguageFormatting: language === "html" ? "auto" : "off",

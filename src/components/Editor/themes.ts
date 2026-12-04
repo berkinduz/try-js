@@ -28,7 +28,7 @@ function baseEditorTheme(isDark: boolean) {
       },
       ".cm-content": {
         fontFamily: "var(--editor-font)",
-        fontSize: "var(--font-size)",
+        fontSize: "var(--editor-font-size)",
         padding: "var(--space-3) 0",
         caretColor: "var(--editor-fg)",
       },

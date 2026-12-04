@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import vm from "node:vm";
 import { readFileSync } from "node:fs";
 import { transform } from "sucrase";
-import { signal, computed, batch } from "@preact/signals";
+import { signal, computed, batch, effect } from "@preact/signals";
 import * as constants from "../../src/utils/constants.ts";
 import * as sharing from "../../src/utils/share.ts";
 import * as playground from "../../src/utils/playground.ts";
@@ -28,7 +28,7 @@ export function editorState(
   const location = { hash, pathname, search: "" };
   const listeners = new Map<string, ((event?: unknown) => void)[]>();
   const modules: Record<string, unknown> = {
-    "@preact/signals": { signal, computed, batch }, "../utils/constants.ts": constants,
+    "@preact/signals": { signal, computed, batch, effect }, "../utils/constants.ts": constants, "../utils/constants": constants,
     "../sandbox/type-checker": { preloadTypeScript() {} },
     "../data/themes": themes,
     "../utils/share": sharing, "../utils/playground": playground, "../utils/playground.ts": playground, "../utils/library": library,
@@ -45,7 +45,7 @@ export function editorState(
   } };
   const context = vm.createContext({
     window: browser, history, localStorage: storage, sessionStorage,
-    document: { documentElement: { setAttribute() {} } },
+    document: { documentElement: { dataset: {}, style: { setProperty() {} } } },
   });
   function loadModule(path: string) {
     const url = new URL(`../../src/${path}.ts`, import.meta.url);
@@ -56,6 +56,8 @@ export function editorState(
     return exports;
   }
   modules["../utils/storage"] = loadModule("utils/storage");
+  modules["./interface-theme"] = loadModule("state/interface-theme");
+  modules["./settings"] = loadModule("state/settings");
   modules["./editor-document"] = loadModule("state/editor-document");
   modules["./editor-persistence"] = loadModule("state/editor-persistence");
   const editor = loadModule("state/editor");

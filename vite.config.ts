@@ -1,6 +1,6 @@
 import { defineConfig } from "vite";
 import preact from "@preact/preset-vite";
-import { SYNTAX_THEMES } from "./src/data/themes";
+import { INTERFACE_THEME_KEY, SYSTEM_THEME_QUERY, storedInterfaceTheme } from "./src/data/themes";
 import { getRouteSeo } from "./src/data/route-seo";
 import { renderSeoHead } from "./src/utils/seo";
 
@@ -10,17 +10,16 @@ export default defineConfig({
     {
       name: "tryjs-seo",
       transformIndexHtml(html) {
-        const lightThemes = JSON.stringify(
-          SYNTAX_THEMES.filter((theme) => theme.mode === "light").map(
-            (theme) => theme.id,
-          ),
-        );
+        const themeBootstrap = `<script>(() => {
+          let saved;
+          try { saved = localStorage.getItem(${JSON.stringify(INTERFACE_THEME_KEY)}); } catch {}
+          const preference = (${storedInterfaceTheme.toString()})(saved);
+          document.documentElement.dataset.theme = preference === "system"
+            ? (matchMedia(${JSON.stringify(SYSTEM_THEME_QUERY)}).matches ? "dark" : "light")
+            : preference;
+        })();</script>`;
         return html
-          .replace(
-            "<!-- theme:bootstrap -->",
-            () =>
-              `<script>try { document.documentElement.setAttribute("data-theme", ${lightThemes}.includes(localStorage.getItem("jspark:syntaxTheme")) ? "light" : "dark"); } catch {}</script>`,
-          )
+          .replace("<!-- theme:bootstrap -->", () => themeBootstrap)
           .replace(
             /<!-- seo:start -->[\s\S]*?<!-- seo:end -->/,
             () =>

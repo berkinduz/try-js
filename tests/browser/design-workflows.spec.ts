@@ -65,7 +65,9 @@ test("the examples dialog makes the workspace inert and returns focus to its ope
   await expect(library.getByRole("searchbox")).toBeFocused();
   const react = page.getByRole("link", { name: "React", exact: true });
   await react.evaluate(element => (element as HTMLElement).focus());
-  await expect(library.getByRole("searchbox")).toBeFocused();
+  const search = library.getByRole("searchbox");
+  await expect(search).toBeFocused();
+  await search.fill("closures");
   await page.keyboard.press("Escape");
   await expect(library).toHaveCount(0);
   await expect(trigger).toBeFocused();
@@ -153,7 +155,7 @@ test("automatic completion offers relevant members and stays out of comments", a
 test("manual completion still works after automatic suggestions are turned off", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Settings", exact: true }).click();
-  await page.getByRole("checkbox", { name: "Automatic suggestions" }).uncheck();
+  await page.getByRole("switch", { name: "Automatic suggestions" }).uncheck();
   await page.keyboard.press("Escape");
 
   const code = editor(page);

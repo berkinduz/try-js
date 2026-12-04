@@ -49,6 +49,7 @@
 }
 
 .toolbar__short-label { display: none; }
+.toolbar__dirty-dot { width: var(--space-1); height: var(--space-1); margin-inline-start: var(--space-1); border-radius: var(--radius-pill); background: currentColor; }
 .toolbar__settings { width: var(--control-height); padding-inline: 0; }
 
 @media (max-width: 767px) {

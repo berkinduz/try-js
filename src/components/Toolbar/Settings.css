@@ -4,12 +4,7 @@
   width: min(23rem, calc(100vw - var(--space-8)));
   max-height: calc(100dvh - var(--toolbar-height) - var(--space-8));
   margin: 0;
-  padding: var(--space-4);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-panel);
-  background: var(--bg-primary);
-  box-shadow: var(--shadow-dialog);
-  color: var(--text-primary);
+  padding: var(--surface-padding);
   overflow: auto;
   overscroll-behavior: contain;
 }
@@ -22,7 +17,6 @@
 }
 
 .settings-panel__header { margin-bottom: var(--space-2); }
-.settings-panel__header h2 { font-size: var(--text-reading); font-weight: 650; }
 .settings-panel__close { width: var(--control-height); padding: 0; }
 
 .settings-panel__views {
@@ -37,43 +31,116 @@
   font-weight: 650;
 }
 
-.settings-panel fieldset { border: 0; margin: 0; min-width: 0; }
-.settings-panel fieldset + fieldset { margin-top: var(--space-4); }
-.settings-panel legend { padding: 0; margin-bottom: var(--space-1); color: var(--text-secondary); font-size: var(--text-sm); }
-
-.settings-panel__row {
-  min-height: var(--toolbar-height);
-  border-top: 1px solid var(--border-subtle);
-  font-size: var(--text-ui);
-  cursor: pointer;
+.settings-panel fieldset { border: 0; margin: 0; min-width: 0; padding: 0; }
+.settings-panel fieldset + fieldset { margin-top: var(--space-5); }
+.settings-panel legend {
+  padding: 0;
+  margin-bottom: var(--space-1-5);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  font-weight: 600;
 }
 
-.settings-panel__row select {
-  min-height: var(--control-height);
-  max-width: 48%;
+.settings-panel__row {
+  min-height: calc(var(--control-height) + var(--space-1));
+  font-size: var(--text-ui);
+}
+
+.settings-choice {
+  position: relative;
+  flex: 0 1 9.75rem;
+  min-width: 0;
+  max-width: 52%;
+}
+
+.settings-choice__button {
+  width: 100%;
+  justify-content: space-between;
   padding-inline: var(--space-2);
+  background: var(--bg-secondary);
+  text-align: start;
+}
+
+.settings-choice__button > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.settings-choice__button > svg { flex: none; color: var(--text-secondary); }
+
+.settings-choice__options {
+  position: absolute;
+  z-index: 1;
+  inset: calc(100% + var(--space-1)) 0 auto auto;
+  min-width: 100%;
+  width: max-content;
+  max-width: min(16rem, 60vw);
+  max-height: min(16rem, 50dvh);
+  padding: var(--space-1);
+  overflow: auto;
+  overscroll-behavior: contain;
   border: 1px solid var(--border);
   border-radius: var(--radius-control);
   background: var(--bg-primary);
-  color: var(--text-primary);
-  font: inherit;
+  box-shadow: var(--shadow-popover);
 }
 
-.settings-panel__row input {
-  flex: none;
-  margin-inline-end: var(--space-1);
-  width: var(--space-4);
-  height: var(--space-4);
-  accent-color: var(--text-primary);
+.settings-choice__options [role="option"], .settings-choice__group {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-inline: var(--space-2);
+}
+
+.settings-choice__options [role="option"] {
+  min-height: var(--control-height);
+  border-radius: var(--radius-sm);
   cursor: pointer;
 }
 
+.settings-choice__options [role="option"]:is(:hover, [data-active="true"]) { background: var(--bg-tertiary); }
+.settings-choice__options [aria-selected="true"] { font-weight: 600; }
+.settings-choice__options [aria-selected="true"]::after {
+  content: "";
+  width: var(--space-1-5);
+  height: var(--space-2-5);
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+
+.settings-choice__group {
+  display: block;
+  margin-block: var(--space-1);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.settings-panel__switch-row { cursor: pointer; }
 .settings-panel__row small {
   display: block;
   margin-top: var(--space-1);
   color: var(--text-secondary);
   font-size: var(--text-sm);
 }
+
+.settings-panel__reset {
+  display: block;
+  margin-top: var(--space-5);
+  padding: var(--space-1) 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font: var(--text-sm)/var(--leading-control) var(--font-sans);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.settings-panel__reset:hover { color: var(--text-primary); }
 
 .settings-help {
   color: var(--text-secondary);

@@ -1,6 +1,7 @@
 import type { JSX } from "preact";
-import { language, mode, navigatePlayground } from "../../state/editor";
-import { PLAYGROUND_PATHS, type PlaygroundSurface } from "../../utils/playground";
+import { language, mode, navigatePlayground, openedSavedPlayground } from "../../state/editor";
+import { hasPendingSavedChanges } from "../../state/playgrounds";
+import { PLAYGROUND_PATHS, playgroundSurface, type PlaygroundSurface } from "../../utils/playground";
 import { Header } from "./Header";
 import { Settings } from "./Settings";
 import { PlaygroundActions, PlaygroundContext } from "../Playgrounds/PlaygroundActions";
@@ -22,14 +23,17 @@ function followWorkspace(event: JSX.TargetedMouseEvent<HTMLAnchorElement>, surfa
 export function Toolbar() {
   const currentMode = mode.value;
   const active = currentMode === "js" ? language.value : currentMode;
+  const opened = openedSavedPlayground.value;
+  const dirty = opened && hasPendingSavedChanges.value ? playgroundSurface(opened.state) : null;
   return <>
     <Header
       navigationLabel="Playground modes"
       onHome={(event) => followWorkspace(event, "javascript")}
       navigation={tabs.map(({ surface, className, label, shortLabel }) => (
-        <a key={surface} class={`toolbar__logo ${className}`} href={PLAYGROUND_PATHS[surface]} title={label}
+        <a key={surface} class={`toolbar__logo ${className}`} href={PLAYGROUND_PATHS[surface]} title={dirty === surface ? `${label} · Unsaved changes` : label}
           aria-current={active === surface ? "page" : undefined} onClick={(event) => followWorkspace(event, surface)}>
           {shortLabel ? <><span class="toolbar__long-label">{label}</span><span class="toolbar__short-label">{shortLabel}</span></> : label}
+          {dirty === surface && <span class="toolbar__dirty-dot" aria-hidden="true" />}
         </a>
       ))}
       actions={<>

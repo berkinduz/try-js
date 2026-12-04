@@ -13,7 +13,7 @@ export function useKeyboard(bindings: KeyBinding[]) {
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.defaultPrevented || e.altKey || e.isComposing) return;
-      if (document.querySelector('dialog[open], [aria-modal="true"]')) return;
+      if (document.querySelector('dialog[open], [aria-modal="true"], [role="dialog"]:popover-open')) return;
       const mod = e.metaKey || e.ctrlKey;
 
       for (const binding of bindings) {

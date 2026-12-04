@@ -33,7 +33,7 @@ export function StatusBar() {
       </div>
       <label class="statusbar__automatic">
         Auto-run
-        <input type="checkbox" role="switch" checked={autoRunEnabled.value}
+        <input class="ui-switch" type="checkbox" role="switch" checked={autoRunEnabled.value}
           onChange={(event) => setAutoRunEnabled(event.currentTarget.checked)} />
       </label>
     </footer>

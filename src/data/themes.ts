@@ -1,4 +1,4 @@
-// Syntax theme IDs; each has an associated UI mode so site theme stays in sync
+// Syntax palettes describe the editor canvas independently of the surrounding UI.
 export type SyntaxThemeId =
   | "one-dark"
   | "one-light"
@@ -8,6 +8,16 @@ export type SyntaxThemeId =
   | "solarized-dark";
 
 export type UiTheme = "light" | "dark";
+export type InterfaceTheme = UiTheme | "system";
+
+export const INTERFACE_THEME_KEY = "jspark:interfaceTheme";
+export const SYSTEM_THEME_QUERY = "(prefers-color-scheme: dark)";
+
+export function storedInterfaceTheme(value?: string | null): InterfaceTheme {
+  if (value === "light" || value === '"light"') return "light";
+  if (value === "dark" || value === '"dark"') return "dark";
+  return "system";
+}
 
 export const SYNTAX_THEMES: {
   id: SyntaxThemeId;
@@ -31,7 +41,7 @@ const syntaxThemeById = Object.fromEntries(
   SYNTAX_THEMES.map((t) => [t.id, t]),
 ) as Record<SyntaxThemeId, (typeof SYNTAX_THEMES)[number]>;
 
-/** UI theme (light/dark) that matches the syntax theme so site and editor look consistent. */
+/** Light or dark canvas for this syntax palette. */
 export function getUiModeForSyntax(id: SyntaxThemeId): UiTheme {
   return syntaxThemeById[id].mode;
 }

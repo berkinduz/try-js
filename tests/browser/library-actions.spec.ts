@@ -19,7 +19,8 @@ test("deleting a saved playground offers Undo and restores the saved code", asyn
   const source = 'console.log("still here")';
   const dialog = await saveAndOpenLibrary(page, "Restore this playground", source);
   const openSaved = dialog.getByRole("button", { name: "Open Restore this playground" });
-  await dialog.getByRole("button", { name: "Actions for Restore this playground" }).click();
+  await dialog.getByRole("button", { name: "Delete Restore this playground" }).click();
+  await expect(openSaved).toBeVisible();
   await dialog.getByRole("button", { name: "Delete", exact: true }).click();
   await expect(openSaved).toHaveCount(0);
 
@@ -35,7 +36,7 @@ test("a downloaded playground backup can be imported with its name and code", as
   await dialog.getByRole("button", { name: "Actions for Unicode backup" }).click();
 
   const downloadReady = page.waitForEvent("download");
-  await dialog.getByRole("button", { name: "Download (.json)", exact: true }).click();
+  await dialog.getByRole("button", { name: "Export backup (.json)", exact: true }).click();
   const download = await downloadReady;
   expect(download.suggestedFilename()).toBe("tryjs-playground.json");
   const buffer = await readFile(await download.path());

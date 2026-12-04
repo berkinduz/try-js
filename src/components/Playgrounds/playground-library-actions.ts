@@ -4,9 +4,9 @@ import { trackEvent } from "../../utils/analytics";
 import { downloadText } from "../../utils/download";
 import { exportBackup, MAX_BACKUP_BYTES, parseBackup, readLibrary, type SavedPlayground } from "../../utils/library";
 
-export function downloadPlayground(entry: SavedPlayground) {
+export function downloadPlayground(entry: SavedPlayground, scope: "single" | "current" = "single") {
   downloadText(exportBackup([entry]), "tryjs-playground.json");
-  trackEvent("playground_backup_exported", { scope: "single" });
+  trackEvent("playground_backup_exported", { scope });
 }
 
 export function downloadPlaygroundLibrary() {

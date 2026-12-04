@@ -1,6 +1,6 @@
 import { expect, type Locator } from "@playwright/test";
 import axe from "axe-core";
-import { editor, test } from "./browser-fixtures";
+import { chooseSetting, editor, test } from "./browser-fixtures";
 
 async function contrast(locator: Locator, property = "color") {
   return locator.evaluate((element, property) => {
@@ -36,33 +36,29 @@ async function contrast(locator: Locator, property = "color") {
   }, property);
 }
 
-test("first-use text retains AA contrast across all six shipped themes", async ({ page }) => {
+test("first-use text retains AA contrast in both interface themes", async ({ page }) => {
   await page.goto("/");
   const settings = page.getByRole("button", { name: "Settings", exact: true });
   await settings.click();
-  const themes = page.getByRole("combobox", { name: "Syntax theme" });
   const text = [
     page.locator(".toolbar__logo--ts"),
     page.locator(".editor-empty h2"),
     page.locator(".console-empty__text"),
   ];
-  for (const theme of ["one-dark", "one-light", "dracula", "github-light", "monokai", "solarized-dark"]) {
-    await themes.selectOption(theme);
+  for (const theme of ["Dark", "Light"]) {
+    await chooseSetting(page, "Interface theme", theme);
     for (const locator of text) {
       await expect(locator).toBeVisible();
       await expect.poll(() => contrast(locator), { message: `${theme}: ${(await locator.textContent())?.trim()}` }).toBeGreaterThanOrEqual(4.5);
     }
   }
-  await page.reload();
-  await settings.click();
-  await expect(themes).toHaveValue("solarized-dark");
 });
 
 test("the active mobile tab has readable text and a high-contrast marker in a light theme", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   await page.getByRole("button", { name: "Settings", exact: true }).click();
-  await page.getByRole("combobox", { name: "Syntax theme" }).selectOption("github-light");
+  await chooseSetting(page, "Interface theme", "Light");
   await page.keyboard.press("Escape");
   const tab = page.locator(".mobile-tab.active");
   await expect.poll(() => contrast(tab)).toBeGreaterThanOrEqual(4.5);
@@ -73,9 +69,8 @@ test("editor syntax stays readable in both dark and light palettes", async ({ pa
   await page.goto("/");
   await page.getByRole("textbox").fill('// Readable comment\nconst message = "Hello";\nconsole.log(message, 42, /hello/);');
   await page.getByRole("button", { name: "Settings", exact: true }).click();
-  const theme = page.getByRole("combobox", { name: "Syntax theme" });
-  for (const value of ["one-dark", "one-light", "dracula", "github-light", "monokai", "solarized-dark"]) {
-    await theme.selectOption(value);
+  for (const value of ["One Dark", "One Light", "Dracula", "GitHub Light", "Monokai", "Solarized Dark"]) {
+    await chooseSetting(page, "Syntax theme", value);
     const tokens = ["// Readable comment", "const", '"Hello"', "42", "/hello/"];
     for (const text of tokens) {
       const token = page.locator(".cm-content").getByText(text, { exact: true });
@@ -88,7 +83,10 @@ test("axe checks editor language names, empty-state controls and theme contrast"
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   for (const theme of ["one-dark", "github-light"]) {
-    await page.evaluate((id) => localStorage.setItem("jspark:syntaxTheme", id), theme);
+    await page.evaluate((id) => {
+      localStorage.setItem("jspark:syntaxTheme", id);
+      localStorage.setItem("jspark:interfaceTheme", JSON.stringify(id === "one-dark" ? "dark" : "light"));
+    }, theme);
     for (const path of ["/", "/web", "/react", "/embed"]) {
       await page.goto(path);
       await expect(editor(page)).toBeVisible();

@@ -1,5 +1,5 @@
 import { expect } from "@playwright/test";
-import { editor, test } from "./browser-fixtures";
+import { chooseSetting, editor, test } from "./browser-fixtures";
 
 test("settings are grouped, return focus and keep cursor preferences across modes", async ({ page }) => {
   await page.goto("/");
@@ -12,9 +12,19 @@ test("settings are grouped, return focus and keep cursor preferences across mode
 
   await trigger.press("Enter");
   await expect(settings.getByRole("button", { name: "Close settings" })).toBeFocused();
-  await settings.getByRole("combobox", { name: "Editor font" }).selectOption("jetbrains-mono");
-  await settings.getByRole("combobox", { name: "Cursor shape" }).selectOption("underline");
-  await settings.getByRole("checkbox", { name: "Blink cursor" }).uncheck();
+  const font = settings.getByRole("combobox", { name: "Editor font", exact: true });
+  await font.press("End");
+  await expect(font).toHaveAttribute("aria-expanded", "true");
+  await font.press("Enter");
+  await expect(font).toHaveText("JetBrains Mono");
+  const shape = settings.getByRole("combobox", { name: "Cursor shape" });
+  await shape.press("ArrowDown");
+  await expect(shape).toHaveAttribute("aria-expanded", "true");
+  await page.keyboard.press("Escape");
+  await expect(shape).toHaveAttribute("aria-expanded", "false");
+  await expect(shape).toBeFocused();
+  await chooseSetting(page, "Cursor shape", "Underline");
+  await settings.getByRole("switch", { name: "Blink cursor" }).uncheck();
   await page.keyboard.press("Escape");
   await expect(trigger).toHaveAttribute("aria-expanded", "false");
   await expect(trigger).toBeFocused();
@@ -26,10 +36,55 @@ test("settings are grouped, return focus and keep cursor preferences across mode
   await expect(cursor.locator(".cm-cursor-primary")).toHaveCSS("border-bottom-width", "2px");
   await expect(cursor).toHaveCSS("animation-iteration-count", "0");
   await trigger.click();
-  await expect(settings.getByRole("combobox", { name: "Cursor shape" })).toHaveValue("underline");
-  await expect(settings.getByRole("checkbox", { name: "Blink cursor" })).not.toBeChecked();
-  await expect(settings.getByRole("combobox", { name: "Editor font" })).toHaveValue("jetbrains-mono");
+  await expect(shape).toHaveText("Underline");
+  await expect(settings.getByRole("switch", { name: "Blink cursor" })).not.toBeChecked();
+  await expect(font).toHaveText("JetBrains Mono");
   await page.reload();
   await trigger.click();
-  await expect(settings.getByRole("combobox", { name: "Cursor shape" })).toHaveValue("underline");
+  await expect(shape).toHaveText("Underline");
+});
+
+test("interface, editor and console settings persist after reload and reset to defaults", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/");
+  const trigger = page.getByRole("button", { name: "Settings", exact: true });
+  const panel = page.getByRole("dialog", { name: "Settings", exact: true });
+  const interfaceTheme = panel.getByRole("combobox", { name: "Interface theme" });
+  const syntaxTheme = panel.getByRole("combobox", { name: "Syntax theme" });
+  const fontSize = panel.getByRole("combobox", { name: "Editor font size" });
+  const tabSize = panel.getByRole("combobox", { name: "Tab size" });
+  const wrapping = panel.getByRole("switch", { name: "Line wrapping" });
+  const clear = panel.getByRole("switch", { name: "Clear console on run" });
+  const appTheme = page.locator("html");
+  const code = editor(page);
+
+  await trigger.click();
+  await chooseSetting(page, "Interface theme", "Light");
+  await chooseSetting(page, "Syntax theme", "Dracula");
+  await chooseSetting(page, "Editor font size", "17 px");
+  await chooseSetting(page, "Tab size", "4 spaces");
+  await wrapping.check();
+  await clear.uncheck();
+  await page.reload();
+  await expect(appTheme).toHaveAttribute("data-theme", "light");
+  await expect(page.locator(".cm-editor")).toHaveAttribute("data-syntax-mode", "dark");
+  await expect(code).toHaveCSS("font-size", "17px");
+  await expect(code).toHaveCSS("tab-size", "4");
+  await expect(code).toHaveClass(/cm-lineWrapping/);
+
+  await trigger.click();
+  await expect(interfaceTheme).toHaveText("Light");
+  await expect(syntaxTheme).toHaveText("Dracula");
+  await expect(fontSize).toHaveText("17 px");
+  await expect(tabSize).toHaveText("4 spaces");
+  await expect(wrapping).toBeChecked();
+  await expect(clear).not.toBeChecked();
+  await panel.getByRole("button", { name: "Reset to defaults" }).click();
+  await expect(appTheme).toHaveAttribute("data-theme", "dark");
+  await expect(interfaceTheme).toHaveText("System");
+  await expect(syntaxTheme).toHaveText("One Dark");
+  await expect(fontSize).toHaveText("14 px");
+  await expect(tabSize).toHaveText("2 spaces");
+  await expect(wrapping).not.toBeChecked();
+  await expect(clear).toBeChecked();
 });

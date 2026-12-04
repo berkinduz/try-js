@@ -1,9 +1,8 @@
 import { signal, computed, batch } from "@preact/signals";
 import { preloadTypeScript } from "../sandbox/type-checker";
-import { SYNTAX_THEMES, getUiModeForSyntax, type SyntaxThemeId, type UiTheme } from "../data/themes";
 import { decodeFromHash } from "../utils/share";
 import { trackEvent } from "../utils/analytics";
-import { readLocal, writeLocal } from "../utils/storage";
+import { writeLocal } from "../utils/storage";
 import { PLAYGROUND_PATHS, playgroundPath, playgroundSurface, playgroundSurfaceForPath, samePlayground } from "../utils/playground";
 import type { AppMode, Language, PlaygroundState, PlaygroundSurface } from "../utils/playground";
 import { clearGalleryExample } from "../utils/example-context";
@@ -15,6 +14,8 @@ import {
 import { createEditorPersistence } from "./editor-persistence";
 
 export { PREVIOUS_PLAYGROUND_KEY } from "./editor-persistence";
+export { theme } from "./interface-theme";
+export { syntaxTheme, setSyntaxTheme } from "./settings";
 export type WebTab = "html" | "css" | "js";
 
 const path = window.location.pathname.replace(/\/+$/, "");
@@ -48,13 +49,6 @@ function getStoredCode(lang: Language): string {
   return workspaceOnSurface(savedWorkspace.value, lang)?.working.code ?? persistence.readScratch(lang).code;
 }
 
-const validSyntaxIds = new Set(SYNTAX_THEMES.map((t) => t.id));
-const getStoredSyntaxTheme = (): SyntaxThemeId => {
-  const stored = readLocal("jspark:syntaxTheme");
-  if (stored && validSyntaxIds.has(stored as SyntaxThemeId)) return stored as SyntaxThemeId;
-  return "one-dark";
-};
-
 export const language = signal<Language>(initialDocument?.language ?? (routeSurface === "typescript" || migrateNamedTypeScript ? "typescript" : "javascript"));
 export const code = signal<string>(
   initialDocument && (initialDocument.mode === "js" || !initialDocument.mode)
@@ -62,16 +56,12 @@ export const code = signal<string>(
     : getStoredCode(language.value),
 );
 export const draftStorageUnavailable = signal(!initial.persisted || startupShare?.blocked === true);
-export const syntaxTheme = signal<SyntaxThemeId>(getStoredSyntaxTheme());
 
 // Keep embed hashes so reload and back/forward can reopen the selected example.
 if (!isEmbed && (initialDocument || migrateNamedTypeScript)) {
   const destination = initialDocument ? playgroundPath(initialDocument) : PLAYGROUND_PATHS.typescript;
   history.replaceState(history.state, "", destination + window.location.search);
 }
-
-/** Site UI theme (light/dark) derived from syntax theme so they stay in sync. */
-export const theme = computed<UiTheme>(() => getUiModeForSyntax(syntaxTheme.value));
 
 export function setLanguage(lang: Language) {
   if (mode.peek() === "js") {
@@ -96,19 +86,6 @@ export function setCode(newCode: string) {
   code.value = newCode;
   saveNamedDraft();
 }
-
-export function setSyntaxTheme(id: SyntaxThemeId) {
-  trackEvent("theme_change", { theme: id });
-  syntaxTheme.value = id;
-  writeLocal("jspark:syntaxTheme", id);
-  document.documentElement.setAttribute("data-theme", getUiModeForSyntax(id));
-}
-
-// Initialize site theme from stored syntax theme
-document.documentElement.setAttribute(
-  "data-theme",
-  getUiModeForSyntax(syntaxTheme.value)
-);
 
 export const mode = signal<AppMode>(initialDocument ? initialDocument.mode ?? "js" : routeMode);
 // A remembered TypeScript tab does not make a Web or React document need diagnostics.

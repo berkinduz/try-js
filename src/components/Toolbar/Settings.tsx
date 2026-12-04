@@ -1,17 +1,18 @@
 import { useCallback, useId, useLayoutEffect, useRef, useState } from "preact/hooks";
-import { SYNTAX_THEMES, type SyntaxThemeId } from "../../data/themes";
-import { mode, setSyntaxTheme, syntaxTheme } from "../../state/editor";
+import { SYNTAX_THEME_GROUPS } from "../../data/themes";
+import { setSyntaxTheme, syntaxTheme } from "../../state/editor";
 import { trackSupportClick } from "../../utils/analytics";
 import { MOBILE_BREAKPOINT } from "../../utils/constants";
 import { modifierLabel } from "../../hooks/useKeyboard";
 import { formatShortcutLabel } from "../Editor/formatting";
 import { ExternalArrow } from "../Snippets/ExternalArrow";
 import {
-  automaticSuggestions, autoRunEnabled, clearConsoleOnRun, cursorBlink, cursorShape, editorFont, EDITOR_FONTS,
+  automaticSuggestions, autoRunEnabled, clearConsoleOnRun, cursorBlink, cursorShape, editorFont, editorFontSize,
+  EDITOR_FONTS, interfaceTheme, lineWrapping, resetSettings, tabSize,
   setAutomaticSuggestions, setAutoRunEnabled, setCursorBlink, setCursorShape, setEditorFont, setVimEnabled, vimEnabled,
-  setClearConsoleOnRun,
-  type CursorShape, type EditorFontId,
+  setClearConsoleOnRun, setEditorFontSize, setInterfaceTheme, setLineWrapping, setTabSize,
 } from "../../state/settings";
+import { SettingsSelect } from "./SettingsSelect";
 import "./Settings.css";
 
 const panelTitles = { settings: "Settings", help: "Help", shortcuts: "Keyboard shortcuts" } as const;
@@ -34,9 +35,10 @@ export function Settings() {
 
   useLayoutEffect(() => {
     if (!open) return;
-    // WebKit can leave focus on the document after a checkbox is clicked.
+    // A focused select handles its own Escape before Escape can close Settings.
     const escape = (event: KeyboardEvent) => {
       if (event.key !== "Escape" || event.defaultPrevented || !panel.current?.matches(":popover-open")) return;
+      if (event.target instanceof Element && event.target.closest('[role="combobox"][aria-expanded="true"]')) return;
       event.preventDefault();
       event.stopPropagation();
       dismiss();
@@ -63,14 +65,14 @@ export function Settings() {
         <path d="M9.7 4.8 10.5 2h3l.8 2.8 1.8 1 2.8-.7 1.5 2.6-2 2.2v2.2l2 2.2-1.5 2.6-2.8-.7-1.8 1-.8 2.8h-3l-.8-2.8-1.8-1-2.8.7-1.5-2.6 2-2.2V9.9l-2-2.2 1.5-2.6 2.8.7z" transform="translate(0 1)" />
       </svg>
     </button>
-    <div ref={panel} id={id} class="settings-panel" popover="auto" role="dialog" aria-labelledby={titleId}
+    <div ref={panel} id={id} class="settings-panel surface-panel" popover="auto" role="dialog" aria-labelledby={titleId}
       onToggle={event => {
         const visible = event.newState === "open";
         setOpen(visible);
         if (!visible) setView("settings");
       }}>
       <header class="settings-panel__header">
-        <h2 id={titleId}>{title}</h2>
+        <h2 class="surface-panel__title" id={titleId}>{title}</h2>
         <button type="button" class="ui-button ui-button--quiet settings-panel__close"
           onClick={dismiss} title={`Close ${title.toLowerCase()}`} aria-label={`Close ${title.toLowerCase()}`} autoFocus>
           <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
@@ -96,54 +98,65 @@ export function Settings() {
   </>;
 }
 
+const interfaceThemes = [{ options: [
+  { value: "light", label: "Light" },
+  { value: "dark", label: "Dark" },
+  { value: "system", label: "System" },
+] }] as const;
+const syntaxThemes = SYNTAX_THEME_GROUPS.map(({ label, themes }) => (
+  { label, options: themes.map(({ id, label }) => ({ value: id, label })) }
+));
+const editorFonts = [{ options: EDITOR_FONTS.map(({ id, label }) => ({ value: id, label })) }];
+const fontSizes = [{ options: Array.from({ length: 7 }, (_, index) => {
+  const size = 12 + index;
+  return { value: size, label: `${size} px` };
+}) }];
+const cursorShapes = [{ options: [
+  { value: "line", label: "Line" },
+  { value: "block", label: "Block" },
+  { value: "underline", label: "Underline" },
+] }] as const;
+const tabSizes = [{ options: [
+  { value: 2, label: "2 spaces" },
+  { value: 4, label: "4 spaces" },
+] }] as const;
+
 function SettingsControls() {
   return <>
     <fieldset>
       <legend>Appearance</legend>
-      <label class="settings-panel__row"><span>Syntax theme</span>
-        <select value={syntaxTheme.value} onChange={event => setSyntaxTheme(event.currentTarget.value as SyntaxThemeId)}>
-          {(["light", "dark"] as const).map(uiMode => <optgroup key={uiMode} label={uiMode === "light" ? "Light" : "Dark"}>
-            {SYNTAX_THEMES.filter(theme => theme.mode === uiMode).map(theme => <option key={theme.id} value={theme.id}>{theme.label}</option>)}
-          </optgroup>)}
-        </select>
-      </label>
-      <label class="settings-panel__row"><span>Editor font</span>
-        <select value={editorFont.value} onChange={event => setEditorFont(event.currentTarget.value as EditorFontId)}>
-          {EDITOR_FONTS.map(font => <option key={font.id} value={font.id}>{font.label}</option>)}
-        </select>
-      </label>
-      <label class="settings-panel__row">
-        <span>Cursor shape{vimEnabled.value && <small>Vim uses its own cursor shape.</small>}</span>
-        <select aria-label="Cursor shape" value={cursorShape.value} disabled={vimEnabled.value}
-          onChange={event => setCursorShape(event.currentTarget.value as CursorShape)}>
-          <option value="line">Line</option>
-          <option value="block">Block</option>
-          <option value="underline">Underline</option>
-        </select>
-      </label>
-      <label class="settings-panel__row"><span>Blink cursor</span>
-        <input type="checkbox" checked={cursorBlink.value} onChange={event => setCursorBlink(event.currentTarget.checked)} />
-      </label>
+      <SettingsSelect label="Interface theme" value={interfaceTheme.value} choices={interfaceThemes} onChange={setInterfaceTheme} />
+      <SettingsSelect label="Syntax theme" value={syntaxTheme.value} choices={syntaxThemes} onChange={setSyntaxTheme} />
+      <SettingsSelect label="Editor font" value={editorFont.value} choices={editorFonts} onChange={setEditorFont} />
+      <SettingsSelect label="Editor font size" value={editorFontSize.value} choices={fontSizes} onChange={setEditorFontSize} />
+      <SettingsSelect label="Cursor shape" value={cursorShape.value} choices={cursorShapes} onChange={setCursorShape}
+        disabled={vimEnabled.value} description={vimEnabled.value ? "Vim uses its own cursor shape." : undefined} />
+      <SettingSwitch label="Blink cursor" checked={cursorBlink.value} onChange={setCursorBlink} />
     </fieldset>
     <fieldset>
       <legend>Editing</legend>
-      <label class="settings-panel__row"><span>Automatic suggestions</span>
-        <input type="checkbox" checked={automaticSuggestions.value} onChange={event => setAutomaticSuggestions(event.currentTarget.checked)} />
-      </label>
-      <label class="settings-panel__row"><span>Vim keybindings</span>
-        <input type="checkbox" checked={vimEnabled.value} onChange={event => setVimEnabled(event.currentTarget.checked)} />
-      </label>
-      {mode.value === "js" && <label class="settings-panel__row"><span>Run automatically</span>
-        <input type="checkbox" checked={autoRunEnabled.value} onChange={event => setAutoRunEnabled(event.currentTarget.checked)} />
-      </label>}
+      <SettingSwitch label="Line wrapping" checked={lineWrapping.value} onChange={setLineWrapping} />
+      <SettingsSelect label="Tab size" value={tabSize.value} choices={tabSizes} onChange={setTabSize} />
+      <SettingSwitch label="Automatic suggestions" checked={automaticSuggestions.value} onChange={setAutomaticSuggestions} />
+      <SettingSwitch label="Vim keybindings" checked={vimEnabled.value} onChange={setVimEnabled} />
     </fieldset>
     <fieldset>
       <legend>Console</legend>
-      <label class="settings-panel__row"><span>Clear console on run</span>
-        <input type="checkbox" checked={clearConsoleOnRun.value} onChange={event => setClearConsoleOnRun(event.currentTarget.checked)} />
-      </label>
+      <SettingSwitch label="Run automatically" checked={autoRunEnabled.value} onChange={setAutoRunEnabled} />
+      <SettingSwitch label="Clear console on run" checked={clearConsoleOnRun.value} onChange={setClearConsoleOnRun} />
     </fieldset>
+    <button class="settings-panel__reset" type="button" onClick={resetSettings}>Reset to defaults</button>
   </>;
+}
+
+function SettingSwitch({ label, checked, onChange }: {
+  label: string; checked: boolean; onChange: (checked: boolean) => void;
+}) {
+  return <label class="settings-panel__row settings-panel__switch-row">
+    <span>{label}</span>
+    <input class="ui-switch" type="checkbox" role="switch" checked={checked}
+      onChange={event => onChange(event.currentTarget.checked)} />
+  </label>;
 }
 
 function Help({ openShortcuts }: { openShortcuts: () => void }) {

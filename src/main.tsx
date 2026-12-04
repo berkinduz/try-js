@@ -3,10 +3,12 @@ import { inject } from "@vercel/analytics";
 import { getRouteSeo, needsContentMetadata, normalizePath } from "./data/route-seo";
 import { applySeo } from "./utils/seo";
 import { initializeAnalytics } from "./utils/analytics";
+import { initializeInterfaceTheme } from "./state/interface-theme";
 import { isInlinePlayground } from "./utils/feature-demo-context";
 import { reloadEditor } from "./utils/reload-editor";
 import "./index.css";
 
+initializeInterfaceTheme();
 if (!isInlinePlayground()) {
   inject({
     beforeSend(event) {
