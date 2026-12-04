@@ -1,8 +1,9 @@
 import { expect } from "@playwright/test";
-import { editor, output, shortcut, test } from "./browser-fixtures";
+import { editor, output, seedEmptyScriptDraft, shortcut, test } from "./browser-fixtures";
 import { serveReactRuntime } from "./react-runtime";
 
 test("a JavaScript starter runs from the empty editor", async ({ page }) => {
+  await seedEmptyScriptDraft(page);
   await page.goto("/");
   await page.getByRole("button", { name: "Multiply a number", exact: true }).click();
   await expect(output(page).getByText("6", { exact: true })).toBeVisible();
@@ -13,6 +14,7 @@ test("a JavaScript starter runs from the empty editor", async ({ page }) => {
 });
 
 test("the empty editor lists starters and opens the example gallery", async ({ page }) => {
+  await seedEmptyScriptDraft(page);
   await page.goto("/");
   const starters = page.getByRole("group", { name: "Start from" });
   await expect(page.locator(".cm-placeholder")).toHaveText("// Start typing — code runs as you type");
@@ -26,6 +28,7 @@ test("the empty editor lists starters and opens the example gallery", async ({ p
 });
 
 test("starter rows are keyboard accessible and stay visible until the first edit", async ({ page }) => {
+  await seedEmptyScriptDraft(page);
   await page.goto("/");
   const code = editor(page);
   const starters = page.getByRole("group", { name: "Start from" });

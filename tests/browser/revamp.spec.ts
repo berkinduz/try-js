@@ -1,7 +1,7 @@
 import { fileURLToPath } from "node:url";
 import { expect, type Page } from "@playwright/test";
 import { exportBackup, LIBRARY_KEY } from "../../src/utils/library";
-import { editor, output, test } from "./browser-fixtures";
+import { editor, output, seedEmptyScriptDraft, test } from "./browser-fixtures";
 import { serveReactRuntime } from "./react-runtime";
 
 test("all workspace panels close with Escape and restore focus to their opener", async ({ page }) => {
@@ -130,7 +130,8 @@ test.describe("Revamp screenshots", () => {
     await page.goto("/");
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
     await expect(page.locator(".cm-editor")).toHaveAttribute("data-syntax-theme", "one-light");
-    await expect(page.getByRole("group", { name: "Start from" })).toBeVisible();
+    await expect(editor(page)).toContainText("Paste your code here");
+    await expect(output(page).getByText("6", { exact: true })).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
     const path = fileURLToPath(new URL("../../reports/revamp/light-default-js.png", import.meta.url));
     await page.screenshot({ path, animations: "disabled", caret: "hide" });
@@ -147,6 +148,7 @@ test.describe("Revamp screenshots", () => {
         if (scene.name === "mobile-js") await page.setViewportSize({ width: 375, height: 812 });
         if (scene.name === "my-playgrounds") await seedLibrary(page);
         if (scene.name === "react") await serveReactRuntime(context);
+        if (scene.name === "js-empty" || scene.name === "share") await seedEmptyScriptDraft(page);
 
         await page.goto(scene.path);
         await expect(page.locator("html")).toHaveAttribute("data-theme", theme);

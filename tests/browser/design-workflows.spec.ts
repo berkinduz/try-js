@@ -1,6 +1,6 @@
 import { expect } from "@playwright/test";
 import { encodeToHash } from "../../src/utils/share";
-import { copyShareText, editor, output, shortcut, test } from "./browser-fixtures";
+import { copyShareText, editor, output, seedEmptyScriptDraft, shortcut, test } from "./browser-fixtures";
 
 test("toasts and feedback leave the editor and console at the same height", async ({ page }) => {
   await page.goto("/");
@@ -137,6 +137,7 @@ test("compiler suggestions add new members without duplicating built-in ones", a
 });
 
 test("Enter starts a new line while Tab explicitly accepts a code suggestion", async ({ page }) => {
+  await seedEmptyScriptDraft(page);
   await page.goto("/");
   const code = editor(page);
   const suggestions = page.getByRole("listbox", { name: "Completions" });
@@ -175,6 +176,7 @@ test("automatic completion offers relevant members and stays out of comments", a
 });
 
 test("manual completion still works after automatic suggestions are turned off", async ({ page }) => {
+  await seedEmptyScriptDraft(page);
   await page.goto("/");
   await page.getByRole("button", { name: "Settings", exact: true }).click();
   await page.getByRole("switch", { name: "Automatic suggestions" }).uncheck();

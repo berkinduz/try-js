@@ -1,6 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 import { encodeToHash } from "../../src/utils/share";
-import { editor, shortcut, test } from "./browser-fixtures";
+import { editor, seedEmptyScriptDraft, shortcut, test } from "./browser-fixtures";
 
 async function captureClipboard(page: Page) {
   await page.evaluate(() => {
@@ -17,6 +17,7 @@ function editorActions(page: Page) {
 }
 
 test("Copy code in the pane bar shares temporary feedback with the editor shortcut", async ({ page }) => {
+  await seedEmptyScriptDraft(page);
   await page.goto("/");
   const actions = editorActions(page);
   const copy = actions.getByRole("button", { name: "Copy code", exact: true });

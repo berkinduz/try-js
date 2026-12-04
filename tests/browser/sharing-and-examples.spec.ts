@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { expect, type Page } from "@playwright/test";
-import { blockExternalRequests, copyShareText, editor, output, test } from "./browser-fixtures";
+import { blockExternalRequests, copyShareText, editor, output, seedEmptyScriptDraft, test } from "./browser-fixtures";
 import { serveReactRuntime } from "./react-runtime";
 
 for (const { option, source } of [
@@ -8,6 +8,7 @@ for (const { option, source } of [
   { option: "Copy selection link", source: "2" },
 ] as const) {
   test(`the quick example's ${option} opens the intended source`, async ({ page, browser }) => {
+    await seedEmptyScriptDraft(page);
     await page.goto("/");
     await page.getByRole("button", { name: "Multiply a number", exact: true }).click();
     await expect(output(page)).toContainText("6");

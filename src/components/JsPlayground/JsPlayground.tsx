@@ -7,7 +7,7 @@ import { Toolbar } from "../Toolbar/Toolbar";
 import { StatusBar } from "../StatusBar/StatusBar";
 import { noteWorkspaceRun } from "../StatusBar/UsageFeedback";
 import { SplitPane } from "../SplitPane/SplitPane";
-import { code, language, mode, saveDraft, playgroundVersion } from "../../state/editor";
+import { code, language, mode, saveDraft, isScratchStarter, playgroundVersion } from "../../state/editor";
 import { addConsoleEntry, addErrorEntry, beginConsoleRun, clearConsole, consoleOutput, editorErrors, executionTime, isLoadingModules, isRunning, locateConsoleError, typeCheckStatus } from "../../state/console";
 import { autoRunDelay, autoRunEnabled } from "../../state/settings";
 import { createExecutor } from "../../sandbox/executor";
@@ -32,8 +32,8 @@ export function JsPlayground() {
   const currentLanguage = language.value;
   const runner = useMemo(() => createExecutor({
     addConsoleEntry, addErrorEntry, locateError: locateConsoleError,
-    beginRun: () => {
-      if (!isEmbed) noteWorkspaceRun();
+    beginRun: (trigger) => {
+      if (!isEmbed && trigger !== "starter") noteWorkspaceRun();
       return beginConsoleRun();
     },
     setRunning: (running) => { isRunning.value = running; },
@@ -90,17 +90,18 @@ export function JsPlayground() {
   // Signal edits queue the timer synchronously, including edits followed by a keyboard Run.
   useLayoutEffect(() => effect(() => {
     const snapshot = { code: code.value, language: language.value, version: playgroundVersion.peek() };
-    const automatic = isEmbed || autoRunEnabled.value;
+    const starter = isScratchStarter();
+    const automatic = starter || isEmbed || autoRunEnabled.value;
     if (!automatic && snapshot.code.trim()) return;
     const timer = setTimeout(() => {
       setStopped(false);
-      if (snapshot.code.trim()) runner.executeCode(snapshot);
+      if (snapshot.code.trim()) runner.executeCode(snapshot, starter ? "starter" : "auto");
       else batch(() => {
         runner.stopExecution();
         const finishEmptyRun = beginConsoleRun();
         finishEmptyRun();
       });
-    }, autoRunDelay.peek());
+    }, starter ? 0 : autoRunDelay.peek());
     debounceRef.current = timer;
     return () => clearTimeout(timer);
   }), [runner, isEmbed]);

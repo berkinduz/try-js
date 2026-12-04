@@ -14,6 +14,7 @@ import {
   theme,
   syntaxTheme,
   setCode,
+  takeScratchStarterSelection,
   playgroundVersion,
 } from "../../state/editor";
 import { isCurrentLocation } from "../../sandbox/source-location";
@@ -35,6 +36,25 @@ import type { EditorStarter } from "./editor-starters";
 import { clearGalleryExample } from "../../utils/example-context";
 import "./Editor.css";
 
+function createScriptEditorState(selectStarter: boolean) {
+  const doc = code.peek();
+  return EditorState.create({
+    doc,
+    selection: selectStarter ? { anchor: 0, head: doc.length } : undefined,
+    extensions: [sourceHighlight, ...createExtensions(
+      language.peek(), theme.peek(), syntaxTheme.peek(), setCode,
+      updateEditorSelection,
+      (before, after) => trackFirstMeaningfulEdit(language.peek(), before, after),
+    )],
+  });
+}
+
+function focusScratchStarter(view: EditorView, selectStarter: boolean) {
+  if (!selectStarter) return;
+  view.focus();
+  updateEditorSelection(view);
+}
+
 export function Editor({ navigation, onRun, onStop, showRun }: {
   navigation?: SourceLocation | null;
   onRun: () => void;
@@ -49,23 +69,14 @@ export function Editor({ navigation, onRun, onStop, showRun }: {
   useLayoutEffect(() => {
     if (!containerRef.current) return;
 
+    const selectStarter = takeScratchStarterSelection();
     const view = new EditorView({
-      state: EditorState.create({
-        doc: code.value,
-        extensions: [sourceHighlight, ...createExtensions(
-          language.value,
-          theme.value,
-          syntaxTheme.value,
-          (newCode) => setCode(newCode),
-          updateEditorSelection,
-          (before, after) =>
-            trackFirstMeaningfulEdit(language.value, before, after),
-        )],
-      }),
+      state: createScriptEditorState(selectStarter),
       parent: containerRef.current,
     });
 
     viewRef.current = view;
+    focusScratchStarter(view, selectStarter);
 
     return () => {
       view.destroy();
@@ -105,11 +116,9 @@ export function Editor({ navigation, onRun, onStop, showRun }: {
     const currentDoc = view.state.doc.toString();
     if (currentDoc !== code.value) {
       clearSelection();
-      view.setState(EditorState.create({
-        doc: code.value,
-        extensions: [sourceHighlight, ...createExtensions(language.value, theme.value, syntaxTheme.value, setCode,
-          updateEditorSelection, (before, after) => trackFirstMeaningfulEdit(language.value, before, after))],
-      }));
+      const selectStarter = takeScratchStarterSelection();
+      view.setState(createScriptEditorState(selectStarter));
+      focusScratchStarter(view, selectStarter);
     }
   }, [code.value]);
 

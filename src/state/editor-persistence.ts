@@ -23,6 +23,10 @@ export function createEditorPersistence(embedded: boolean) {
   let pendingWorkspace: SavedWorkspace | null | undefined;
   let retireLegacy = false;
 
+  function readScriptScratch(language: Language): string | null {
+    return embedded ? null : readLocal(`jspark:code:${language}`);
+  }
+
   function readScratch(surface: "web", useDefaults?: boolean): Extract<PlaygroundState, { mode: "web" }>;
   function readScratch(surface: "react", useDefaults?: boolean): Extract<PlaygroundState, { mode: "react" }>;
   function readScratch(surface: PlaygroundSurface, useDefaults?: boolean): PlaygroundState;
@@ -41,7 +45,7 @@ export function createEditorPersistence(embedded: boolean) {
       code: readLocal("jspark:react:code") ?? (useDefaults ? defaults.code : ""),
       css: readLocal("jspark:react:css") ?? (useDefaults ? defaults.css : ""),
     };
-    return { ...defaults, code: readLocal(`jspark:code:${surface}`) ?? defaults.code };
+    return { ...defaults, code: readScriptScratch(defaults.language) ?? defaults.code };
   }
 
   function writeScratch(draft: PlaygroundState): boolean {
@@ -137,7 +141,7 @@ export function createEditorPersistence(embedded: boolean) {
   }
 
   return {
-    loadWorkspace, readScratch, writeScratch, writeWorkspace, clearWorkspaceBeforeReplacement,
+    loadWorkspace, readScratch, readScriptScratch, writeScratch, writeWorkspace, clearWorkspaceBeforeReplacement,
     retryWorkspace, readRecovery, writeRecovery, readLegacyLanguage,
   };
 }

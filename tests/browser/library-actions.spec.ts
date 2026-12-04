@@ -1,8 +1,9 @@
 import { readFile } from "node:fs/promises";
 import { expect, type Page } from "@playwright/test";
-import { editor, test } from "./browser-fixtures";
+import { editor, seedEmptyScriptDraft, test } from "./browser-fixtures";
 
 async function saveAndOpenLibrary(page: Page, name: string, source: string) {
+  await seedEmptyScriptDraft(page);
   await page.goto("/");
   await editor(page).fill(source);
   const library = page.getByRole("button", { name: "My playgrounds", exact: true });

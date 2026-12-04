@@ -33,6 +33,17 @@ export const previousPlayground = signal(persistence.readRecovery());
 const startupShare = incoming && !isEmbed ? planStartupShare(incoming, initial.workspace) : null;
 const initialDocument = startupShare?.document ?? incoming;
 const savedWorkspace = signal(startupShare?.releasedWorkspace ? null : initial.workspace);
+let scratchStarter: "pending-selection" | "shown" | null = null;
+
+export function isScratchStarter(): boolean {
+  return scratchStarter !== null;
+}
+
+export function takeScratchStarterSelection(): boolean {
+  if (scratchStarter !== "pending-selection") return false;
+  scratchStarter = "shown";
+  return true;
+}
 
 function planStartupShare(next: PlaygroundState, workspace: SavedWorkspace | null) {
   const surface = playgroundSurface(next);
@@ -44,15 +55,24 @@ function planStartupShare(next: PlaygroundState, workspace: SavedWorkspace | nul
   return { document: next, releasedWorkspace: replaced !== null, blocked: false };
 }
 
-function getStoredCode(lang: Language): string {
-  return workspaceOnSurface(savedWorkspace.value, lang)?.working.code ?? persistence.readScratch(lang).code;
+function loadScriptScratch(lang: Language, offerStarter: boolean): string {
+  const stored = workspaceOnSurface(savedWorkspace.peek(), lang)?.working.code ?? persistence.readScriptScratch(lang);
+  const useStarter = offerStarter && stored === null;
+  scratchStarter = useStarter ? "pending-selection" : null;
+  if (!useStarter) return stored ?? defaultPlayground(lang).code;
+  const annotation = lang === "typescript" ? ": number" : "";
+  return `// Paste your code here, or change the number below
+const number${annotation} = 2;
+console.log(number * 3);`;
 }
 
+const query = new URLSearchParams(window.location.search);
+const offerInitialStarter = !isEmbed && routeMode === "js" && !window.location.hash && !query.has("example") && !query.has("demo");
 export const language = signal<Language>(initialDocument?.language ?? (routeSurface === "typescript" || migrateNamedTypeScript ? "typescript" : "javascript"));
 export const code = signal<string>(
   initialDocument && (initialDocument.mode === "js" || !initialDocument.mode)
     ? initialDocument.code
-    : getStoredCode(language.value),
+    : loadScriptScratch(language.value, offerInitialStarter),
 );
 export const draftStorageUnavailable = signal(!initial.persisted || startupShare?.blocked === true);
 
@@ -73,15 +93,19 @@ export function setLanguage(lang: Language) {
   selectLanguage(lang);
 }
 
-function selectLanguage(lang: Language) {
+function selectLanguage(lang: Language, enteringScript = false) {
   if (!isEmbed) writeLocal("jspark:language", lang);
-  if (lang === language.value) return;
-  trackEvent("language_switch", { language: lang });
-  language.value = lang;
-  code.value = getStoredCode(lang);
+  const changed = lang !== language.peek();
+  if (!changed && !enteringScript) return;
+  if (changed) trackEvent("language_switch", { language: lang });
+  batch(() => {
+    language.value = lang;
+    code.value = loadScriptScratch(lang, !isEmbed && mode.peek() === "js");
+  });
 }
 
 export function setCode(newCode: string) {
+  scratchStarter = null;
   code.value = newCode;
   saveNamedDraft();
 }
@@ -159,7 +183,7 @@ function activateSurface(surface: PlaygroundSurface) {
       mode.value = next;
       if (!isEmbed) writeLocal("jspark:mode", next);
     }
-    if (surface === "javascript" || surface === "typescript") selectLanguage(surface);
+    if (surface === "javascript" || surface === "typescript") selectLanguage(surface, previous !== "js");
   });
   if (previous !== "js" && next !== "js") {
     trackEvent("web_submode_switch", { from: previous === "web" ? "vanilla" : "react", to: next === "web" ? "vanilla" : "react" });
@@ -193,6 +217,11 @@ export function capturePlayground(): PlaygroundState {
   return { mode: "js", language: language.value, code: code.value };
 }
 
+function captureRecoveryDraft(): PlaygroundState {
+  const current = capturePlayground();
+  return current.mode === "js" && isScratchStarter() ? { ...current, code: "" } : current;
+}
+
 /** Flush synchronously before navigation; a debounce must never lose the latest keystrokes. */
 export function saveDraft(): boolean {
   if (isEmbed) return true;
@@ -206,6 +235,7 @@ export function saveDraft(): boolean {
 /** Assign a validated playground inside the caller's batch, without navigation or storage writes. */
 function setPlaygroundState(next: PlaygroundState): void {
   clearGalleryExample();
+  scratchStarter = null;
   if (next.mode === "web") {
     webHtml.value = next.html;
     webCss.value = next.css;
@@ -290,7 +320,7 @@ function applyEmbeddedPlayground(next: PlaygroundState): void {
 }
 
 export function applyPlayground(value: PlaygroundState, allowLargeRecovery = false): void {
-  const plan = planPlaygroundReplacement(value, capturePlayground(), savedWorkspace.value, allowLargeRecovery);
+  const plan = planPlaygroundReplacement(value, captureRecoveryDraft(), savedWorkspace.value, allowLargeRecovery);
   if (isEmbed) {
     applyEmbeddedPlayground(plan.next);
     return;
@@ -330,7 +360,7 @@ function openSharedPlayground(): boolean {
     return true;
   }
 
-  const current = capturePlayground();
+  const current = captureRecoveryDraft();
   const plan = planSharedReplacement(next, current, savedWorkspace.peek(), persistence.readScratch);
   if (!canReplaceDraft(plan.recovery, plan.releasesWorkspace)) {
     history.replaceState(history.state, "", playgroundPath(current) + window.location.search);

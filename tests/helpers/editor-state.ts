@@ -43,7 +43,7 @@ export function editorState(
     listeners.set(type, [...(listeners.get(type) ?? []), listener]);
   } };
   const context = vm.createContext({
-    window: browser, history, localStorage: storage, sessionStorage,
+    window: browser, history, localStorage: storage, sessionStorage, URLSearchParams,
     document: { documentElement: { dataset: {}, style: { setProperty() {} } } },
   });
   function loadModule(path: string) {

@@ -1,10 +1,11 @@
 import { expect } from "@playwright/test";
-import { editor, output, test } from "./browser-fixtures";
+import { editor, output, seedEmptyScriptDraft, test } from "./browser-fixtures";
 
 test.use({ viewport: { width: 390, height: 844 } });
 
-test("an empty first visit keeps the editor and footer in place", async ({ page }) => {
+test("an empty draft keeps the mobile editor and footer in place", async ({ page }) => {
   await page.setViewportSize({ width: 412, height: 823 });
+  await seedEmptyScriptDraft(page);
   await page.addInitScript(() => localStorage.setItem("jspark:autoRunDelay", "1200"));
   await page.goto("/");
   await expect(editor(page)).toBeVisible();

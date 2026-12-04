@@ -1,6 +1,6 @@
 import { expect, type Locator } from "@playwright/test";
 import axe from "axe-core";
-import { chooseSetting, editor, test } from "./browser-fixtures";
+import { chooseSetting, editor, seedEmptyScriptDraft, test } from "./browser-fixtures";
 
 async function contrast(locator: Locator, property = "color") {
   return locator.evaluate((element, property) => {
@@ -51,6 +51,7 @@ test("a fresh light system uses the light editor background by default", async (
 
 test("a legacy syntax palette migrates the interface once and remains independently editable", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "dark" });
+  await seedEmptyScriptDraft(page);
   await page.addInitScript(() => {
     if (window.top === window && localStorage.getItem("jspark:syntaxTheme") === null) {
       localStorage.setItem("jspark:syntaxTheme", "github-light");
@@ -71,7 +72,8 @@ test("a legacy syntax palette migrates the interface once and remains independen
   await expect(page.locator(".editor-empty__label")).toHaveCSS("color", "rgb(170, 170, 170)");
 });
 
-test("first-use text retains AA contrast in both interface themes", async ({ page }) => {
+test("editor and console empty-state text retains AA contrast in both interface themes", async ({ page }) => {
+  await seedEmptyScriptDraft(page);
   await page.goto("/");
   const settings = page.getByRole("button", { name: "Settings", exact: true });
   await settings.click();
@@ -116,6 +118,7 @@ test("editor syntax stays readable in both dark and light palettes", async ({ pa
 
 test("axe checks editor language names, empty-state controls and theme contrast", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
+  await seedEmptyScriptDraft(page);
   await page.goto("/");
   for (const theme of ["one-dark", "github-light"]) {
     await page.evaluate((id) => {

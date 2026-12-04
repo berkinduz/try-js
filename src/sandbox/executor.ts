@@ -18,6 +18,7 @@ import {
 } from "../utils/analytics";
 
 export type TypeCheckStatus = "available" | "unavailable" | "retrying";
+type ExecutionTrigger = RunTrigger | "starter";
 
 interface ExecutionOutput {
   addConsoleEntry: (method: ConsoleMethod | "result", args: SerializedValue[], location?: SourceLocation) => void;
@@ -27,7 +28,7 @@ interface ExecutionOutput {
     category?: ErrorCategory, severity?: ErrorEntry["severity"],
   ) => number;
   locateError: (id: number, location: SourceLocation, category: ErrorCategory) => void;
-  beginRun: () => () => void;
+  beginRun: (trigger: ExecutionTrigger) => () => void;
   setRunning: (running: boolean) => void;
   setTime: (ms: number | null) => void;
   setLoadingModules: (loading: boolean) => void;
@@ -226,15 +227,15 @@ export function createExecutor(output: ExecutionOutput) {
     }
   }
 
-  function executeCode(snapshot: SourceSnapshot, trigger: RunTrigger = "auto") {
+  function executeCode(snapshot: SourceSnapshot, trigger: ExecutionTrigger = "auto") {
     const { code: source, language: lang } = snapshot;
     const executionId = ++nextExecutionId;
     window.addEventListener("message", handleMessage);
     cleanup();
-    transitionOutput = output.beginRun();
+    transitionOutput = output.beginRun(trigger);
     executionDone = false;
     executionHadError = false;
-    activeRun = {
+    activeRun = trigger === "starter" ? null : {
       surface: lang,
       trigger,
       eligibleAtStart: isSuccessfulRunEligible(trigger),

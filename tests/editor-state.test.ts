@@ -18,6 +18,28 @@ const namedState: [string, string][] = [["tryjs:saved-workspace:v1", JSON.string
   saved: savedEntry("protected-named"), working: pendingNamed, returnSurface: "javascript",
 })]];
 
+test("missing scratch drafts open a starter and persist it without replacing empty drafts", () => {
+  const state = editorState();
+  assert.match(state.editor.code.value, /const number = 2;/);
+  state.editor.setLanguage("typescript");
+  assert.match(state.editor.code.value, /const number: number = 2;/);
+  assert.match(state.values.get("jspark:code:javascript") ?? "", /const number = 2;/);
+
+  state.editor.setCode("");
+  state.dispatch("pagehide");
+  const reopened = editorState("", "/typescript", [...state.values], [...state.sessions]);
+  assert.equal(reopened.editor.code.value, "");
+});
+
+test("opening a share does not save an untouched starter as recovery", () => {
+  const state = editorState();
+  const olderDraft = JSON.stringify({ mode: "js", language: "javascript", code: "const earlier = 5;" });
+  state.values.set(state.editor.PREVIOUS_PLAYGROUND_KEY, olderDraft);
+  state.navigate(sharing.encodeToHash(incomingShare));
+  assert.equal(state.editor.code.value, incomingShare.code);
+  assert.equal(state.values.get(state.editor.PREVIOUS_PLAYGROUND_KEY), olderDraft);
+});
+
 function blockRecovery(key: string) {
   if (key === "jspark:previous-playground:v1") throw new Error("Recovery quota exceeded");
 }

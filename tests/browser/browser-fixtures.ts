@@ -10,6 +10,13 @@ export function output(page: Page) {
   return page.locator(".console-list");
 }
 
+export async function seedEmptyScriptDraft(page: Page) {
+  await page.addInitScript(() => {
+    const key = "jspark:code:javascript";
+    if (window.top === window && localStorage.getItem(key) === null) localStorage.setItem(key, "");
+  });
+}
+
 export async function chooseSetting(page: Page, name: string, value: string) {
   const settings = page.getByRole("dialog", { name: "Settings", exact: true });
   await settings.getByRole("combobox", { name, exact: true }).click();

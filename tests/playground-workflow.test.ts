@@ -148,8 +148,8 @@ test("A to B to Close restores fresh original code without changing saved copies
   assert.deepEqual(library.readLibrary(state.storage), fixtures);
 });
 
-test("a clean original editor is still empty after opening and closing saved code", () => {
-  const state = workflow([[library.LIBRARY_KEY, library.exportBackup(savedFixtures())]]);
+test("an explicitly empty editor stays empty after opening and closing saved code", () => {
+  const state = workflow([[library.LIBRARY_KEY, library.exportBackup(savedFixtures())], ["jspark:code:javascript", ""]]);
   state.library.openSavedPlayground("a");
   state.library.openSavedPlayground("b");
   state.library.completePlaygroundTransition({ kind: "close" });
