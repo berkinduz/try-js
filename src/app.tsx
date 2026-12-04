@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { effect } from "@preact/signals";
 import { Editor } from "./components/Editor/Editor";
 import { Console } from "./components/Console/Console";
@@ -6,7 +6,7 @@ import { Toolbar } from "./components/Toolbar/Toolbar";
 import { StatusBar } from "./components/StatusBar/StatusBar";
 import { SplitPane } from "./components/SplitPane/SplitPane";
 import { code, language, mode, saveDraft, draftStorageUnavailable, playgroundVersion } from "./state/editor";
-import { clearConsole, consoleOutput } from "./state/console";
+import { clearConsole, consoleOutput, executionTime, typeCheckStatus } from "./state/console";
 import { autoRunDelay } from "./state/settings";
 import { executeCode, stopExecution } from "./sandbox/executor";
 import { useKeyboard } from "./hooks/useKeyboard";
@@ -24,6 +24,7 @@ import type { SourceLocation } from "./sandbox/source-location";
 import { NotFoundPage } from "./components/NotFoundPage";
 import { getPageSeo, normalizePath } from "./data/seo";
 import { applySeo } from "./utils/seo";
+import "./components/MobilePanels.css";
 
 export function App() {
   const [, setLocation] = useState(window.location.pathname);
@@ -72,6 +73,8 @@ function JsPlayground() {
   const isEmbed = embedMode.value;
   const [isMobile, setIsMobile] = useState(window.innerWidth < MOBILE_BREAKPOINT);
   const [mobileTab, setMobileTab] = useState<"editor" | "console">("editor");
+  const editorPanelId = useId();
+  const consolePanelId = useId();
   const [navigation, setNavigation] = useState<SourceLocation | null>(null);
   const debounceRef = useRef<ReturnType<typeof setTimeout>>();
   const currentSource = { code: code.value, language: language.value, version: playgroundVersion.value };
@@ -133,11 +136,6 @@ function JsPlayground() {
     { key: "l", mod: true, handler: clearConsole },
   ]);
 
-  // Error count for mobile badge
-  const errorCount = consoleOutput.value.filter(
-    (e) => e.kind === "error" || (e.kind === "console" && e.method === "error")
-  ).length;
-
   if (isMobile && isEmbed) {
     return <div class="app" style={{ display: "flex", flexDirection: "column", height: "100%" }}>
       <div class="embed-mobile-layout"><Editor navigation={navigation} /><Console currentSource={currentSource} onNavigate={navigateToError} /></div>
@@ -146,38 +144,52 @@ function JsPlayground() {
   }
 
   if (isMobile) {
+    const entries = consoleOutput.value;
+    const errorCount = entries.filter((entry) => entry.kind === "error" || entry.method === "error").length;
+    const typeCheckUnavailable = language.value === "typescript" && typeCheckStatus.value === "unavailable";
+    const completed = executionTime.value !== null && code.value.trim() !== "";
+    const status = typeCheckUnavailable ? "Type checking is unavailable." :
+      errorCount ? `${errorCount} console ${errorCount === 1 ? "error" : "errors"}` :
+      entries.length ? `${entries.length} console ${entries.length === 1 ? "entry" : "entries"}` :
+      completed ? "Run complete" : "";
     return (
       <div class="app" style={{ display: "flex", flexDirection: "column", height: "100%" }}>
-        {!isEmbed && <Toolbar />}
-        {!isEmbed && (
-          <div class="mobile-tabs">
+        <Toolbar />
+          <div class="mobile-tabs" role="group" aria-label="Playground panels">
             <button
+              type="button"
               class={`mobile-tab ${mobileTab === "editor" ? "active" : ""}`}
+              aria-pressed={mobileTab === "editor"}
+              aria-controls={editorPanelId}
               onClick={() => setMobileTab("editor")}
             >
               Editor
             </button>
             <button
+              type="button"
               class={`mobile-tab ${mobileTab === "console" ? "active" : ""}`}
+              aria-pressed={mobileTab === "console"}
+              aria-controls={consolePanelId}
               onClick={() => setMobileTab("console")}
             >
               Console
-              {errorCount > 0 && (
-                <span class="mobile-tab__badge">{errorCount}</span>
+              {status && (
+                <span class={`mobile-tab__badge${errorCount || typeCheckUnavailable ? " is-warning" : ""}`} aria-hidden="true">
+                  {typeCheckUnavailable ? "TS" : errorCount || entries.length || "Ran"}
+                </span>
               )}
             </button>
           </div>
-        )}
+        <span class="sr-only" role="status">{status}</span>
         <div style={{ flex: 1, minHeight: 0, overflow: "hidden" }}>
-          <div style={{ height: "100%", display: mobileTab === "editor" ? "block" : "none" }}>
+          <div id={editorPanelId} hidden={mobileTab !== "editor"} style={{ height: "100%" }}>
             <Editor navigation={navigation} />
           </div>
-          <div style={{ height: "100%", display: mobileTab !== "editor" ? "block" : "none" }}>
+          <div id={consolePanelId} hidden={mobileTab !== "console"} style={{ height: "100%" }}>
             <Console currentSource={currentSource} onNavigate={navigateToError} />
           </div>
         </div>
-        {!isEmbed && <StatusBar />}
-        {isEmbed && <EmbedOpenLink />}
+        <StatusBar />
       </div>
     );
   }

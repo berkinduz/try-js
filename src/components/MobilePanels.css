@@ -1,0 +1,11 @@
+@media (max-width: 767px) {
+  .mobile-tabs .mobile-tab__badge {
+    color: var(--text-primary);
+    background: var(--bg-tertiary);
+  }
+
+  .mobile-tabs .mobile-tab__badge.is-warning {
+    color: var(--console-warn-fg);
+    background: var(--console-warn-bg);
+  }
+}

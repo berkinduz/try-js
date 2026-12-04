@@ -1,0 +1,35 @@
+import { expect } from "@playwright/test";
+import { editor, output, test } from "./browser-fixtures";
+
+test.use({ viewport: { width: 390, height: 844 } });
+
+test("successful mobile output is signalled without leaving the code editor", async ({ page }) => {
+  await page.goto("/");
+  const editorButton = page.getByRole("button", { name: "Editor", exact: true });
+  const consoleButton = page.getByRole("button", { name: "Console", exact: true });
+  await editor(page).fill('console.log("mobile result")');
+  await expect(page.getByRole("status")).toHaveText("1 console entry");
+  await expect(editor(page)).toBeFocused();
+  await expect(consoleButton).toHaveAttribute("aria-pressed", "false");
+  await expect(consoleButton).toContainText("1");
+  await consoleButton.press("Enter");
+  await expect(editorButton).toHaveAttribute("aria-pressed", "false");
+  await expect(consoleButton).toHaveAttribute("aria-pressed", "true");
+  const panelId = await consoleButton.getAttribute("aria-controls");
+  expect(panelId).toBeTruthy();
+  await expect(page.locator(`[id="${panelId}"]`)).toBeVisible();
+  await expect(output(page)).toContainText("mobile result");
+});
+
+test("the mobile Web preview button identifies and opens its panel", async ({ page }) => {
+  await page.goto("/web");
+  await editor(page).fill("<h1>Mobile preview</h1>");
+  const preview = page.getByRole("button", { name: "Preview", exact: true });
+  const panelId = await preview.getAttribute("aria-controls");
+  expect(panelId).toBeTruthy();
+  await expect(page.locator(`[id="${panelId}"]`)).toBeHidden();
+  await preview.press("Enter");
+  await expect(preview).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(`[id="${panelId}"]`)).toBeVisible();
+  await expect(page.frameLocator('iframe[title="Web preview"]').getByRole("heading", { name: "Mobile preview" })).toBeVisible();
+});

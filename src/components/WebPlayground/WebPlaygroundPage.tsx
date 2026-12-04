@@ -1,4 +1,4 @@
-import { useEffect, useState } from "preact/hooks";
+import { useEffect, useId, useState } from "preact/hooks";
 import { WebEditor } from "../WebEditor/WebEditor";
 import { WebPreview, webConsoleOutput } from "../WebPreview/WebPreview";
 import { ReactEditor } from "../ReactEditor/ReactEditor";
@@ -25,6 +25,8 @@ export function WebPlaygroundPage() {
     window.innerWidth < MOBILE_BREAKPOINT
   );
   const [mobileTab, setMobileTab] = useState<"editor" | "preview">("editor");
+  const editorPanelId = useId();
+  const previewPanelId = useId();
 
   useEffect(() => {
     const onResize = () => setIsMobile(window.innerWidth < MOBILE_BREAKPOINT);
@@ -132,35 +134,31 @@ export function WebPlaygroundPage() {
         </div>
       ) : isMobile ? (
         <>
-          <div class="mobile-tabs">
+          <div class="mobile-tabs" role="group" aria-label="Playground panels">
             <button
+              type="button"
               class={`mobile-tab ${mobileTab === "editor" ? "active" : ""}`}
+              aria-pressed={mobileTab === "editor"}
+              aria-controls={editorPanelId}
               onClick={() => setMobileTab("editor")}
             >
               Editor
             </button>
             <button
+              type="button"
               class={`mobile-tab ${mobileTab === "preview" ? "active" : ""}`}
+              aria-pressed={mobileTab === "preview"}
+              aria-controls={previewPanelId}
               onClick={() => setMobileTab("preview")}
             >
               Preview
             </button>
           </div>
           <div style={{ flex: 1, minHeight: 0, overflow: "hidden" }}>
-            <div
-              style={{
-                height: "100%",
-                display: mobileTab === "editor" ? "block" : "none",
-              }}
-            >
+            <div id={editorPanelId} hidden={mobileTab !== "editor"} style={{ height: "100%" }}>
               {subMode === "react" ? <ReactEditor /> : <WebEditor />}
             </div>
-            <div
-              style={{
-                height: "100%",
-                display: mobileTab === "preview" ? "block" : "none",
-              }}
-            >
+            <div id={previewPanelId} hidden={mobileTab !== "preview"} style={{ height: "100%" }}>
               {subMode === "react" ? <ReactPreview /> : <WebPreview />}
             </div>
           </div>
