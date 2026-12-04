@@ -57,12 +57,12 @@ export function ShareMenu({ label = false }: { label?: boolean }) {
   };
 
   return <div class={`playground-share ${open ? "is-open" : ""}`} ref={wrapperRef}>
-    <button type="button" ref={buttonRef} class={label ? "playgrounds-button" : "editor-action-btn"}
+    <button type="button" ref={buttonRef} class={label ? "ui-button ui-button--quiet pane-action" : "editor-action-btn"}
       title="Share" aria-label="Share" aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => setOpen(!open)}>
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
         <circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" />
         <path d="m8.6 13.5 6.8 4m0-11-6.8 4" />
-      </svg>{label && "Share"}
+      </svg>{label && <span>Share</span>}
     </button>
     {open && <div class="playground-share-menu" id={id}>
       <button type="button" onClick={() => { void share("document"); }}>Copy link</button>
@@ -70,6 +70,7 @@ export function ShareMenu({ label = false }: { label?: boolean }) {
       <button type="button" onClick={() => { void share("embed"); }}>Copy embed code</button>
       <button type="button" onClick={() => {
         setOpen(false);
+        buttonRef.current?.focus();
         try {
           downloadText(exportBackup([newSavedPlayground("Untitled playground", capturePlayground())]), "tryjs-playground.json");
           trackEvent("playground_backup_exported", { scope: "current" });

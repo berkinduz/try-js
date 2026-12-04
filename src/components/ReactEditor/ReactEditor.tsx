@@ -11,8 +11,10 @@ import {
 import { theme, syntaxTheme, reactCode, reactCss, reactActiveTab, setReactCode, setReactCss } from "../../state/editor";
 import { DEFAULT_REACT_CODE, DEFAULT_REACT_CSS } from "../../utils/constants";
 import { trackFirstMeaningfulEdit } from "../../utils/analytics";
+import { embedMode } from "../../state/ui";
+import { ShareMenu } from "../Playgrounds/ShareMenu";
 import { FormatButton } from "../Editor/FormatButton";
-import "./ReactEditor.css";
+import "../PreviewPane/PreviewEditor.css";
 
 const cssLanguage = { language: "css", syntax: css(), label: "App.css code editor" } as const;
 
@@ -128,33 +130,34 @@ export function ReactEditor() {
   };
 
   return (
-    <div class="react-editor">
-      <div class="react-editor__tabs">
+    <div class="preview-editor">
+      <div class="workspace-pane-bar preview-editor__tabs">
         <button
           type="button"
-          class={`react-editor__tab ${activeTab === "jsx" ? "active" : ""}`}
+          class={`preview-editor__tab ${activeTab === "jsx" ? "active" : ""}`}
           onClick={() => { reactActiveTab.value = "jsx"; }}
         >
           App.jsx
         </button>
         <button
           type="button"
-          class={`react-editor__tab ${activeTab === "css" ? "active" : ""}`}
+          class={`preview-editor__tab ${activeTab === "css" ? "active" : ""}`}
           onClick={() => { reactActiveTab.value = "css"; }}
         >
           App.css
         </button>
         <FormatButton />
+        {!embedMode.value && <ShareMenu label />}
       </div>
-      <div class="react-editor__body">
+      <div class="preview-editor__body">
         {currentJsx === "" && !editorFocused && activeTab === "jsx" && (
-          <div class="react-editor__placeholder">
-            <div class="react-editor__placeholder-inner">
-              <span class="react-editor__placeholder-brand">React Playground</span>
-              <p class="react-editor__placeholder-hero">Write React components with JSX</p>
+          <div class="preview-editor__placeholder">
+            <div class="preview-editor__placeholder-inner">
+              <h2 class="preview-editor__placeholder-brand">Start a React component</h2>
+              <p class="preview-editor__placeholder-hero">Export a component from App.jsx to see it in the preview.</p>
               <button
                 type="button"
-                class="react-editor__placeholder-btn"
+                class="ui-button ui-button--primary preview-editor__placeholder-btn"
                 onClick={loadStarter}
               >
                 {currentCss === "" ? "Load starter template" : "Load starter App.jsx"}
@@ -164,12 +167,12 @@ export function ReactEditor() {
         )}
         <div
           ref={jsxContainerRef}
-          class="react-editor__container"
+          class="preview-editor__container"
           style={{ display: activeTab === "jsx" ? "block" : "none" }}
         />
         <div
           ref={cssContainerRef}
-          class="react-editor__container"
+          class="preview-editor__container"
           style={{ display: activeTab === "css" ? "block" : "none" }}
         />
       </div>

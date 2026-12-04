@@ -15,7 +15,7 @@ test("initial navigation downloads the active workspace entry", async ({ page })
 
   await page.getByRole("link", { name: "Web", exact: true }).click();
   const webPreview = page.locator('iframe[title="Web preview"]');
-  await expect(webPreview).toBeVisible();
+  await expect(page.getByText("No preview yet")).toBeVisible();
   await expect(webPreview).toHaveAttribute("srcdoc", /^<!doctype html>/i);
   expect([...loaded]).toEqual(["JsPlayground", "VanillaPlayground"]);
 

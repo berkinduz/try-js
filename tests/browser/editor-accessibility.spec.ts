@@ -9,13 +9,13 @@ async function openBlankReactWorkspace(page: Page) {
   await page.goto("/react");
 }
 
-test("the language picker names include the visible abbreviations", async ({ page }) => {
+test("the mode picker names include the visible language labels", async ({ page }) => {
   await page.goto("/");
   const javascript = page.getByRole("button", { name: "JS (JavaScript)", exact: true });
   const typescript = page.getByRole("button", { name: "TS (TypeScript)", exact: true });
 
-  await expect(javascript).toHaveText("JS");
-  await expect(typescript).toHaveText("TS");
+  await expect(javascript.getByText("JavaScript", { exact: true })).toBeVisible();
+  await expect(typescript.getByText("TypeScript", { exact: true })).toBeVisible();
   await typescript.click();
   await expect(typescript).toHaveAttribute("aria-pressed", "true");
   await expect(javascript).toHaveAttribute("aria-pressed", "false");

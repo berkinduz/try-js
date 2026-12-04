@@ -22,8 +22,10 @@ import {
 } from "../../state/editor";
 import type { WebTab } from "../../state/editor";
 import { trackFirstMeaningfulEdit } from "../../utils/analytics";
+import { embedMode } from "../../state/ui";
+import { ShareMenu } from "../Playgrounds/ShareMenu";
 import { FormatButton } from "../Editor/FormatButton";
-import "./WebEditor.css";
+import "../PreviewPane/PreviewEditor.css";
 
 const TAB_LANGUAGE_MAP: Record<WebTab, EditorDialect> = {
   html: { language: "html", syntax: html() },
@@ -153,29 +155,30 @@ export function WebEditor() {
   };
 
   return (
-    <div class="web-editor">
-      <div class="web-editor__tabs">
+    <div class="preview-editor">
+      <div class="workspace-pane-bar preview-editor__tabs">
         {TABS.map((tab) => (
           <button
             key={tab.id}
             type="button"
-            class={`web-editor__tab ${activeTab === tab.id ? "active" : ""}`}
+            class={`preview-editor__tab ${activeTab === tab.id ? "active" : ""}`}
             onClick={() => handleTabClick(tab.id)}
           >
             {tab.label}
           </button>
         ))}
         <FormatButton />
+        {!embedMode.value && <ShareMenu label />}
       </div>
-      <div class="web-editor__body">
+      <div class="preview-editor__body">
         {showPlaceholder && (
-          <div class="web-editor__placeholder">
-            <div class="web-editor__placeholder-inner">
-              <span class="web-editor__placeholder-brand">Web Playground</span>
-              <p class="web-editor__placeholder-hero">Start typing HTML, CSS & JS</p>
+          <div class="preview-editor__placeholder">
+            <div class="preview-editor__placeholder-inner">
+              <h2 class="preview-editor__placeholder-brand">Start building for the web</h2>
+              <p class="preview-editor__placeholder-hero">Edit HTML, CSS and JavaScript. See your changes in the preview.</p>
               <button
                 type="button"
-                class="web-editor__placeholder-btn"
+                class="ui-button ui-button--primary preview-editor__placeholder-btn"
                 onClick={loadStarter}
               >
                 Load starter template
@@ -183,7 +186,7 @@ export function WebEditor() {
             </div>
           </div>
         )}
-        <div ref={containerRef} class="web-editor__container" />
+        <div ref={containerRef} class="preview-editor__container" />
       </div>
     </div>
   );

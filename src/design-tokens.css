@@ -49,6 +49,7 @@
   --radius-pill: 999px;
   --control-height: 2rem;
   --toolbar-height: 3.5rem;
+  --statusbar-height: 2.25rem;
   --pane-bar-height: 2.625rem;
   --content-width: 72.5rem;
 
@@ -100,6 +101,7 @@
   --warning: #875b00;
   --info: #075bb9;
   --success: #1a7f37;
+  --on-semantic: var(--on-solid);
 
   /* Toolbar */
   --toolbar-bg: #fcfaf3;
@@ -140,10 +142,6 @@
   --syntax-function: #8250df;
   --syntax-comment: #596571;
 
-  /* Run button */
-  --run-btn-bg: #1f883d;
-  --run-btn-fg: #ffffff;
-  --run-btn-hover: #1a7f37;
 }
 
 /* ============================================
@@ -178,6 +176,7 @@
   --warning: #d29922;
   --info: #58a6ff;
   --success: #3fb950;
+  --on-semantic: var(--bg-primary);
 
   /* Toolbar */
   --toolbar-bg: #282724;
@@ -195,7 +194,7 @@
   --editor-fg: #e6edf3;
   --editor-gutter-bg: #201f1d;
   --editor-gutter-fg: #949fa9;
-  --editor-active-line: #28272466;
+  --editor-active-line: var(--bg-secondary);
   --editor-selection: #58a6ff33;
   --editor-bracket-match: #58a6ff38;
 
@@ -206,7 +205,7 @@
   --console-warn-fg: #d29922;
   --console-warn-border: #d2992233;
   --console-error-bg: #f851490f;
-  --console-error-fg: #f85149;
+  --console-error-fg: #ff776e;
   --console-error-border: #f8514933;
   --console-info-fg: #58a6ff;
   --console-stack-bg: #282724;
@@ -218,9 +217,5 @@
   --syntax-function: #d2a8ff;
   --syntax-comment: #8b949e;
 
-  /* Run button */
-  --run-btn-bg: #217839;
-  --run-btn-fg: #ffffff;
-  --run-btn-hover: #1c6c33;
 }
 

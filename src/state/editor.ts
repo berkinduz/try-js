@@ -160,6 +160,22 @@ export function setMode(m: AppMode) {
   if (!isEmbed) writeLocal("jspark:mode", m);
 }
 
+/** Switch modes without replacing the working draft of either mode. */
+export function navigatePlayground(surface: PlaygroundSurface) {
+  const next = surface === "web" || surface === "react" ? surface : "js";
+  const previous = mode.value;
+  if (previous === next && (next !== "js" || language.value === surface)) return;
+  const path = next === "js" ? "/" : `/${next}`;
+  if (window.location.pathname !== path) window.history.pushState(null, "", path);
+  batch(() => {
+    if (previous !== next) setMode(next);
+    if (surface === "javascript" || surface === "typescript") setLanguage(surface);
+  });
+  if (previous !== "js" && next !== "js") {
+    trackEvent("web_submode_switch", { from: previous === "web" ? "vanilla" : "react", to: next === "web" ? "vanilla" : "react" });
+  }
+}
+
 export function setWebCode(tab: WebTab, newCode: string) {
   if (tab === "html") webHtml.value = newCode;
   else if (tab === "css") webCss.value = newCode;

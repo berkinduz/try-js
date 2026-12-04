@@ -18,5 +18,5 @@ export function WebPreview() {
     [html, css, code],
   );
 
-  return <PreviewPane surface="web" output={webConsoleOutput} consoleOpen={webConsoleOpen} buildDocument={buildDocument} />;
+  return <PreviewPane surface="web" empty={!(html.trim() || css.trim() || code.trim())} output={webConsoleOutput} consoleOpen={webConsoleOpen} buildDocument={buildDocument} />;
 }

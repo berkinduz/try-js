@@ -141,7 +141,7 @@ button.textContent = 'Trigger preview error';`);
   const preview = page.frameLocator('iframe[title="Web preview"]');
   await preview.getByRole("button", { name: "Trigger preview error" }).click();
   await page.getByRole("button", { name: /^Console\b/ }).click();
-  await expect(page.locator(".web-preview__console-list")).toContainText(
+  await expect(page.getByRole("region", { name: "Preview console output" })).toContainText(
     /Web handler failed|The browser did not provide the error message or source location/,
   );
 });

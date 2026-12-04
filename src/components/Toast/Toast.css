@@ -33,17 +33,17 @@
 
 .toast--success {
   background: var(--success);
-  color: var(--on-solid);
+  color: var(--on-semantic);
 }
 
 .toast--warning {
   background: var(--warning);
-  color: var(--on-solid);
+  color: var(--on-semantic);
 }
 
 .toast--error {
   background: var(--error);
-  color: var(--on-solid);
+  color: var(--on-error);
 }
 
 @keyframes toast-in {

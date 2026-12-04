@@ -3,15 +3,12 @@ import type { ComponentChildren } from "preact";
 import { SplitPane } from "../SplitPane/SplitPane";
 import { StatusBar } from "../StatusBar/StatusBar";
 import { Toolbar } from "../Toolbar/Toolbar";
-import { setMode, saveDraft, webHtml, webCss, webJs, reactCode, reactCss } from "../../state/editor";
+import { saveDraft, webHtml, webCss, webJs, reactCode, reactCss } from "../../state/editor";
 import { embedMode } from "../../state/ui";
-import { writeLocal } from "../../utils/storage";
-import { ShareMenu } from "../Playgrounds/ShareMenu";
 import { EmbedOpenLink } from "../Playgrounds/EmbedOpenLink";
 import { useKeyboard } from "../../hooks/useKeyboard";
 import { MOBILE_BREAKPOINT } from "../../utils/constants";
 import { trackEvent } from "../../utils/analytics";
-import "./WebPlaygroundPage.css";
 
 type WebSurface = "web" | "react";
 
@@ -37,14 +34,6 @@ export function WebPlaygroundPage({ surface, editor, preview, clearOutput }: Pro
     return () => window.removeEventListener("resize", onResize);
   }, []);
 
-  const switchSurface = (next: WebSurface) => {
-    if (next === surface) return;
-    trackEvent("web_submode_switch", { from: surface === "web" ? "vanilla" : "react", to: next === "web" ? "vanilla" : "react" });
-    setMode(next);
-    writeLocal("jspark:webSubMode", next === "web" ? "vanilla" : "react");
-    window.history.pushState(null, "", `/${next}`);
-  };
-
   useEffect(() => {
     trackEvent("web_playground_view", { mode: surface === "web" ? "vanilla" : "react" });
     clearOutput();
@@ -69,37 +58,7 @@ export function WebPlaygroundPage({ surface, editor, preview, clearOutput }: Pro
       class="app"
       style={{ display: "flex", flexDirection: "column", height: "100%" }}
     >
-      {/* Shared toolbar with JS/TS/Web buttons */}
       {!isEmbed && <Toolbar />}
-
-      {/* Vanilla/React sub-toggle (only show when Web is active) */}
-      {!isEmbed && <div class="web-sub-toggle">
-        <a
-          href="/web"
-          class={`web-sub-toggle__btn ${surface === "web" ? "active" : ""}`}
-          aria-current={surface === "web" ? "page" : undefined}
-          onClick={(event) => {
-            if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-            event.preventDefault();
-            switchSurface("web");
-          }}
-        >
-          Vanilla
-        </a>
-        <a
-          href="/react"
-          class={`web-sub-toggle__btn ${surface === "react" ? "active" : ""}`}
-          aria-current={surface === "react" ? "page" : undefined}
-          onClick={(event) => {
-            if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-            event.preventDefault();
-            switchSurface("react");
-          }}
-        >
-          React
-        </a>
-        <ShareMenu label />
-      </div>}
 
       {/* Editor + Preview */}
       {isMobile && isEmbed ? (

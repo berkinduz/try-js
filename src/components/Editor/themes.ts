@@ -19,18 +19,19 @@ function baseEditorTheme(isDark: boolean) {
       ".cm-content": {
         fontFamily: "var(--editor-font)",
         fontSize: "var(--font-size)",
-        padding: "12px 0",
+        padding: "var(--space-3) 0",
         caretColor: "var(--accent-ink)",
       },
       ".cm-gutters": {
         backgroundColor: "var(--editor-gutter-bg)",
         color: "var(--editor-gutter-fg)",
         border: "none",
-        paddingRight: "4px",
+        paddingRight: "var(--space-1)",
       },
+      ".cm-foldGutter, .cm-foldGutter span": { color: "var(--editor-gutter-fg)" },
       ".cm-activeLineGutter": {
         backgroundColor: "var(--editor-active-line)",
-        color: isDark ? "var(--editor-fg)" : "var(--editor-fg)",
+        color: "var(--editor-fg)",
       },
       ".cm-activeLine": {
         backgroundColor: "var(--editor-active-line)",
@@ -68,8 +69,8 @@ function baseEditorTheme(isDark: boolean) {
         backgroundColor: "var(--bg-secondary)",
         border: "1px solid var(--border)",
         color: "var(--text-primary)",
-        borderRadius: "6px",
-        boxShadow: "0 4px 16px rgba(0,0,0,0.2)",
+        borderRadius: "var(--radius-control)",
+        boxShadow: "var(--shadow-popover)",
       },
       ".cm-tooltip-autocomplete": {
         minWidth: "220px",
@@ -77,7 +78,7 @@ function baseEditorTheme(isDark: boolean) {
       },
       ".cm-tooltip-autocomplete ul": {
         fontFamily: "var(--editor-font)",
-        fontSize: "calc(var(--font-size) - 1px)",
+        fontSize: "var(--text-ui)",
         maxHeight: "280px",
       },
       ".cm-tooltip-autocomplete ul li": {
@@ -88,7 +89,7 @@ function baseEditorTheme(isDark: boolean) {
       },
       ".cm-tooltip-autocomplete ul li[aria-selected]": {
         backgroundColor: "var(--accent)",
-        color: "#000",
+        color: "var(--on-accent)",
       },
       ".cm-tooltip-autocomplete .cm-completionLabel": {
         flex: "1",
@@ -108,7 +109,7 @@ function baseEditorTheme(isDark: boolean) {
         display: "inline-flex",
         alignItems: "center",
         justifyContent: "center",
-        fontSize: "12px",
+        fontSize: "var(--text-sm)",
         borderRadius: "3px",
         flexShrink: "0",
         opacity: "0.8",
@@ -175,14 +176,14 @@ function baseEditorTheme(isDark: boolean) {
       },
       ".cm-hover-sig": {
         fontFamily: "var(--editor-font)",
-        fontSize: "calc(var(--font-size) - 1px)",
+        fontSize: "var(--text-ui)",
         color: isDark ? "#61afef" : "#235bbb",
         whiteSpace: "pre-wrap",
         wordBreak: "break-word",
       },
       ".cm-hover-doc": {
         marginTop: "4px",
-        fontSize: "12px",
+        fontSize: "var(--text-sm)",
         color: "var(--text-muted)",
         whiteSpace: "pre-wrap",
       },

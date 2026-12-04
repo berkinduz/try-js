@@ -195,7 +195,7 @@ export function UsageFeedback() {
         type="button"
         class="usage-feedback__trigger"
         aria-expanded={open}
-        aria-controls={id}
+        aria-controls={open ? id : undefined}
         aria-haspopup="dialog"
         onClick={() => {
           if (open) setOpen(false);
@@ -217,7 +217,7 @@ export function UsageFeedback() {
             }}>×</button>
           </div>
           <p>One quick question. About 5 seconds.</p>
-          <button type="button" class="usage-feedback__invite-action" aria-haspopup="dialog" aria-controls={id}
+          <button type="button" class="usage-feedback__invite-action" aria-haspopup="dialog"
             onClick={() => openQuestion("invite")}>Answer 1 question</button>
         </aside>
       )}

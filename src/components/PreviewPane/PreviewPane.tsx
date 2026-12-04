@@ -15,6 +15,7 @@ export interface PreviewConsoleEntry {
 
 interface PreviewPaneProps {
   surface: PreviewSurface;
+  empty: boolean;
   output: Signal<PreviewConsoleEntry[]>;
   consoleOpen: Signal<boolean>;
   buildDocument: (generation: number) => string | Promise<string>;
@@ -22,7 +23,7 @@ interface PreviewPaneProps {
 
 let entryId = 0;
 
-export function PreviewPane({ surface, output, consoleOpen, buildDocument }: PreviewPaneProps) {
+export function PreviewPane({ surface, empty, output, consoleOpen, buildDocument }: PreviewPaneProps) {
   const [retryCount, setRetryCount] = useState(0);
   const [preparing, setPreparing] = useState(false);
   const iframeRef = useRef<HTMLIFrameElement>(null);
@@ -30,6 +31,7 @@ export function PreviewPane({ surface, output, consoleOpen, buildDocument }: Pre
   const eligibleGenerationRef = useRef<number | null>(null);
   const consoleEndRef = useRef<HTMLDivElement>(null);
   const consoleId = useId();
+  const headingId = useId();
   const entries = output.value;
   const isOpen = consoleOpen.value;
 
@@ -83,31 +85,37 @@ export function PreviewPane({ surface, output, consoleOpen, buildDocument }: Pre
     if (isOpen) consoleEndRef.current?.scrollIntoView({ block: "end" });
   }, [entries.length, isOpen]);
 
-  const className = `${surface}-preview`;
-  const hasError = entries.some((entry) => entry.method === "error");
+  const errors = entries.filter(entry => entry.method === "error").length;
+  const entryCount = errors ? `${errors} ${errors === 1 ? "error" : "errors"}` :
+    entries.length ? `${entries.length} ${entries.length === 1 ? "entry" : "entries"}` : "";
   return (
-    <div class={className}>
-      <div class={`${className}__header`}>
-        <span class={`${className}__title`}>
+    <section class="preview-pane" aria-labelledby={headingId}>
+      <div class="workspace-pane-bar preview-pane__header">
+        <h2 class="preview-pane__title" id={headingId}>
           <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor" style={{ opacity: 0.5 }} aria-hidden="true">
             <path d="M0 2.5A1.5 1.5 0 011.5 1h13A1.5 1.5 0 0116 2.5v11a1.5 1.5 0 01-1.5 1.5h-13A1.5 1.5 0 010 13.5v-11zM1.5 2a.5.5 0 00-.5.5v11a.5.5 0 00.5.5h13a.5.5 0 00.5-.5v-11a.5.5 0 00-.5-.5h-13z"/>
             <path d="M3 4h2v1H3V4zm4 0h6v1H7V4z"/>
           </svg>
           Preview
-        </span>
-        {preparing && <span class={`${className}__title`} role="status">Preparing preview…</span>}
+        </h2>
+        <span class="preview-pane__activity" role="status">{preparing ? "Preparing preview…" : "Updates as you edit"}</span>
       </div>
-      <div class={`${className}__body`}>
+      <div class="preview-pane__body">
+        {empty && <div class="preview-pane__empty">
+          <strong>No preview yet</strong>
+          <p>{surface === "react" ? "Write a component in App.jsx or load the starter." : "Add HTML or load the starter to see a page here."}</p>
+        </div>}
         <iframe
           ref={iframeRef}
-          class={`${className}__iframe`}
+          class="preview-pane__iframe"
+          hidden={empty}
           sandbox="allow-scripts allow-forms"
           title={surface === "react" ? "React preview" : "Web preview"}
         />
-        <div class={`${className}__console${isOpen ? " open" : ""}`}>
+        <div class={`preview-pane__console${isOpen ? " open" : ""}`}>
           <button
             type="button"
-            class={`${className}__console-toggle`}
+            class="preview-pane__console-toggle"
             aria-controls={consoleId}
             aria-expanded={isOpen}
             onClick={() => { consoleOpen.value = !isOpen; }}
@@ -116,11 +124,9 @@ export function PreviewPane({ surface, output, consoleOpen, buildDocument }: Pre
               <path d="M2 3l5 4-5 4V3zm6 8h6v1H8v-1z"/>
             </svg>
             Console
-            {entries.length > 0 && (
-              <span class={`${className}__console-badge${hasError ? " error" : ""}`}>{entries.length}</span>
-            )}
+            {entryCount && <span class={`preview-pane__console-badge${errors ? " is-error" : ""}`}>{entryCount}</span>}
             <svg
-              class={`${className}__console-chevron`}
+              class="preview-pane__console-chevron"
               width="10"
               height="10"
               viewBox="0 0 24 24"
@@ -134,16 +140,20 @@ export function PreviewPane({ surface, output, consoleOpen, buildDocument }: Pre
               <polyline points="18 15 12 9 6 15" />
             </svg>
           </button>
-          <div id={consoleId} hidden={!isOpen} class={`${className}__console-list`}>
+          <div id={consoleId} hidden={!isOpen} class="preview-pane__console-list" role="region" aria-label="Preview console output" tabIndex={isOpen && entries.length ? 0 : undefined}>
             {isOpen && (
               <>
+                {Boolean(entries.length) && <div class="preview-pane__console-actions">
+                  <button type="button" class="ui-button ui-button--quiet" aria-label="Clear console"
+                    onClick={() => { output.value = []; }}>Clear</button>
+                </div>}
                 {entries.length === 0 ? (
-                  <div class={`${className}__console-empty`}>No output</div>
+                  <div class="preview-pane__console-empty">No output</div>
                 ) : (
                   entries.map((entry) => {
                     const text = entry.args.join(" ");
                     return (
-                      <div key={entry.id} class={`${className}__console-entry ${className}__console-entry--${entry.method} console-output-row`}>
+                      <div key={entry.id} class={`preview-pane__console-entry preview-pane__console-entry--${entry.method} console-output-row`}>
                         <span class="console-output-text">{text}</span>
                         <CopyOutputButton getText={() => text} />
                       </div>
@@ -156,6 +166,6 @@ export function PreviewPane({ surface, output, consoleOpen, buildDocument }: Pre
           </div>
         </div>
       </div>
-    </div>
+    </section>
   );
 }

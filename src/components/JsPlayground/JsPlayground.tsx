@@ -11,6 +11,7 @@ import { autoRunDelay } from "../../state/settings";
 import { createExecutor } from "../../sandbox/executor";
 import { useKeyboard } from "../../hooks/useKeyboard";
 import { embedMode } from "../../state/ui";
+import { showToast } from "../Toast/Toast";
 import { EmbedOpenLink } from "../Playgrounds/EmbedOpenLink";
 import { trackEvent } from "../../utils/analytics";
 import { MOBILE_BREAKPOINT } from "../../utils/constants";
@@ -42,6 +43,7 @@ export function JsPlayground() {
 
   useLayoutEffect(() => {
     clearConsole();
+    executionTime.value = null;
     return runner.stopExecution;
   }, [runner]);
 
@@ -63,8 +65,15 @@ export function JsPlayground() {
   const run = useCallback(() => {
     clearTimeout(debounceRef.current);
     const snapshot = { code: code.peek(), language: language.peek(), version: playgroundVersion.peek() };
+    if (!snapshot.code.trim()) return;
     trackEvent("code_run", { language: snapshot.language, trigger: "manual" });
     runner.executeCode(snapshot, "manual");
+  }, [runner]);
+
+  const stop = useCallback(() => {
+    clearTimeout(debounceRef.current);
+    runner.stopExecution();
+    showToast("Run stopped.");
   }, [runner]);
 
   // Signal edits queue the timer synchronously, including edits followed by a keyboard Run.
@@ -94,13 +103,13 @@ export function JsPlayground() {
   useKeyboard([
     { key: "Enter", mod: true, handler: run },
     ...(isEmbed ? [{ key: "s", mod: true, handler: saveDraft }] : []),
-    { key: "l", mod: true, handler: clearConsole },
+    { key: "l", mod: true, handler: () => { clearConsole(); executionTime.value = null; } },
   ]);
 
   const consolePane = <Console currentSource={currentSource} onNavigate={navigateToError} onRetryTypes={runner.retryTypeChecking} />;
   if (isMobile && isEmbed) {
     return <div class="app" style={{ display: "flex", flexDirection: "column", height: "100%" }}>
-      <div class="embed-mobile-layout"><Editor navigation={navigation} />{consolePane}</div>
+      <div class="embed-mobile-layout"><Editor navigation={navigation} onRun={run} onStop={stop} />{consolePane}</div>
       <EmbedOpenLink />
     </div>;
   }
@@ -145,7 +154,7 @@ export function JsPlayground() {
         <span class="sr-only" role="status" aria-label="Console activity">{status}</span>
         <div style={{ flex: 1, minHeight: 0, overflow: "hidden" }}>
           <div id={editorPanelId} hidden={mobileTab !== "editor"} style={{ height: "100%" }}>
-            <Editor navigation={navigation} />
+            <Editor navigation={navigation} onRun={run} onStop={stop} />
           </div>
           <div id={consolePanelId} hidden={mobileTab !== "console"} style={{ height: "100%" }}>
             {consolePane}
@@ -160,7 +169,7 @@ export function JsPlayground() {
     <div class="app" style={{ display: "flex", flexDirection: "column", height: "100%" }}>
       {!isEmbed && <Toolbar />}
       <SplitPane
-        left={<Editor navigation={navigation} />}
+        left={<Editor navigation={navigation} onRun={run} onStop={stop} />}
         right={consolePane}
       />
       {!isEmbed && <StatusBar />}

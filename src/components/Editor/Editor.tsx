@@ -15,7 +15,7 @@ import {
   syntaxTheme,
   setCode,
   setLanguage,
-  setMode,
+  navigatePlayground,
   playgroundVersion,
 } from "../../state/editor";
 import { isCurrentLocation } from "../../sandbox/source-location";
@@ -26,6 +26,9 @@ import {
   trackFirstMeaningfulEdit,
   trackQuickExampleLoaded,
 } from "../../utils/analytics";
+import { isRunning } from "../../state/console";
+import { showToast } from "../Toast/Toast";
+import { modifierLabel } from "../../hooks/useKeyboard";
 import { ShareMenu } from "../Playgrounds/ShareMenu";
 import { FormatButton } from "./FormatButton";
 import { setSelection, clearSelection } from "../../state/selection";
@@ -80,19 +83,23 @@ console.log(divide(10, 0));`,
   },
 ] as const;
 
-export function Editor({ navigation }: { navigation?: SourceLocation | null }) {
+export function Editor({ navigation, onRun, onStop }: {
+  navigation?: SourceLocation | null;
+  onRun: () => void;
+  onStop: () => void;
+}) {
   const containerRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
   const quickExampleRef = useRef<HTMLButtonElement>(null);
-  const [copied, setCopied] = useState(false);
   const [editorFocused, setEditorFocused] = useState(false);
 
   const copyCode = async () => {
     try {
       await navigator.clipboard.writeText(code.value);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
-    } catch {}
+      showToast("Code copied", "success", 1500);
+    } catch {
+      showToast("Could not copy code. Select it in the editor and copy it manually.", "error", 4500);
+    }
   };
 
   const handleSelectionChange = (update: { state: EditorState }) => {
@@ -200,7 +207,8 @@ export function Editor({ navigation }: { navigation?: SourceLocation | null }) {
     };
   }, [navigation]);
 
-  const showPlaceholder = code.value === "" && !editorFocused;
+  const running = isRunning.value;
+  const showPlaceholder = !code.value.trim() && !editorFocused;
 
   useEffect(() => {
     const button = quickExampleRef.current;
@@ -218,11 +226,11 @@ export function Editor({ navigation }: { navigation?: SourceLocation | null }) {
   const loadQuickExample = () => {
     clearGalleryExample();
     const view = viewRef.current;
-    if (!view || view.state.doc.length !== 0) return;
+    if (!view || view.state.doc.toString().trim()) return;
     const from = QUICK_EXAMPLE.indexOf("2");
     // A programmatic load must not claim the user's first meaningful edit.
     view.dispatch({
-      changes: { from: 0, insert: QUICK_EXAMPLE },
+      changes: { from: 0, to: view.state.doc.length, insert: QUICK_EXAMPLE },
       selection: { anchor: from, head: from + 1 },
       scrollIntoView: true,
       annotations: Transaction.addToHistory.of(false),
@@ -239,8 +247,7 @@ export function Editor({ navigation }: { navigation?: SourceLocation | null }) {
       return;
     }
     if ("action" in example && example.action === "web") {
-      history.pushState(null, "", "/web");
-      setMode("web");
+      navigatePlayground("web");
       return;
     }
     if ("code" in example) {
@@ -257,23 +264,23 @@ export function Editor({ navigation }: { navigation?: SourceLocation | null }) {
       {showPlaceholder && (
         <div class="editor-placeholder">
           <div class="editor-placeholder__inner">
-            <span class="editor-placeholder__brand">TryJS</span>
-            <p class="editor-placeholder__hero">Start typing to run code</p>
+            <h2 class="editor-placeholder__hero">Try {language.value === "typescript" ? "TypeScript" : "JavaScript"}</h2>
+            <p class="editor-placeholder__intro">Type or paste code in the editor. Output updates as you work.</p>
             <button
               ref={quickExampleRef}
               type="button"
               class="editor-placeholder__quick"
               onClick={loadQuickExample}
             >
-              <span class="editor-placeholder__quick-label">Try a quick example</span>
+              <span class="editor-placeholder__quick-label">
+                Try a quick example <span aria-hidden="true">→</span>
+              </span>
               <code>{QUICK_EXAMPLE}</code>
               <span class="editor-placeholder__quick-hint">
                 Change the selected number. Results update automatically.
               </span>
             </button>
-            <div class="editor-placeholder__divider">
-              <span>or explore more</span>
-            </div>
+
             <div class="editor-placeholder__grid">
               {PLACEHOLDER_EXAMPLES.map((ex) => (
                 <button
@@ -358,33 +365,26 @@ export function Editor({ navigation }: { navigation?: SourceLocation | null }) {
           </div>
         </div>
       )}
-      <div class="editor-actions">
-        <span class="editor-actions__title">Code</span>
+      <div class="workspace-pane-bar editor-actions">
+        <span class="editor-actions__title">{language.value === "typescript" ? "TypeScript" : "JavaScript"}</span>
         <FormatButton />
-        <button
-          type="button"
-          class="editor-action-btn"
-          onClick={copyCode}
-          title="Copy code"
-          aria-label="Copy code"
-        >
-          {copied ? (
-            <span class="editor-action-btn__done">&#10003;</span>
-          ) : (
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-            >
-              <rect x="9" y="9" width="13" height="13" rx="2" />
-              <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" />
-            </svg>
-          )}
+        <button type="button" class="editor-action-btn" disabled={!code.value.trim()} onClick={copyCode} title="Copy code" aria-label="Copy code">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <rect x="9" y="9" width="12" height="12" rx="2" />
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+          </svg>
         </button>
-        <ShareMenu />
+        <ShareMenu label />
+        <button type="button" class={`ui-button editor-run ${running ? "" : "ui-button--primary"}`}
+          onClick={running ? onStop : onRun} disabled={!running && !code.value.trim()}
+          aria-label={running ? "Stop run" : "Run code"} aria-keyshortcuts={running ? undefined : "Control+Enter Meta+Enter"}
+          title={running ? "Stop run" : `Run code (${modifierLabel}+Enter)`}>
+          <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path d={running ? "M3 3h10v10H3z" : "M4 2.4v11.2l9-5.6z"} />
+          </svg>
+          {running ? "Stop" : "Run"}
+          {!running && <kbd aria-hidden="true">{modifierLabel} ↵</kbd>}
+        </button>
       </div>
       <div ref={containerRef} class="editor-container" />
     </div>

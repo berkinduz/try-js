@@ -27,18 +27,13 @@ export function PlaygroundLoading({ path, failed = false, preview = path === "/w
               <span>JS</span>
               <span>TS</span>
               <span>Web</span>
+              <span>React</span>
             </div>
             <div class="startup__tools">
               <i />
               <i />
             </div>
           </header>
-        )}
-        {!embed && preview && (
-          <div class="startup__submodes">
-            <i />
-            <i />
-          </div>
         )}
         {!embed && (
           <div class="startup__mobile-tabs">

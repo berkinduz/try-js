@@ -17,5 +17,5 @@ export function ReactPreview() {
     [code, css],
   );
 
-  return <PreviewPane surface="react" output={reactConsoleOutput} consoleOpen={reactConsoleOpen} buildDocument={buildDocument} />;
+  return <PreviewPane surface="react" empty={!code.trim()} output={reactConsoleOutput} consoleOpen={reactConsoleOpen} buildDocument={buildDocument} />;
 }

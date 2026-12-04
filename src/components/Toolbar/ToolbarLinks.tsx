@@ -1,4 +1,4 @@
-import { useState, useLayoutEffect, useRef } from "preact/hooks";
+import { useState, useLayoutEffect, useRef, useId } from "preact/hooks";
 import { trackSupportClick } from "../../utils/analytics";
 import "./Toolbar.css";
 
@@ -8,6 +8,7 @@ const BMC_URL = "https://buymeacoffee.com/berkinduz";
 export function ToolbarLinks() {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const menuId = useId();
   const buttonRef = useRef<HTMLButtonElement>(null);
 
   useLayoutEffect(() => {
@@ -42,6 +43,7 @@ export function ToolbarLinks() {
           title="More"
           aria-label="More options"
           aria-expanded={menuOpen}
+          aria-controls={menuOpen ? menuId : undefined}
           onClick={() => setMenuOpen(!menuOpen)}
         >
           <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
@@ -51,7 +53,7 @@ export function ToolbarLinks() {
           </svg>
         </button>
         {menuOpen && (
-          <div class="toolbar__dropdown">
+          <div id={menuId} class="toolbar__dropdown">
             <a
               href="/snippets"
               class="toolbar__dropdown-item"
@@ -99,6 +101,8 @@ export function ToolbarLinks() {
               </svg>
               Buy Me a Coffee
             </a>
+            <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer"
+              class="toolbar__dropdown-item toolbar__dropdown-item--mobile">GitHub repository</a>
           </div>
         )}
       </div>
@@ -124,7 +128,7 @@ export function ToolbarLinks() {
         href={GITHUB_URL}
         target="_blank"
         rel="noopener noreferrer"
-        class="toolbar__icon-btn toolbar__link"
+        class="toolbar__icon-btn toolbar__link toolbar__mobile-optional"
         title="GitHub repository"
         aria-label="GitHub repository"
       >

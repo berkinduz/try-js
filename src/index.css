@@ -152,3 +152,90 @@ button:disabled {
     border-radius: var(--radius-control);
   }
 }
+
+.tryjs-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-primary);
+  font-size: var(--text-reading);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.tryjs-brand__mark {
+  display: grid;
+  width: var(--control-height);
+  height: var(--control-height);
+  place-items: end;
+  padding: var(--space-1);
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: var(--on-accent);
+  font: 800 var(--text-base)/var(--leading-none) var(--font-sans);
+  letter-spacing: -0.04em;
+}
+
+.ui-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font: 550 var(--text-ui)/var(--leading-control) var(--font-sans);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.ui-button:hover:not(:disabled), .ui-button[aria-expanded="true"] {
+  background: var(--bg-tertiary);
+  border-color: var(--divider-handle);
+}
+
+.ui-button:disabled {
+  color: var(--text-muted);
+  cursor: default;
+}
+
+.ui-button--quiet {
+  background: transparent;
+  border-color: transparent;
+  color: var(--text-secondary);
+}
+
+.ui-button--primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  font-weight: 650;
+}
+
+.ui-button--primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+.ui-button--primary:disabled {
+  background: var(--bg-tertiary);
+  border-color: var(--border);
+}
+
+.workspace-pane-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--pane-bar-height);
+  padding-inline: var(--space-3);
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
