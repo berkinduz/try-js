@@ -54,11 +54,11 @@
 /* Only example buttons receive clicks. The hint and sample leave the editor open. */
 .editor-placeholder {
   position: absolute;
-  inset: calc(var(--pane-bar-height) + var(--space-8)) 0 var(--space-3);
+  inset: var(--pane-bar-height) 0 0;
   display: grid;
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
-  padding-inline: var(--space-4);
+  padding: var(--space-3);
   z-index: 1;
   pointer-events: none;
 }
@@ -66,19 +66,26 @@
 .editor-placeholder__inner {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  width: min(100%, var(--example-block-size));
+  align-items: center;
+  gap: var(--space-3);
+  width: min(100%, 29.375rem);
   max-height: 100%;
   overflow: auto;
-  padding: var(--space-1);
+  padding: var(--space-1-5);
 }
 
 .editor-placeholder__inner > * { flex-shrink: 0; }
 
+.editor-placeholder__brand {
+  color: var(--text-muted);
+  font: 700 var(--text-xs)/var(--leading-control) var(--font-mono);
+  letter-spacing: 0.06em;
+}
+
 .editor-placeholder__intro {
   color: var(--text-secondary);
   font-size: var(--text-base);
-  line-height: var(--leading-body);
+  line-height: var(--leading-control);
   font-weight: 500;
   text-align: center;
 }
@@ -86,37 +93,78 @@
 .editor-placeholder__sample {
   display: grid;
   justify-items: start;
-  align-self: center;
-  gap: var(--space-1);
-  max-width: 100%;
+  align-self: stretch;
+  gap: var(--space-2);
+  padding: var(--space-3-5);
+  border: 1px solid color-mix(in srgb, var(--accent-ink) 48%, transparent);
+  border-radius: var(--radius-control);
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
 }
 
 .editor-placeholder__quick {
+  min-height: var(--space-6);
+  margin-block: calc(-1 * var(--space-1));
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  font: 600 var(--text-ui)/var(--leading-control) var(--font-sans);
+  text-align: start;
+  cursor: pointer;
   pointer-events: auto;
 }
 
+.editor-placeholder__quick:hover {
+  color: var(--text-primary);
+  text-decoration: underline;
+}
+
 .editor-placeholder__sample code {
-  padding-inline: var(--space-3);
-  color: var(--text-muted);
+  color: var(--text-secondary);
   font: var(--text-sm)/var(--leading-code) var(--font-mono);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
+.editor-placeholder__sample-hint {
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  line-height: var(--leading-body);
+}
+
+.editor-placeholder__divider {
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  gap: var(--space-2-5);
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  line-height: var(--leading-control);
+}
+
+.editor-placeholder__divider::before,
+.editor-placeholder__divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: color-mix(in srgb, var(--border) 48%, transparent);
+}
+
 .editor-placeholder__grid {
   display: grid;
+  align-self: stretch;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--space-1);
-  margin-top: var(--space-3);
+  gap: var(--space-1-5);
 }
 
 .editor-placeholder__card {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-1);
-  padding: var(--space-2) var(--space-1);
-  border: 0;
+  gap: var(--space-1-5);
+  padding: var(--space-2-5) var(--space-2) var(--space-1-5);
+  border: 1px dashed color-mix(in srgb, var(--border) 55%, transparent);
   border-radius: var(--radius-control);
   background: transparent;
   color: var(--text-secondary);
@@ -126,13 +174,22 @@
 }
 
 .editor-placeholder__card:hover {
-  background: var(--bg-secondary);
+  border-color: var(--text-muted);
+  border-style: solid;
+  background: color-mix(in srgb, var(--bg-secondary) 50%, transparent);
   color: var(--text-primary);
 }
 
-.editor-placeholder__card-icon { display: flex; color: var(--text-muted); }
-.editor-placeholder__card-label { font: 550 var(--text-sm)/var(--leading-control) var(--font-sans); }
-.editor-placeholder__card-desc { color: var(--text-muted); font: var(--text-xs)/var(--leading-control) var(--font-sans); }
+.editor-placeholder__card-icon {
+  display: grid;
+  place-items: center;
+  width: var(--space-7);
+  height: var(--space-7);
+  color: var(--text-muted);
+}
+
+.editor-placeholder__card-label { font: 500 var(--text-sm)/var(--leading-none) var(--font-sans); }
+.editor-placeholder__card-desc { color: var(--text-muted); font: var(--text-badge)/var(--leading-control) var(--font-sans); }
 
 @container (max-width: 34rem) {
   .pane-action span { display: none; }

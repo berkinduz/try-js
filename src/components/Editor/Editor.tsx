@@ -270,6 +270,7 @@ export function Editor({ navigation, onRun, onStop, showRun }: {
       {showPlaceholder && (
         <div class="editor-placeholder">
           <div class="editor-placeholder__inner">
+            <span class="editor-placeholder__brand" aria-hidden="true">TryJS</span>
             <h2 class="editor-placeholder__intro">
               {showRun ? "Type or paste code, then choose Run" : "Start typing to run code"}
             </h2>
@@ -277,17 +278,18 @@ export function Editor({ navigation, onRun, onStop, showRun }: {
               <button
                 ref={quickExampleRef}
                 type="button"
-                class="ui-button ui-button--quiet editor-placeholder__quick"
+                class="editor-placeholder__quick"
                 onClick={loadQuickExample}
               >
                 Try a quick example
-                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true">
-                  <path d="M2 8h11M9 4l4 4-4 4" />
-                </svg>
               </button>
               <code>{QUICK_EXAMPLE}</code>
+              <p class="editor-placeholder__sample-hint">
+                Change the selected number. {showRun ? "Choose Run to see the output." : "Results update automatically."}
+              </p>
             </div>
 
+            <p class="editor-placeholder__divider">or explore more</p>
             <div class="editor-placeholder__grid">
               {PLACEHOLDER_EXAMPLES.map((ex) => (
                 <button

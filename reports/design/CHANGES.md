@@ -250,3 +250,9 @@ Bu düzenlemeler yerel önizlemeye hazır. Chromium ve WebKit toplam 168 test, N
 Tek örnek bağlantısı, kullanıcının alıştığı başlangıç seçeneklerini kaldırmıştı. Orijinal ortalanmış yerleşim ve dört kısayol geri geldi. Hızlı örnek ile kısayolların zemini saydam. Üstteki kısa ipucu önce yazmaya davet ediyor. İpucuna veya örnek kodun üzerine tıklamak editörü odaklıyor. TypeScript kısayolu varsa mevcut taslağı açıyor. Örnekler penceresi Escape ile kapatılınca odak açan düğmeye dönüyor. [Orijinal görünüm](screens/before/1440-dark/home.webp) · [Koyu tema](screens/follow-up/1440-dark-transparent-starter.png) · [Açık tema](screens/follow-up/1440-light-transparent-starter.png)
 
 Chromium ve WebKit’te 174 tarayıcı testi geçti. Son yerleşim ayarından sonra 26 ilgili tarayıcı testi yeniden geçti. İki temada 375, 1024, 1280, 1440 ve 1920 px genişlikler, doğrudan editör odağı ve WCAG 2.2 AA axe taraması doğrulandı. 181 Node testi, typecheck, lint ve derleme geçti. Firefox’un yerel Playwright süreci geçici profilini açamadı.
+
+### Yerel önizleme · Başlangıç alanının referansla eşleşmesi
+
+Tasarım öncesi sürümdeki küçük TryJS yazısı, örnek kutusu, ayırıcı ve dört kesik çizgili kartın yerleşimi kullanıldı. 1440 px’de örnek kutusu her iki sürümde 458 px genişlikte, kartlar 110 × 97 px. Kutu ve kartların konumu ile örnek kutusunun yüksekliği referansla 1 px içinde eşleşiyor. Kutu dolgusu ve çerçeveler daha saydam. Pasif örnek metnine tıklama editörü odaklıyor. [Koyu tema](screens/follow-up/1440-dark-reference-starter.png) · [Açık tema](screens/follow-up/1440-light-reference-starter.png) · [Ölçümler](raw/follow-up/starter-reference-comparison.jsonl)
+
+İki temada 375, 1024, 1280, 1440 ve 1920 px genişlikler kontrol edildi. WCAG 2.2 AA axe taramasında ihlal görülmedi. Chromium ve WebKit’te 174 test, son kart ayarından sonra ilgili 28 test geçti. 181 Node testi, typecheck, lint ve üretim derlemesi geçti.
