@@ -31,6 +31,13 @@ test("starter rows are keyboard accessible and stay visible until the first edit
   const starters = page.getByRole("group", { name: "Start from" });
   await code.focus();
   await expect(starters).toBeVisible();
+  await code.press("Control+Space");
+  const completions = page.getByRole("listbox", { name: "Completions" });
+  await expect(completions).toBeVisible();
+  await code.press("ArrowDown");
+  await expect(code).toBeFocused();
+  await code.press("Escape");
+  await expect(completions).toBeHidden();
   await code.press("ArrowDown");
   await expect(starters.getByRole("button", { name: "Multiply a number" })).toBeFocused();
   await page.keyboard.press("ArrowDown");

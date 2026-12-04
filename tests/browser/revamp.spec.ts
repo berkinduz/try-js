@@ -112,6 +112,17 @@ test.describe("Revamp screenshots", () => {
   test.skip(({ browserName }) => browserName !== "chromium", "Capture each screen once in Chromium");
   test.use({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, reducedMotion: "reduce" });
 
+  test("light default JavaScript with no saved preferences", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "light" });
+    await page.goto("/");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    await expect(page.locator(".cm-editor")).toHaveAttribute("data-syntax-theme", "one-light");
+    await expect(page.getByRole("group", { name: "Start from" })).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    const path = fileURLToPath(new URL("../../reports/revamp/light-default-js.png", import.meta.url));
+    await page.screenshot({ path, animations: "disabled", caret: "hide" });
+  });
+
   for (const theme of ["light", "dark"] as const) {
     for (const scene of scenes) {
       test(`${theme} ${scene.name}`, async ({ page, context }) => {

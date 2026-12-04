@@ -1,5 +1,8 @@
 import { useEffect, useId, useRef } from "preact/hooks";
 import type { EditorView } from "@codemirror/view";
+import { completionStatus } from "@codemirror/autocomplete";
+import { getUiModeForSyntax } from "../../data/themes";
+import { syntaxTheme } from "../../state/settings";
 import type { PlaygroundSurface } from "../../utils/playground";
 import { openGallery } from "../Gallery/gallery-state";
 import { trackEmptyEditorViewed } from "../../utils/analytics";
@@ -48,7 +51,7 @@ export function EditorEmptyState({ surface, editor, onLoad }: {
 
     const enterSuggestions = (event: KeyboardEvent) => {
       if (event.key !== "ArrowDown" || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
-          event.isComposing || view.state.doc.length || !buttons.current[0]) return;
+          event.isComposing || view.state.doc.length || completionStatus(view.state) || !buttons.current[0]) return;
       event.preventDefault();
       event.stopPropagation();
       buttons.current[0].focus();
@@ -72,7 +75,7 @@ export function EditorEmptyState({ surface, editor, onLoad }: {
     };
   }, [editor, surface]);
 
-  return <div class="editor-empty" ref={region} role="group" aria-labelledby={label}>
+  return <div class="editor-empty" ref={region} role="group" aria-labelledby={label} data-syntax-mode={getUiModeForSyntax(syntaxTheme.value)}>
     <p class="editor-empty__label" id={label}>Start from</p>
     <ul class="editor-empty__options" role="list">
       {examples.map((example, index) => <li key={example.name}>

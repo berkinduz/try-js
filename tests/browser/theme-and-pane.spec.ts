@@ -68,6 +68,7 @@ test("a legacy syntax palette migrates the interface once and remains independen
   await page.reload();
   await expect(app).toHaveAttribute("data-theme", "light");
   await expect(canvas).toHaveAttribute("data-syntax-theme", "monokai");
+  await expect(page.locator(".editor-empty__label")).toHaveCSS("color", "rgb(170, 170, 170)");
 });
 
 test("first-use text retains AA contrast in both interface themes", async ({ page }) => {

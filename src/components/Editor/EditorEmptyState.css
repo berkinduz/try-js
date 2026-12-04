@@ -8,13 +8,13 @@
 }
 
 .editor-empty {
+  --focus-ring: var(--editor-fg);
   position: absolute;
   visibility: hidden;
   z-index: 1;
   inset-inline-end: var(--space-3);
-  width: max-content;
-  max-width: calc(100% - var(--space-16));
-  color: var(--text-muted);
+  width: min(28rem, calc(100% - var(--space-16)));
+  color: var(--editor-gutter-fg);
   font-size: var(--text-sm);
   line-height: var(--leading-control);
 }
@@ -45,7 +45,7 @@
 }
 
 .editor-empty__name {
-  color: var(--text-primary);
+  color: var(--editor-fg);
   font-weight: 550;
   flex: none;
 }
@@ -57,7 +57,7 @@
   white-space: nowrap;
 }
 
-.editor-empty button:hover { background: var(--bg-tertiary); }
+.editor-empty button:hover { background: var(--editor-active-line); }
 
 .editor-empty button.editor-empty__browse {
   display: inline-flex;
@@ -65,4 +65,4 @@
   margin-top: var(--space-1);
 }
 
-.editor-empty__browse:hover { color: var(--text-primary); }
+.editor-empty__browse:hover { color: var(--editor-fg); }
