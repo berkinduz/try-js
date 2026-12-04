@@ -147,11 +147,8 @@ export function setLanguage(lang: Language) {
   // Load code for new language
   code.value = getStoredCode(lang);
   // Pre-load TS compiler so type-checking is fast when the user runs code
-  if (lang === "typescript") preloadTypeScript();
+  if (mode.peek() === "js" && lang === "typescript") preloadTypeScript();
 }
-
-// If the user starts in TypeScript mode, preload the compiler immediately
-if (getStoredLanguage() === "typescript") preloadTypeScript();
 
 export function setCode(newCode: string) {
   code.value = newCode;
@@ -199,6 +196,9 @@ const getStoredWebCode = (tab: WebTab): string => {
 };
 
 export const mode = signal<AppMode>(getStoredMode());
+// A remembered TypeScript tab does not make a Web or React document need diagnostics.
+if (mode.value === "js" && language.value === "typescript") preloadTypeScript();
+
 export const webHtml = signal<string>(getStoredWebCode("html"));
 export const webCss = signal<string>(getStoredWebCode("css"));
 export const webJs = signal<string>(getStoredWebCode("js"));

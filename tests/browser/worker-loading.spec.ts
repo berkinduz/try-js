@@ -1,0 +1,21 @@
+import { expect } from "@playwright/test";
+import { editor, output, test } from "./browser-fixtures";
+
+test("a saved TypeScript preference only loads its worker in the active script playground", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("jspark:language", "typescript"));
+  const workerRequests: string[] = [];
+  page.on("request", (request) => {
+    if (/\/typescript-worker(?:-[^/]+\.js|\.ts)(?:\?|$)/.test(request.url())) workerRequests.push(request.url());
+  });
+  for (const path of ["/web", "/react"]) {
+    await page.goto(path);
+    await expect(editor(page)).toBeVisible();
+    await expect(page.frameLocator('iframe[title$="preview"]').locator("body")).toBeVisible();
+    expect(workerRequests).toHaveLength(0);
+  }
+
+  await page.goto("/");
+  await editor(page).fill("const value: string = 1;\nconsole.log(value);");
+  await expect(output(page)).toContainText(/Type Error: Type 'number' is not assignable to type 'string'/);
+  expect(workerRequests).toHaveLength(1);
+});
