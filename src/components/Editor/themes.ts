@@ -4,8 +4,6 @@ import { tags } from "@lezer/highlight";
 import type { Extension } from "@codemirror/state";
 
 import type { SyntaxThemeId, UiTheme } from "../../data/themes";
-export { SYNTAX_THEMES, getUiModeForSyntax } from "../../data/themes";
-export type { SyntaxThemeId, UiTheme } from "../../data/themes";
 
 // ============================================
 // Shared editor base styles (used by both UI themes)

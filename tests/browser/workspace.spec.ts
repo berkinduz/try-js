@@ -1,5 +1,5 @@
 import { expect } from "@playwright/test";
-import { editor, output, test } from "./browser-fixtures";
+import { editor, output, shortcut, test } from "./browser-fixtures";
 
 test("JavaScript and TypeScript restore separate drafts after refresh", async ({ page }) => {
   await page.goto("/");
@@ -32,8 +32,14 @@ test("a named playground reopens from the library after refresh", async ({ page 
   const save = page.getByRole("dialog", { name: "Save playground" });
   await save.getByLabel("Playground name").fill("Saved smoke example");
   await save.getByRole("button", { name: "Save playground", exact: true }).click();
-  await page.getByRole("button", { name: "Close playground", exact: true }).click();
-  await editor(page).fill('console.log("separate scratch draft")');
+  const close = page.getByRole("button", { name: "Close playground", exact: true });
+  await close.click();
+  await expect(close).toBeHidden();
+  // Use CodeMirror's own selection command when replacing a document after a dialog action.
+  const scratch = 'console.log("separate scratch draft")';
+  await editor(page).press(`${shortcut}+a`);
+  await page.keyboard.insertText(scratch);
+  await expect(editor(page)).toHaveText(scratch);
   await expect(output(page)).toContainText("separate scratch draft");
   await page.reload();
   await expect(editor(page)).toContainText("separate scratch draft");

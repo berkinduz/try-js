@@ -47,6 +47,16 @@ test("same-tab shared hashes start a new document and preserve the draft they re
   assert.equal(editor.webHtml.value, web.html);
 });
 
+test("a same-tab share preserves the query and starts once across both history events", () => {
+  const { editor, location, navigate } = editorState();
+  location.search = "?source=example";
+  navigate(sharing.encodeToHash({ mode: "web", language: "javascript", code: "", html: "<p>shared</p>", css: "", webJs: "" }));
+  assert.equal(location.pathname, "/web");
+  assert.equal(location.search, "?source=example");
+  assert.equal(location.hash, "");
+  assert.equal(editor.playgroundVersion.value, 1);
+});
+
 test("a same-tab share does not inherit a paused named workspace's identity", () => {
   const { editor, sessions, values, navigate } = editorState();
   editor.openNamedPlayground(savedEntry("named"));
@@ -112,6 +122,19 @@ test("an embedded share keeps its URL so reload and history can reopen the examp
   assert.equal(location.hash, hash);
   assert.equal(location.pathname, "/embed");
   assert.equal(editor.mode.value, "react");
+});
+
+test("resetting an embedded editor keeps its shared URL and cannot change local recovery", () => {
+  const hash = sharing.encodeToHash({ code: "const shared = 1;", language: "javascript" });
+  const previous = JSON.stringify({ mode: "js", language: "javascript", code: "const privateDraft = 2;" });
+  const { editor, location, values, sessions } = editorState(hash, "/embed", [["jspark:previous-playground:v1", previous]]);
+  editor.startNewPlayground();
+
+  assert.equal(editor.code.value, constants.DEFAULT_JS_CODE);
+  assert.equal(location.pathname, "/embed");
+  assert.equal(location.hash, hash);
+  assert.deepEqual([...values], [["jspark:previous-playground:v1", previous]]);
+  assert.equal(sessions.size, 0);
 });
 
 test("same-document embed navigation loads every mode and supports back and forward without changing local drafts", () => {
@@ -260,4 +283,89 @@ test("upgrading old saved metadata retains the edited code and cannot revive aft
   const reloaded = editorState("", "/", [...state.values], [...state.sessions]);
   assert.equal(reloaded.editor.activeSavedPlayground.value, null);
   assert.equal(reloaded.editor.code.value, "// pending edit");
+});
+
+test("an immediate reload after legacy migration retains the saved identity and edits", () => {
+  const entry = savedEntry("legacy-reload");
+  const state = editorState("", "/", [
+    [library.LIBRARY_KEY, library.exportBackup([entry])], ["jspark:code:javascript", "// legacy working code"],
+  ], [["tryjs:active-playgrounds:v1", JSON.stringify({ javascript: { id: entry.id, updatedAt: 1 } })]]);
+  assert.equal(state.editor.activeSavedPlayground.value.id, entry.id);
+
+  const reloaded = editorState("", "/", [...state.values], [...state.sessions]);
+  assert.equal(reloaded.editor.activeSavedPlayground.value?.id, entry.id);
+  assert.equal(reloaded.editor.code.value, "// legacy working code");
+});
+
+test("a share replacing a legacy editor cannot revive its named identity on reload", () => {
+  const entry = savedEntry("legacy-share");
+  const hash = sharing.encodeToHash({ code: "// incoming link", language: "javascript" });
+  const state = editorState(hash, "/", [
+    [library.LIBRARY_KEY, library.exportBackup([entry])], ["jspark:code:javascript", "// legacy working code"],
+  ], [["tryjs:active-playgrounds:v1", JSON.stringify({ javascript: { id: entry.id, updatedAt: 1 } })]]);
+  assert.equal(state.editor.activeSavedPlayground.value, null);
+  assert.equal(state.editor.previousPlayground.value.code, "// legacy working code");
+  state.editor.saveDraft();
+
+  const reloaded = editorState("", "/", [...state.values], [...state.sessions]);
+  assert.equal(reloaded.editor.activeSavedPlayground.value, null);
+  assert.equal(reloaded.editor.code.value, "// incoming link");
+});
+
+test("a blocked legacy migration keeps the old record until the new snapshot can be saved", () => {
+  const entry = savedEntry("legacy-blocked");
+  let blocked = true;
+  const state = editorState("", "/", [
+    [library.LIBRARY_KEY, library.exportBackup([entry])], ["jspark:code:javascript", "// legacy working code"],
+  ], [["tryjs:active-playgrounds:v1", JSON.stringify({ javascript: { id: entry.id, updatedAt: 1 } })]], (key) => {
+    if (blocked && key === "tryjs:saved-workspace:v1") throw new Error("Workspace write blocked");
+  });
+  assert.equal(state.editor.activeSavedPlayground.value.id, entry.id);
+  assert.equal(state.editor.draftStorageUnavailable.value, true);
+  assert.equal(JSON.parse(state.sessions.get("tryjs:active-playgrounds:v1")!).javascript.id, entry.id);
+  assert.equal(state.sessions.has("tryjs:saved-workspace:v1"), false);
+
+  blocked = false;
+  assert.equal(state.editor.saveDraft(), true);
+  assert.equal(state.editor.draftStorageUnavailable.value, false);
+  assert.equal(state.sessions.get("tryjs:active-playgrounds:v1"), "{}");
+  const reloaded = editorState("", "/", [...state.values], [...state.sessions]);
+  assert.equal(reloaded.editor.activeSavedPlayground.value.id, entry.id);
+  assert.equal(reloaded.editor.code.value, "// legacy working code");
+});
+
+test("scratch autosave retries a blocked workspace clear after opening a share", () => {
+  const entry = savedEntry("blocked-clear");
+  const hash = sharing.encodeToHash({ code: "// incoming link", language: "javascript" });
+  let blocked = true;
+  const state = editorState(hash, "/", [], [["tryjs:saved-workspace:v1", JSON.stringify({
+    saved: entry, working: { mode: "js", language: "javascript", code: "// edited named copy" }, returnSurface: "javascript",
+  })]], () => { if (blocked) throw new Error("Session write blocked"); });
+  assert.equal(state.editor.activeSavedPlayground.value, null);
+  assert.equal(state.editor.saveDraft(), false);
+  assert.equal(state.editor.previousPlayground.value.code, "// edited named copy");
+
+  blocked = false;
+  assert.equal(state.editor.saveDraft(), true);
+  assert.equal(state.sessions.get("tryjs:saved-workspace:v1"), "null");
+  assert.equal(state.values.get("jspark:code:javascript"), "// incoming link");
+});
+
+test("blocked scratch writes retain both languages and retry when storage recovers", () => {
+  const { editor, storage, values } = editorState();
+  const write = storage.setItem;
+  storage.setItem = () => { throw new Error("Storage is blocked"); };
+  editor.setCode("// temporary JavaScript");
+  editor.setLanguage("typescript");
+  assert.equal(editor.draftStorageUnavailable.value, true);
+  editor.setCode("const typed: number = 1;");
+  editor.setLanguage("javascript");
+  assert.equal(editor.code.value, "// temporary JavaScript");
+  editor.setLanguage("typescript");
+  assert.equal(editor.code.value, "const typed: number = 1;");
+
+  storage.setItem = write;
+  assert.equal(editor.saveDraft(), true);
+  assert.equal(editor.draftStorageUnavailable.value, false);
+  assert.equal(values.get("jspark:code:typescript"), "const typed: number = 1;");
 });

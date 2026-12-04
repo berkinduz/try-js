@@ -1,115 +1,35 @@
 import { signal, computed, batch } from "@preact/signals";
-import {
-  DEFAULT_JS_CODE,
-  DEFAULT_TS_CODE,
-  DEFAULT_WEB_HTML,
-  DEFAULT_WEB_CSS,
-  DEFAULT_WEB_JS,
-  DEFAULT_REACT_CODE,
-  DEFAULT_REACT_CSS,
-} from "../utils/constants";
 import { preloadTypeScript } from "../sandbox/type-checker";
-import type { SyntaxThemeId } from "../components/Editor/themes";
-import {
-  SYNTAX_THEMES,
-  getUiModeForSyntax,
-} from "../components/Editor/themes";
+import { SYNTAX_THEMES, getUiModeForSyntax, type SyntaxThemeId, type UiTheme } from "../data/themes";
 import { decodeFromHash } from "../utils/share";
 import { trackEvent } from "../utils/analytics";
-import { readLocal, writeLocal, readSession, writeSession } from "../utils/storage";
-import { parsePlayground, playgroundPath, playgroundText, playgroundSurface, samePlayground } from "../utils/playground";
+import { readLocal, writeLocal } from "../utils/storage";
+import { playgroundPath, playgroundSurface, samePlayground } from "../utils/playground";
 import type { AppMode, Language, PlaygroundState, PlaygroundSurface } from "../utils/playground";
-import { parseSavedPlayground, readLibrary } from "../utils/library";
 import { clearGalleryExample } from "../utils/example-context";
 import type { SavedPlayground } from "../utils/library";
+import {
+  attachSavedPlayground, defaultPlayground, draftForRecovery, modeForPath,
+  planPlaygroundReplacement, planSharedReplacement, workspaceOnSurface,
+} from "./editor-document";
+import { createEditorPersistence } from "./editor-persistence";
 
-export type { Language, AppMode } from "../utils/playground";
-type Theme = "light" | "dark";
+export { PREVIOUS_PLAYGROUND_KEY } from "./editor-persistence";
 export type WebTab = "html" | "css" | "js";
 
-// Check URL hash for shared code (takes priority over localStorage)
+const path = window.location.pathname.replace(/\/+$/, "");
+const isEmbed = path === "/embed";
+const persistence = createEditorPersistence(isEmbed);
 const sharedState = decodeFromHash(window.location.hash);
-const isEmbed = window.location.pathname.replace(/\/+$/, "") === "/embed";
-const ACTIVE_PLAYGROUNDS_KEY = "tryjs:active-playgrounds:v1";
-const SAVED_WORKSPACE_KEY = "tryjs:saved-workspace:v1";
-export const PREVIOUS_PLAYGROUND_KEY = "jspark:previous-playground:v1";
-const surfaces: PlaygroundSurface[] = ["javascript", "typescript", "web", "react"];
-let sharedRecovery: PlaygroundState | null = null;
+const routeMode = modeForPath(path);
+const storedLanguage = persistence.readLanguage();
+const initial = persistence.loadWorkspace(routeMode === "js" ? storedLanguage : routeMode, sharedState);
+const savedWorkspace = signal(initial.workspace);
+export const previousPlayground = signal(persistence.readRecovery());
 
-function readPreviousPlayground(): PlaygroundState | null {
-  if (isEmbed) return null;
-  try { return parsePlayground(JSON.parse(readLocal(PREVIOUS_PLAYGROUND_KEY) ?? "null"), Infinity); }
-  catch { return null; }
+function getStoredCode(lang: Language): string {
+  return workspaceOnSurface(savedWorkspace.value, lang)?.working.code ?? persistence.readScratch(lang).code;
 }
-
-export const previousPlayground = signal<PlaygroundState | null>(readPreviousPlayground());
-
-interface SavedWorkspace {
-  saved: SavedPlayground;
-  working: PlaygroundState;
-  returnSurface: PlaygroundSurface;
-}
-
-function scratchPlayground(surface: PlaygroundSurface): PlaygroundState {
-  if (surface === "web") return {
-    mode: "web", language: "javascript", code: "",
-    html: readLocal("jspark:web:html") ?? DEFAULT_WEB_HTML,
-    css: readLocal("jspark:web:css") ?? DEFAULT_WEB_CSS,
-    webJs: readLocal("jspark:web:js") ?? DEFAULT_WEB_JS,
-  };
-  if (surface === "react") return {
-    mode: "react", language: "javascript",
-    code: readLocal("jspark:react:code") ?? DEFAULT_REACT_CODE,
-    css: readLocal("jspark:react:css") ?? DEFAULT_REACT_CSS,
-  };
-  return { mode: "js", language: surface, code: readLocal(`jspark:code:${surface}`) ?? (surface === "typescript" ? DEFAULT_TS_CODE : DEFAULT_JS_CODE) };
-}
-
-function readSavedWorkspace(): SavedWorkspace | null {
-  if (isEmbed) return null;
-  try {
-    const raw = JSON.parse(readSession(SAVED_WORKSPACE_KEY) ?? "null");
-    const saved = parseSavedPlayground(raw?.saved);
-    const working = parsePlayground(raw?.working, Infinity);
-    if (saved && working && playgroundSurface(saved.state) === playgroundSurface(working) && surfaces.includes(raw.returnSurface)) {
-      if (sharedState && playgroundSurface(sharedState) === playgroundSurface(working)) {
-        // A shared link must never inherit a local record's identity or erase its edits.
-        sharedRecovery = working;
-        writeSession(SAVED_WORKSPACE_KEY, "null");
-        return null;
-      }
-      return { saved, working, returnSurface: raw.returnSurface };
-    }
-    // Preserve the current record and edits when upgrading the old per-surface metadata.
-    if (raw === null && !sharedState) {
-      const path = window.location.pathname.replace(/\/+$/, "");
-      const surface = path === "/react" ? "react" : path === "/web" ? "web"
-        : readLocal("jspark:language") === "typescript" ? "typescript" : "javascript";
-      const previous = JSON.parse(readSession(ACTIVE_PLAYGROUNDS_KEY) ?? "null")?.[surface];
-      const entry = previous && readLibrary(window.localStorage).find(item => item.id === previous.id && playgroundSurface(item.state) === surface);
-      writeSession(ACTIVE_PLAYGROUNDS_KEY, "{}");
-      if (entry && typeof previous.updatedAt === "number") {
-        return { saved: { ...entry, updatedAt: previous.updatedAt }, working: scratchPlayground(surface), returnSurface: surface };
-      }
-    }
-  } catch { /* Invalid tab metadata must not affect the normal editor or named saves. */ }
-  return null;
-}
-
-const savedWorkspace = signal<SavedWorkspace | null>(readSavedWorkspace());
-
-const getStoredCode = (lang: Language): string => {
-  const working = savedWorkspace.value?.working;
-  if (working && playgroundSurface(working) === lang) return working.code;
-  const stored = isEmbed ? null : readLocal(`jspark:code:${lang}`);
-  return stored ?? (lang === "javascript" ? DEFAULT_JS_CODE : DEFAULT_TS_CODE);
-};
-
-const getStoredLanguage = (): Language => {
-  if (sharedState) return sharedState.language;
-  const stored = isEmbed ? null : readLocal("jspark:language");
-  return stored === "typescript" ? "typescript" : "javascript";
-};
 
 const validSyntaxIds = new Set(SYNTAX_THEMES.map((t) => t.id));
 const getStoredSyntaxTheme = (): SyntaxThemeId => {
@@ -118,13 +38,13 @@ const getStoredSyntaxTheme = (): SyntaxThemeId => {
   return "one-dark";
 };
 
-export const language = signal<Language>(getStoredLanguage());
+export const language = signal<Language>(sharedState?.language ?? storedLanguage);
 export const code = signal<string>(
   sharedState && (sharedState.mode === "js" || !sharedState.mode)
     ? sharedState.code
-    : getStoredCode(getStoredLanguage()),
+    : getStoredCode(language.value),
 );
-export const draftStorageUnavailable = signal(false);
+export const draftStorageUnavailable = signal(!initial.persisted);
 export const syntaxTheme = signal<SyntaxThemeId>(getStoredSyntaxTheme());
 
 // Keep embed hashes so reload and back/forward can reopen the selected example.
@@ -133,7 +53,7 @@ if (sharedState && !isEmbed) {
 }
 
 /** Site UI theme (light/dark) derived from syntax theme so they stay in sync. */
-export const theme = computed<Theme>(() => getUiModeForSyntax(syntaxTheme.value));
+export const theme = computed<UiTheme>(() => getUiModeForSyntax(syntaxTheme.value));
 
 export function setLanguage(lang: Language) {
   if (lang === language.value) return;
@@ -165,81 +85,34 @@ export function setSyntaxTheme(id: SyntaxThemeId) {
 // Initialize site theme from stored syntax theme
 document.documentElement.setAttribute(
   "data-theme",
-  getUiModeForSyntax(getStoredSyntaxTheme())
+  getUiModeForSyntax(syntaxTheme.value)
 );
 
-/* ============================================
-   Web Mode State
-   ============================================ */
-
-const getStoredMode = (): AppMode => {
-  if (sharedState) return sharedState.mode ?? "js";
-  const path = window.location.pathname.replace(/\/+$/, "");
-  if (path === "/react") return "react";
-  if (path === "/web") return "web";
-  return "js";
-};
-
-const getStoredWebCode = (tab: WebTab): string => {
-  if (sharedState && "mode" in sharedState && sharedState.mode === "web") {
-    if (tab === "html") return sharedState.html;
-    if (tab === "css") return sharedState.css;
-    return sharedState.webJs;
-  }
-  const working = savedWorkspace.value?.working;
-  if (working?.mode === "web") return tab === "html" ? working.html : tab === "css" ? working.css : working.webJs;
-  const stored = isEmbed ? null : readLocal(`jspark:web:${tab}`);
-  if (stored !== null) return stored;
-  if (tab === "html") return DEFAULT_WEB_HTML;
-  if (tab === "css") return DEFAULT_WEB_CSS;
-  return DEFAULT_WEB_JS;
-};
-
-export const mode = signal<AppMode>(getStoredMode());
+export const mode = signal<AppMode>(sharedState ? sharedState.mode ?? "js" : routeMode);
 // A remembered TypeScript tab does not make a Web or React document need diagnostics.
 if (mode.value === "js" && language.value === "typescript") preloadTypeScript();
 
-export const webHtml = signal<string>(getStoredWebCode("html"));
-export const webCss = signal<string>(getStoredWebCode("css"));
-export const webJs = signal<string>(getStoredWebCode("js"));
+const working = initial.workspace?.working;
+const webDraft = sharedState?.mode === "web" ? sharedState : working?.mode === "web" ? working : persistence.readScratch("web");
+export const webHtml = signal(webDraft.html);
+export const webCss = signal(webDraft.css);
+export const webJs = signal(webDraft.webJs);
 export const webActiveTab = signal<WebTab>("html");
 
-const getStoredReactCode = (): string => {
-  if (sharedState?.mode === "react") return sharedState.code;
-  if (savedWorkspace.value?.working.mode === "react") return savedWorkspace.value.working.code;
-  const stored = isEmbed ? null : readLocal("jspark:react:code");
-  return stored ?? DEFAULT_REACT_CODE;
-};
-
-const getStoredReactCss = (): string => {
-  if (sharedState?.mode === "react") return sharedState.css;
-  if (savedWorkspace.value?.working.mode === "react") return savedWorkspace.value.working.css;
-  const stored = isEmbed ? null : readLocal("jspark:react:css");
-  return stored ?? DEFAULT_REACT_CSS;
-};
-
-export const reactCode = signal<string>(getStoredReactCode());
-export const reactCss = signal<string>(getStoredReactCss());
+const reactDraft = sharedState?.mode === "react" ? sharedState : working?.mode === "react" ? working : persistence.readScratch("react");
+export const reactCode = signal(reactDraft.code);
+export const reactCss = signal(reactDraft.css);
 export const reactActiveTab = signal<"jsx" | "css">("jsx");
 export const playgroundVersion = signal(0);
 
 export const currentSurface = computed<PlaygroundSurface>(() => mode.value === "js" ? language.value : mode.value);
 export const openedSavedPlayground = computed(() => savedWorkspace.value?.saved ?? null);
-export const activeSavedPlayground = computed(() => {
-  const workspace = savedWorkspace.value;
-  return workspace && playgroundSurface(workspace.working) === currentSurface.value ? workspace.saved : null;
-});
+export const activeSavedPlayground = computed(() => workspaceOnSurface(savedWorkspace.value, currentSurface.value)?.saved ?? null);
 
 export function setActiveSavedPlayground(entry: SavedPlayground | null): void {
   if (isEmbed) return;
-  const previous = savedWorkspace.value;
-  savedWorkspace.value = entry ? {
-    saved: entry,
-    working: previous && playgroundSurface(entry.state) !== currentSurface.value && playgroundSurface(entry.state) === playgroundSurface(previous.working)
-      ? previous.working : capturePlayground(),
-    returnSurface: previous?.returnSurface ?? currentSurface.value,
-  } : null;
-  persistWorkspace();
+  savedWorkspace.value = entry ? attachSavedPlayground(entry, capturePlayground(), savedWorkspace.value) : null;
+  persistence.writeWorkspace(savedWorkspace.peek());
 }
 
 export function captureSavedPlayground(): PlaygroundState | null {
@@ -247,25 +120,12 @@ export function captureSavedPlayground(): PlaygroundState | null {
   return workspace ? activeSavedPlayground.value ? capturePlayground() : workspace.working : null;
 }
 
-let persistedWorkspace: SavedWorkspace | null | undefined;
-
-function persistWorkspace(): boolean {
-  const workspace = savedWorkspace.peek();
-  if (workspace === persistedWorkspace) return true;
-  if (!writeSession(SAVED_WORKSPACE_KEY, JSON.stringify(workspace))) {
-    persistedWorkspace = undefined;
-    return false;
-  }
-  persistedWorkspace = workspace;
-  return true;
-}
-
 function saveNamedDraft(): boolean | undefined {
   const workspace = savedWorkspace.peek();
   if (!workspace || !activeSavedPlayground.peek()) return;
   const working = capturePlayground();
   if (!samePlayground(workspace.working, working)) savedWorkspace.value = { ...workspace, working };
-  const saved = persistWorkspace();
+  const saved = persistence.writeWorkspace(savedWorkspace.peek());
   draftStorageUnavailable.value = !saved;
   return saved;
 }
@@ -320,23 +180,7 @@ export function saveDraft(): boolean {
   if (isEmbed) return true;
   const named = saveNamedDraft();
   if (named !== undefined) return named;
-  if (mode.value === "web") {
-    const writes = [
-      writeLocal("jspark:web:html", webHtml.value),
-      writeLocal("jspark:web:css", webCss.value),
-      writeLocal("jspark:web:js", webJs.value),
-    ];
-    const saved = writes.every(Boolean);
-    draftStorageUnavailable.value = !saved;
-    return saved;
-  }
-  if (mode.value === "react") {
-    const writes = [writeLocal("jspark:react:code", reactCode.value), writeLocal("jspark:react:css", reactCss.value)];
-    const saved = writes.every(Boolean);
-    draftStorageUnavailable.value = !saved;
-    return saved;
-  }
-  const saved = writeLocal(`jspark:code:${language.value}`, code.value);
+  const saved = [persistence.retryWorkspace(), persistence.writeScratch(capturePlayground())].every(Boolean);
   draftStorageUnavailable.value = !saved;
   return saved;
 }
@@ -368,7 +212,7 @@ function releaseSavedWorkspace(): PlaygroundSurface | undefined {
   const previousMode = mode.value;
   const previousLanguage = language.value;
   if (surface === "web" || surface === "react" || surface === previousLanguage) {
-    setPlaygroundState(scratchPlayground(surface));
+    setPlaygroundState(persistence.readScratch(surface));
     mode.value = previousMode;
     // JS and TS share one signal; keep the visible language when the saved editor is paused.
     if (surface !== "web" && surface !== "react") language.value = previousLanguage;
@@ -395,7 +239,7 @@ export function closeNamedPlayground(): void {
   if (!savedWorkspace.value || isEmbed) return;
   batch(() => {
     const returnSurface = releaseSavedWorkspace()!;
-    const previous = scratchPlayground(returnSurface);
+    const previous = persistence.readScratch(returnSurface);
     setPlaygroundState(previous);
     if (previous.mode === "js") writeLocal("jspark:language", previous.language);
     history.pushState(null, "", playgroundPath(previous));
@@ -404,62 +248,54 @@ export function closeNamedPlayground(): void {
   saveDraft();
 }
 
-function rememberPreviousDraft(previous: PlaygroundState, next: PlaygroundState): boolean {
-  if (!playgroundText(previous).trim() || samePlayground(previous, next)) return true;
-  const saved = writeLocal(PREVIOUS_PLAYGROUND_KEY, JSON.stringify(previous));
-  previousPlayground.value = previous;
+function rememberPreviousDraft(recovery: PlaygroundState | null): boolean {
+  if (!recovery) return true;
+  const saved = persistence.writeRecovery(recovery);
+  previousPlayground.value = recovery;
   return saved;
 }
 
-export function applyPlayground(value: PlaygroundState, allowLargeRecovery = false): void {
-  const next = allowLargeRecovery ? parsePlayground(value, Infinity) : parsePlayground(value);
-  if (!next) throw new Error("This file does not contain a supported playground.");
-  const workspace = savedWorkspace.value;
-  if (workspace && !activeSavedPlayground.value && playgroundSurface(workspace.working) === playgroundSurface(next) &&
-    !samePlayground(workspace.working, workspace.saved.state)) {
-    throw new Error("Save or close your open playground before replacing its code.");
-  }
-  const previous = capturePlayground();
-  if (!allowLargeRecovery && playgroundText(previous).trim() && !parsePlayground(previous)) {
-    throw new Error("The current playground is too large for draft recovery. Copy its code before opening another playground.");
-  }
-  rememberPreviousDraft(previous, next);
-  saveDraft();
+function applyEmbeddedPlayground(next: PlaygroundState): void {
   batch(() => {
-    if (workspace && playgroundSurface(workspace.working) === playgroundSurface(next)) releaseSavedWorkspace();
     setPlaygroundState(next);
-    if (next.mode === "js") writeLocal("jspark:language", next.language);
-    history.pushState(null, "", playgroundPath(next));
     ++playgroundVersion.value;
   });
-  saveDraft();
+}
+
+export function applyPlayground(value: PlaygroundState, allowLargeRecovery = false): void {
+  const plan = planPlaygroundReplacement(value, capturePlayground(), savedWorkspace.value, allowLargeRecovery);
+  if (isEmbed) {
+    applyEmbeddedPlayground(plan.next);
+    return;
+  }
+  const recoverable = rememberPreviousDraft(plan.recovery);
+  const flushed = saveDraft();
+  batch(() => {
+    if (plan.releasesWorkspace) releaseSavedWorkspace();
+    setPlaygroundState(plan.next);
+    if (plan.next.mode === "js") writeLocal("jspark:language", plan.next.language);
+    history.pushState(null, "", playgroundPath(plan.next));
+    ++playgroundVersion.value;
+  });
+  if (!saveDraft() || !flushed || !recoverable) draftStorageUnavailable.value = true;
 }
 
 /** Start from this mode's original defaults, keeping all named saves and the previous draft. */
 export function startNewPlayground(): void {
-  const next: PlaygroundState = mode.value === "react"
-    ? { mode: "react", language: "javascript", code: DEFAULT_REACT_CODE, css: DEFAULT_REACT_CSS }
-    : mode.value === "web"
-      ? { mode: "web", language: "javascript", code: "", html: DEFAULT_WEB_HTML, css: DEFAULT_WEB_CSS, webJs: DEFAULT_WEB_JS }
-      : { mode: "js", language: language.value, code: language.value === "typescript" ? DEFAULT_TS_CODE : DEFAULT_JS_CODE };
-  applyPlayground(next);
+  applyPlayground(defaultPlayground(currentSurface.value));
 }
 
 /** Recovery is not an import: an existing local draft must remain recoverable at its original size. */
 export function restorePreviousDraft(): void {
-  const previous = parsePlayground(JSON.parse(readLocal(PREVIOUS_PLAYGROUND_KEY) ?? "null"), Infinity);
+  const previous = persistence.readRecovery();
   if (!previous) throw new Error("The previous draft could not be restored.");
   applyPlayground(previous, true);
 }
 
 // Opening a shared link keeps a recovery copy of the existing draft, before autosave runs.
 if (sharedState && !isEmbed) {
-  const oldDraft: PlaygroundState = sharedRecovery ?? (sharedState.mode === "web"
-    ? { mode: "web", language: "javascript", code: "", html: readLocal("jspark:web:html") ?? "", css: readLocal("jspark:web:css") ?? "", webJs: readLocal("jspark:web:js") ?? "" }
-    : sharedState.mode === "react"
-      ? { mode: "react", language: "javascript", code: readLocal("jspark:react:code") ?? "", css: readLocal("jspark:react:css") ?? "" }
-      : { mode: "js", language: sharedState.language, code: getStoredCode(sharedState.language) });
-  if (!rememberPreviousDraft(oldDraft, sharedState)) draftStorageUnavailable.value = true;
+  const previous = initial.sharedRecovery ?? persistence.readScratch(playgroundSurface(sharedState), false);
+  if (!rememberPreviousDraft(draftForRecovery(previous, sharedState))) draftStorageUnavailable.value = true;
 }
 
 /** Consume the new hash once, including browsers that emit both popstate and hashchange. */
@@ -467,23 +303,15 @@ function openSharedPlayground(): boolean {
   const next = decodeFromHash(window.location.hash);
   if (!next) return false;
   if (isEmbed) {
-    batch(() => {
-      setPlaygroundState(next);
-      ++playgroundVersion.value;
-    });
+    applyEmbeddedPlayground(next);
     return true;
   }
 
-  const surface = playgroundSurface(next);
-  const workspace = savedWorkspace.peek();
-  const replacedNamed = workspace && playgroundSurface(workspace.working) === surface;
-  const replacedWorkingCopy = replacedNamed ? captureSavedPlayground() : null;
-  const previous = replacedWorkingCopy ??
-    (currentSurface.peek() === surface ? capturePlayground() : scratchPlayground(surface));
+  const plan = planSharedReplacement(next, capturePlayground(), savedWorkspace.peek(), persistence.readScratch);
   const flushed = saveDraft();
-  const recoverable = rememberPreviousDraft(previous, next);
+  const recoverable = rememberPreviousDraft(plan.recovery);
   batch(() => {
-    if (replacedNamed) releaseSavedWorkspace();
+    if (plan.releasesWorkspace) releaseSavedWorkspace();
     setPlaygroundState(next);
     if (next.mode === "js" || next.mode === undefined) writeLocal("jspark:language", next.language);
     history.replaceState(history.state, "", playgroundPath(next) + window.location.search);
@@ -499,8 +327,7 @@ window.addEventListener("popstate", () => {
   if (isEmbed || openSharedPlayground()) return;
   clearGalleryExample();
   saveDraft();
-  const path = window.location.pathname.replace(/\/+$/, "") || "/";
-  mode.value = path === "/react" ? "react" : path === "/web" ? "web" : "js";
+  mode.value = modeForPath(window.location.pathname.replace(/\/+$/, ""));
 });
 
 window.addEventListener("hashchange", openSharedPlayground);

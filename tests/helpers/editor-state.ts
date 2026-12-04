@@ -7,43 +7,54 @@ import * as constants from "../../src/utils/constants.ts";
 import * as sharing from "../../src/utils/share.ts";
 import * as playground from "../../src/utils/playground.ts";
 import * as library from "../../src/utils/library.ts";
+import * as themes from "../../src/data/themes.ts";
 
 /** Run the real state module with only browser APIs and unrelated visual services substituted. */
-export function editorState(hash = "", pathname = "/", initial: [string, string][] = [], sessionInitial: [string, string][] = []) {
+export function editorState(
+  hash = "", pathname = "/", initial: [string, string][] = [], sessionInitial: [string, string][] = [],
+  beforeSessionWrite?: (key: string) => void,
+) {
   const values = new Map(initial);
   const sessions = new Map(sessionInitial);
-  const sessionStorage = { getItem: (key: string) => sessions.get(key) ?? null, setItem: (key: string, value: string) => { sessions.set(key, value); } };
+  const sessionStorage = {
+    getItem: (key: string) => sessions.get(key) ?? null,
+    setItem(key: string, value: string) { beforeSessionWrite?.(key); sessions.set(key, value); },
+  };
   const storage = { getItem: (key: string) => values.get(key) ?? null, setItem: (key: string, value: string) => { values.set(key, value); } };
-  const exports: Record<string, any> = {};
   const location = { hash, pathname, search: "" };
   const listeners = new Map<string, ((event?: unknown) => void)[]>();
   const modules: Record<string, unknown> = {
-    "@preact/signals": { signal, computed, batch }, "../utils/constants": constants,
+    "@preact/signals": { signal, computed, batch }, "../utils/constants.ts": constants,
     "../sandbox/type-checker": { preloadTypeScript() {} },
-    "../components/Editor/themes": { SYNTAX_THEMES: [{ id: "one-dark" }], getUiModeForSyntax: () => "dark" },
-    "../utils/share": sharing, "../utils/playground": playground, "../utils/library": library,
-    "../utils/storage": {
-      readSession: sessionStorage.getItem, writeSession: (key: string, value: string) => {
-        try { sessionStorage.setItem(key, value); return true; } catch { return false; }
-      },
-      readLocal: storage.getItem, writeLocal: (key: string, value: string) => {
-        try { storage.setItem(key, value); return true; } catch { return false; }
-      },
-    },
+    "../data/themes": themes,
+    "../utils/share": sharing, "../utils/playground": playground, "../utils/playground.ts": playground, "../utils/library": library,
     "../utils/analytics": { trackEvent() {} },
     "../utils/example-context": { clearGalleryExample() {} },
   };
-  const history = {
-    replaceState(_: unknown, __: string, path: string) { location.pathname = path; location.hash = ""; },
-    pushState(_: unknown, __: string, path: string) { location.pathname = path; },
-  };
+  const history = { replaceState: updateLocation, pushState: updateLocation };
+  function updateLocation(_: unknown, __: string, path: string) {
+    const next = new URL(path, `https://tryjs.app${location.pathname}${location.search}${location.hash}`);
+    Object.assign(location, { pathname: next.pathname, search: next.search, hash: next.hash });
+  }
   const browser = { location, localStorage: storage, sessionStorage, addEventListener(type: string, listener: (event?: unknown) => void) {
     listeners.set(type, [...(listeners.get(type) ?? []), listener]);
   } };
-  vm.runInNewContext(transform(readFileSync(new URL("../../src/state/editor.ts", import.meta.url), "utf8"), { transforms: ["typescript", "imports"] }).code, {
-    exports, require: (id: string) => { assert.ok(id in modules, `Unexpected import: ${id}`); return modules[id]; },
-    window: browser, history, localStorage: storage, document: { documentElement: { setAttribute() {} } },
+  const context = vm.createContext({
+    window: browser, history, localStorage: storage, sessionStorage,
+    document: { documentElement: { setAttribute() {} } },
   });
+  function loadModule(path: string) {
+    const url = new URL(`../../src/${path}.ts`, import.meta.url);
+    const { code } = transform(readFileSync(url, "utf8"), { transforms: ["typescript", "imports"] });
+    const exports: Record<string, any> = {};
+    const load = vm.runInContext(`(function (exports, require) { ${code}\n})`, context, { filename: url.pathname });
+    load(exports, (id: string) => { assert.ok(id in modules, `Unexpected import: ${id}`); return modules[id]; });
+    return exports;
+  }
+  modules["../utils/storage"] = loadModule("utils/storage");
+  modules["./editor-document"] = loadModule("state/editor-document");
+  modules["./editor-persistence"] = loadModule("state/editor-persistence");
+  const editor = loadModule("state/editor");
   const dispatch = (type: string, event?: unknown) => { for (const listener of listeners.get(type) ?? []) listener(event); };
   const navigate = (nextHash: string, nextPath = location.pathname) => {
     const previousHash = location.hash;
@@ -52,5 +63,5 @@ export function editorState(hash = "", pathname = "/", initial: [string, string]
     dispatch("popstate");
     if (previousHash !== nextHash) dispatch("hashchange");
   };
-  return { editor: exports, values, sessions, storage, browser, location, navigate, dispatch };
+  return { editor, values, sessions, storage, browser, location, navigate, dispatch };
 }
