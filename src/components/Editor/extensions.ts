@@ -128,7 +128,14 @@ export function createExtensions(
     highlightActiveLineGutter(),
     highlightSpecialChars(),
     history(),
-    foldGutter(),
+    foldGutter({
+      markerDOM(open) {
+        const marker = document.createElement("span");
+        marker.className = `editor-fold-marker${open ? "" : " is-folded"}`;
+        marker.title = open ? "Fold line" : "Unfold line";
+        return marker;
+      },
+    }),
     drawSelection(),
     dropCursor(),
     indentOnInput(),

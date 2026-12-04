@@ -64,7 +64,7 @@ export function ToolbarLinks() {
                 <path d="M8 6l-6 6 6 6" />
                 <line x1="14" y1="4" x2="10" y2="20" />
               </svg>
-              Examples
+              Example library
             </a>
             <a
               href="/features"

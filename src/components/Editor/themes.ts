@@ -76,10 +76,10 @@ function baseEditorTheme(isDark: boolean) {
         minWidth: "220px",
         maxWidth: "420px",
       },
-      ".cm-tooltip-autocomplete ul": {
+      ".cm-tooltip.cm-tooltip-autocomplete > ul": {
         fontFamily: "var(--editor-font)",
         fontSize: "var(--text-ui)",
-        maxHeight: "280px",
+        maxHeight: "var(--completion-max-height)",
       },
       ".cm-tooltip-autocomplete ul li": {
         padding: "3px 8px",

@@ -124,7 +124,7 @@ test("examples restore the search and filters on Back without changing the canon
 test("the examples home link includes its visible brand text in its accessible name", async ({ page }) => {
   for (const route of ["/snippets", "/snippets/destructuring"]) {
     await page.goto(route);
-    await expect(page.getByRole("link", { name: "JS TryJS home", exact: true })).toHaveAttribute("href", "/");
+    await expect(page.getByRole("link", { name: "TryJS home", exact: true })).toHaveAttribute("href", "/");
   }
 });
 

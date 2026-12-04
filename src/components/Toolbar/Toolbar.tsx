@@ -22,11 +22,11 @@ export function Toolbar() {
         <Brand onClick={event => followWorkspace(event, "javascript")} />
         <nav class="toolbar__modes" aria-label="Playground modes">
           <button type="button" class="toolbar__logo toolbar__logo--js"
-            aria-label="JS (JavaScript)" aria-pressed={active === "javascript"} onClick={() => navigatePlayground("javascript")}>
+            title="JavaScript" aria-pressed={active === "javascript"} onClick={() => navigatePlayground("javascript")}>
             <span class="toolbar__long-label">JavaScript</span><span class="toolbar__short-label">JS</span>
           </button>
           <button type="button" class="toolbar__logo toolbar__logo--ts"
-            aria-label="TS (TypeScript)" aria-pressed={active === "typescript"} onClick={() => navigatePlayground("typescript")}>
+            title="TypeScript" aria-pressed={active === "typescript"} onClick={() => navigatePlayground("typescript")}>
             <span class="toolbar__long-label">TypeScript</span><span class="toolbar__short-label">TS</span>
           </button>
           <a class="toolbar__logo toolbar__logo--web" href="/web" aria-current={active === "web" ? "page" : undefined}

@@ -7,6 +7,7 @@ import {
   trackFeaturesPlaygroundClick,
 } from "../../utils/analytics";
 import "./FeaturesPage.css";
+import { ReadingHeader } from "../Brand/ReadingHeader";
 import { FeatureDemo } from "./FeatureDemo";
 
 function ProductScreenshot({
@@ -57,32 +58,8 @@ export function FeaturesPage() {
 
   return (
     <div class="features-page">
-      <a class="features-skip" href="#features-content">
-        Skip to content
-      </a>
       <div class="features-shell">
-        <header class="features-nav">
-          <a
-            class="features-brand"
-            href="/"
-            aria-label="TryJS playground"
-            onClick={() => trackFeaturesPlaygroundClick("/", "navigation")}
-          >
-            <img src="/favicon.svg" width="32" height="32" alt="" />
-            <span>TryJS</span>
-          </a>
-          <nav aria-label="Main navigation">
-            <a href="/snippets">Examples</a>
-            <a
-              href="https://github.com/berkinduz/try-js"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              GitHub
-            </a>
-          </nav>
-        </header>
-
+        <ReadingHeader current="features" contentId="features-content" />
         <main id="features-content" tabIndex={-1}>
           <section class="features-intro" aria-labelledby="features-heading">
             <div>
@@ -94,16 +71,22 @@ export function FeaturesPage() {
             </div>
             <div class="features-intro__action">
               <a
-                class="features-open"
+                class="ui-button ui-button--primary features-open"
                 href="/"
                 onClick={() => trackFeaturesPlaygroundClick("/", "hero")}
               >
-                Open Playground
+                Open playground
               </a>
               <p>No account. No project setup.</p>
             </div>
           </section>
 
+          <nav class="features-contents" aria-label="On this page">
+            <a href={`#${useCases.id}`}>Live demos</a>
+            <a href={`#${code.id}`}>Playground modes</a>
+            <a href={`#${sharing.id}`}>Share and save</a>
+            <a href="#questions">FAQ</a>
+          </nav>
           <FeatureDemo section={useCases} fallback={
             <ProductScreenshot image={FEATURE_IMAGES.playground} eager />
           } />
@@ -196,7 +179,7 @@ export function FeaturesPage() {
           </section>
 
           <section
-            class="features-questions features-section"
+            id="questions" class="features-questions features-section"
             aria-labelledby="questions-heading"
           >
             <div class="features-section-heading">
@@ -276,7 +259,7 @@ export function FeaturesPage() {
           <section class="features-start" aria-labelledby="start-heading">
             <h2 id="start-heading">Have something to try?</h2>
             <a
-              class="features-open"
+              class="ui-button ui-button--primary features-open"
               href="/"
               onClick={() => trackFeaturesPlaygroundClick("/", "closing")}
             >

@@ -5,7 +5,7 @@ test("type checking can be retried while TypeScript execution remains available"
   const worker = /\/typescript-worker(?:-[^/]+\.js|\.ts)(?:\?|$)/;
   await page.route(worker, (route) => route.abort());
   await page.goto("/");
-  await page.getByRole("button", { name: "TS (TypeScript)", exact: true }).click();
+  await page.getByRole("button", { name: "TypeScript", exact: true }).click();
   await editor(page).fill('const label: string = 42;\nconsole.log("runtime result", label);');
   await expect(output(page)).toContainText("runtime result");
   await expect(page.getByText("Type checking is unavailable.")).toBeVisible();

@@ -1,5 +1,6 @@
 import type { ComponentChildren } from "preact";
 import { trackSupportClick } from "../../utils/analytics";
+import { ReadingHeader } from "../Brand/ReadingHeader";
 import { ExternalArrow } from "./ExternalArrow";
 
 export const SUPPORT_URL = "https://buymeacoffee.com/berkinduz";
@@ -12,26 +13,13 @@ export function ExamplesLayout({
   detail?: boolean;
 }) {
   return (
-    <main class="snippets-page examples-page">
+    <div class="snippets-page examples-page">
       <div class="examples-shell">
-        <header class="examples-header">
-          <a class="examples-brand" href="/" aria-label="JS TryJS home">
-            <span aria-hidden="true">JS</span>{" "}TryJS
-          </a>
-          <nav aria-label="Main navigation">
-            <a href="/snippets" aria-current={!detail ? "page" : undefined}>
-              Examples
-            </a>
-            <a href="/features">Features</a>
-            <a class="examples-open" href="/">
-              Open playground <ExternalArrow />
-            </a>
-          </nav>
-        </header>
-        {children}
+        <ReadingHeader current={detail ? "example" : "examples"} contentId="examples-content" />
+        <main id="examples-content" tabIndex={-1}>{children}</main>
         <footer class="examples-footer">
           <p>
-            A small place to try things. Built by{" "}
+            Built by{" "}
             <a
               href="https://github.com/berkinduz"
               target="_blank"
@@ -65,6 +53,6 @@ export function ExamplesLayout({
           </nav>
         </footer>
       </div>
-    </main>
+    </div>
   );
 }

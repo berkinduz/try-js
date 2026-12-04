@@ -7,13 +7,13 @@ test("JavaScript and TypeScript restore separate drafts after refresh", async ({
   await editor(page).fill(javascriptDraft);
   await expect(output(page)).toContainText("JavaScript draft");
 
-  const typescript = page.getByRole("button", { name: "TS (TypeScript)", exact: true });
+  const typescript = page.getByRole("button", { name: "TypeScript", exact: true });
   await typescript.click();
   const typescriptDraft = 'const draft: string = "TypeScript draft";\nconsole.log(draft)';
   await editor(page).fill(typescriptDraft);
   await expect(output(page)).toContainText("TypeScript draft");
 
-  const javascript = page.getByRole("button", { name: "JS (JavaScript)", exact: true });
+  const javascript = page.getByRole("button", { name: "JavaScript", exact: true });
   await javascript.click();
   await page.reload();
   await expect(editor(page)).toHaveText(javascriptDraft);

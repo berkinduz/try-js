@@ -32,7 +32,7 @@ export function FeatureDemo({ section, fallback }: {
       if (!entries.some((entry) => entry.isIntersecting)) return;
       setEnabled(true);
       observer.disconnect();
-    });
+    }, { rootMargin: "160px" });
     observer.observe(section);
     return () => observer.disconnect();
   }, []);
@@ -115,15 +115,13 @@ export function FeatureDemo({ section, fallback }: {
       <p class="features-demo__note">
         Your drafts stay yours. <strong>Open in TryJS</strong> keeps your demo edits.
       </p>
-      {!ready && (
-        <p class="features-demo__fallback-link">
-          {enabled ? (slowFor === key ? "Taking longer than usual. " : "Loading the playground… ") : "Prefer the full editor? "}
-          <a href={fullUrl} target="_blank" rel="noopener noreferrer"
-            onClick={() => trackFeaturesPlaygroundClick(playgroundPath(demo.state), "use-case")}>
-            Open this example in TryJS
-          </a>
-        </p>
-      )}
+      <p class="features-demo__fallback-link">
+        {enabled && !ready && <span role="status">{slowFor === key ? "Taking longer than usual. " : "Loading the playground… "}</span>}
+        <a href={fullUrl} target="_blank" rel="noopener noreferrer"
+          onClick={() => trackFeaturesPlaygroundClick(playgroundPath(demo.state), "use-case")}>
+          Open original in the full playground
+        </a>
+      </p>
     </section>
   );
 }

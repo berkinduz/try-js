@@ -1,26 +1,18 @@
+import { ReadingHeader } from "./Brand/ReadingHeader";
 import "./Snippets/SnippetsPage.css";
 
 export function NotFoundPage() {
-  return (
-    <main class="snippets-page">
-      <div class="snippets-shell">
-        <header class="snippets-head">
-          <p class="snippets-eyebrow">404 · tryjs.app</p>
-          <h1>Page not found</h1>
-          <p>
-            This address does not match a TryJS page. Open the playground to try
-            some code, or browse a working example.
-          </p>
-          <nav class="snippets-nav" aria-label="TryJS pages">
-            <a class="snippets-btn snippets-btn--primary" href="/">
-              Open Playground
-            </a>
-            <a class="snippets-btn" href="/snippets">
-              Browse Examples
-            </a>
-          </nav>
-        </header>
-      </div>
-    </main>
-  );
+  return <div class="snippets-page examples-page">
+    <div class="examples-shell">
+      <ReadingHeader contentId="not-found" />
+      <main id="not-found" class="examples-hero" tabIndex={-1}>
+        <h1>Page not found</h1>
+        <p>This address does not match a TryJS page. Open a playground or choose a working example.</p>
+        <div class="not-found__actions">
+          <a class="ui-button ui-button--primary" href="/">Open playground</a>
+          <a class="ui-button" href="/snippets">Browse examples</a>
+        </div>
+      </main>
+    </div>
+  </div>;
 }

@@ -4,7 +4,7 @@ import type { HoverInfo, TypeCompletion } from "./type-protocol";
 
 /** Compiler work runs in a worker; the editor's existing snippets stay immediately available. */
 export async function tsCompletionSource(ctx: CompletionContext, jsx = false): Promise<CompletionResult | null> {
-  if (!ctx.explicit && !ctx.matchBefore(/\w+|\.$/)) return null;
+  if (!ctx.explicit && !ctx.matchBefore(/(?:\w+|\.)$/)) return null;
   try {
     const options = await requestTypes<TypeCompletion[]>("completion", ctx.state.doc.toString(), ctx.pos, jsx);
     if (ctx.aborted || !options.length) return null;

@@ -45,11 +45,11 @@ test("a JavaScript syntax error loads the parser and links to the invalid line",
 test("a blocked compiler reports a TypeScript failure without disabling JavaScript", async ({ page }) => {
   await page.route(compiler, (route) => route.abort());
   await page.goto("/");
-  await page.getByRole("button", { name: "TS (TypeScript)", exact: true }).click();
+  await page.getByRole("button", { name: "TypeScript", exact: true }).click();
   await editor(page).fill("const value: number = 1;");
   await expect(output(page)).toContainText("Could not load the TypeScript compiler");
 
-  await page.getByRole("button", { name: "JS (JavaScript)", exact: true }).click();
+  await page.getByRole("button", { name: "JavaScript", exact: true }).click();
   await editor(page).fill('console.log("JavaScript still runs")');
   await expect(output(page)).toContainText("JavaScript still runs");
 });
@@ -64,7 +64,7 @@ test("a delayed compiler cannot run code from a replaced document", async ({ pag
   try {
     await page.goto("/");
     const compilerRequest = page.waitForRequest(compiler);
-    await page.getByRole("button", { name: "TS (TypeScript)", exact: true }).click();
+    await page.getByRole("button", { name: "TypeScript", exact: true }).click();
     await editor(page).fill('const marker: string = "stale TypeScript output"; console.log(marker);');
     await compilerRequest;
 

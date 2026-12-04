@@ -1,7 +1,7 @@
 .gallery-modal {
   margin: auto;
   padding: 0;
-  width: min(50rem, calc(100% - var(--space-6)));
+  width: min(var(--dialog-wide-width), calc(100% - var(--space-6)));
   height: min(44rem, 88dvh);
   overflow: hidden;
   border: 1px solid var(--border);

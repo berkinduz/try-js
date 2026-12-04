@@ -1,5 +1,4 @@
 import { exampleLabel, type Example } from "../../data/examples";
-import { ExternalArrow } from "./ExternalArrow";
 
 export function ExampleCard({
   example,
@@ -16,7 +15,7 @@ export function ExampleCard({
     >
       <div class="example-card__top">
         <span class="example-card__technology">{exampleLabel(example)}</span>
-        {example.featured && <span class="example-card__pick">Start here</span>}
+        <span class="example-card__environment">{example.environment}</span>
       </div>
       <Heading>{example.title}</Heading>
       <p>{example.description}</p>
@@ -25,10 +24,9 @@ export function ExampleCard({
           <span key={tag}>{tag}</span>
         ))}
       </div>
-      <div class="example-card__bottom">
-        <span>{example.environment}</span>
-        <ExternalArrow />
-      </div>
+      <div class="example-card__bottom">Open example <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true">
+                  <path d="M2 8h11M9 4l4 4-4 4" />
+                </svg></div>
     </a>
   );
 }

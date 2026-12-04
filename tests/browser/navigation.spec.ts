@@ -55,5 +55,5 @@ test("an unknown route serves the built 404 page with a 404 status", async ({ pa
   expect(response?.status()).toBe(404);
   await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
   await page.getByRole("link", { name: "Open Playground" }).click();
-  await expect(page.getByRole("button", { name: "JS (JavaScript)", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "JavaScript", exact: true })).toBeVisible();
 });

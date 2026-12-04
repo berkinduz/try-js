@@ -6,6 +6,7 @@ import { encodeToHash } from "../../utils/share";
 import { playgroundPath } from "../../utils/playground";
 
 export function LiveExample({ example }: { example: Example }) {
+  const sectionRef = useRef<HTMLElement>(null);
   const frameRef = useRef<HTMLIFrameElement>(null);
   const [enabled, setEnabled] = useState(false);
   const [ready, setReady] = useState(false);
@@ -15,9 +16,18 @@ export function LiveExample({ example }: { example: Example }) {
   const fullUrl = `${playgroundPath(example.state)}${hash}`;
 
   useEffect(() => {
-    setEnabled(true);
+    const section = sectionRef.current;
+    if (!section) return;
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      setEnabled(true);
+      observer.disconnect();
+    }, { rootMargin: "200px" });
+    observer.observe(section);
+    return () => observer.disconnect();
   }, []);
   useLayoutEffect(() => {
+    if (!enabled) return;
     let edited = false;
     setReady(false);
     setSlow(false);
@@ -44,18 +54,19 @@ export function LiveExample({ example }: { example: Example }) {
       window.clearTimeout(timeout);
       window.removeEventListener("message", receive);
     };
-  }, [example.slug, revision]);
+  }, [enabled, example.slug, revision]);
 
   return (
-    <section class="example-live" aria-label="Live example">
+    <section class="example-live" aria-label="Live example" ref={sectionRef}>
       <div class="example-live__bar">
-        <span>
-          <span class={`example-live__dot ${ready ? "is-ready" : ""}`} />
-          {ready ? "Live playground" : "Loading playground…"}
+        <span role="status">
+          <span class={`example-live__dot ${ready ? "is-ready" : ""}`} aria-hidden="true" />
+          {ready ? "Live playground" : slow ? "Still loading…" : "Loading playground…"}
         </span>
         <button
           type="button"
           class="examples-text-button"
+          disabled={!enabled}
           onClick={() => setRevision((value) => value + 1)}
           title="Restore the original example code"
         >
@@ -65,16 +76,16 @@ export function LiveExample({ example }: { example: Example }) {
       <div
         class={`example-live__frame ${example.state.mode === "web" || example.state.mode === "react" ? "example-live__frame--visual" : ""}`}
       >
-        {enabled ? (
+        {enabled && (
           <iframe
             key={`${example.slug}:${revision}`}
             ref={frameRef}
             title={`${example.title} — editable playground`}
             src={`/embed?example=${example.slug}${hash}`}
-            loading="lazy"
             sandbox="allow-scripts allow-same-origin allow-forms allow-downloads allow-popups allow-popups-to-escape-sandbox"
           />
-        ) : (
+        )}
+        {!enabled && (
           <div class="example-live__fallback">
             <p>The live editor loads here with JavaScript enabled.</p>
             <a href={fullUrl}>Run in Playground ↗</a>

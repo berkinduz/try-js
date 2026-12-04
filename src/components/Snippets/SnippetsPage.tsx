@@ -1,5 +1,4 @@
 import { useEffect } from "preact/hooks";
-import { getAllExamples } from "../../data/examples";
 import { getPageSeo } from "../../data/seo";
 import { trackEvent } from "../../utils/analytics";
 import { ExampleCard } from "./ExampleCard";
@@ -15,20 +14,8 @@ export function SnippetsPage() {
   return (
     <ExamplesLayout>
       <section class="examples-hero" aria-labelledby="examples-title">
-        <p class="examples-eyebrow">
-          THE EXAMPLE LIBRARY <span>•</span> {getAllExamples().length} things to
-          try
-        </p>
         <h1 id="examples-title">{getPageSeo("/snippets").heading}</h1>
-        <p>
-          Explore a package. Understand a behavior. Build something small.
-          <br class="examples-desktop-break" /> Working JavaScript, TypeScript,
-          React and Web examples, ready to make your own.
-        </p>
-        <div class="examples-hero-note">
-          <span aria-hidden="true">+</span> Edit the code. See what changes. No
-          setup or account.
-        </div>
+        <p>Find a working example, edit it in your browser, and use it as a starting point for your own code.</p>
       </section>
       <section aria-label="Browse examples">
         <ExampleSearch search={search} />
@@ -52,7 +39,7 @@ export function SnippetsPage() {
               technology such as “Vue”.
             </p>
             <button
-              class="examples-button"
+              class="ui-button ui-button--primary examples-button"
               type="button"
               onClick={search.reset}
             >

@@ -160,20 +160,20 @@ export const FEATURE_IMAGES: Record<
 > = {
   playground: {
     src: "/images/features/playground-desktop.webp",
-    width: 2320,
-    height: 1140,
-    alt: "TryJS JavaScript playground with the editor, Format, sharing and console tools.",
+    width: 1158,
+    height: 341,
+    alt: "The tip calculator example in TryJS with editable JavaScript on the left and its table of results on the right.",
   },
   console: {
     src: "/images/features/console-desktop.webp",
-    width: 1106,
-    height: 548,
+    width: 645,
+    height: 320,
     alt: "TryJS console with a table of prices, an inspectable object and an error linked to its source line.",
   },
   saves: {
     src: "/images/features/local-saves-desktop.webp",
-    width: 840,
-    height: 642,
+    width: 420,
+    height: 319,
     alt: "My playgrounds showing a named example saved in this browser and a JSON import action.",
   },
 };

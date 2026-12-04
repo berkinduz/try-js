@@ -185,6 +185,11 @@ for (const path of paths) {
   for (const tag of tags(html, "a")) {
     const href = attribute(tag, "href");
     if (!href) continue;
+    if (href.startsWith("#")) {
+      const fragment = decodeURIComponent(href.slice(1));
+      assert.ok(tags(html, "[a-z][\\w-]*").some(tag => attribute(tag, "id") === fragment), `${path}: local anchor ${href}`);
+      continue;
+    }
     const target = new URL(href.replace(/&amp;/g, "&"), `${SITE_URL}${path}`);
     if (target.origin === SITE_URL)
       assert.ok(

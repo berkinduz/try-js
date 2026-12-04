@@ -86,7 +86,7 @@ button:disabled {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 6px;
+  gap: var(--space-1-5);
   flex-shrink: 0;
   padding: var(--space-2) var(--space-3);
   border-top: 1px solid var(--border);
@@ -239,3 +239,68 @@ button:disabled {
   border-bottom: 1px solid var(--border);
   flex-shrink: 0;
 }
+
+.reading-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: var(--toolbar-height);
+  padding-block: var(--space-3);
+  border-bottom: 1px solid var(--border);
+}
+
+.reading-header nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2) var(--space-4);
+}
+
+.reading-header__link {
+  color: var(--text-secondary);
+  font-weight: 550;
+  font-size: var(--text-ui);
+  text-decoration: none;
+}
+
+.reading-header__link:hover, .reading-header__link[aria-current] {
+  color: var(--text-primary);
+  text-decoration: underline;
+  text-underline-offset: 0.32em;
+  text-decoration-color: var(--accent-ink);
+}
+
+.reading-header__open { border-color: var(--border); }
+
+.reading-skip {
+  position: fixed;
+  z-index: 10;
+  inset: var(--space-2) auto auto var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-control);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 650;
+  text-decoration: none;
+  transform: translateY(-150%);
+}
+.reading-skip:focus { transform: none; }
+
+@media (max-width: 600px) {
+  .reading-header nav { gap: var(--space-2); }
+  .reading-header__link, .reading-header__open { font-size: var(--text-sm); }
+  .reading-header__open { padding-inline: var(--space-2); }
+}
+
+.editor-fold-marker {
+  display: inline-block;
+  width: var(--space-1-5);
+  height: var(--space-1-5);
+  border: solid var(--editor-gutter-fg);
+  border-width: 0 1px 1px 0;
+  vertical-align: 0.2em;
+  transform: rotate(45deg);
+}
+.editor-fold-marker.is-folded { transform: rotate(-45deg); }

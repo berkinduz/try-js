@@ -274,7 +274,9 @@ export function Editor({ navigation, onRun, onStop }: {
               onClick={loadQuickExample}
             >
               <span class="editor-placeholder__quick-label">
-                Try a quick example <span aria-hidden="true">→</span>
+                Try a quick example <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true">
+                  <path d="M2 8h11M9 4l4 4-4 4" />
+                </svg>
               </span>
               <code>{QUICK_EXAMPLE}</code>
               <span class="editor-placeholder__quick-hint">

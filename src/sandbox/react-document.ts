@@ -4,13 +4,17 @@ import { resolveReactImports } from "./react-loader.ts";
 
 const REACT_RUNTIME_TIMEOUT = 8000;
 
+// Preview messages live inside a sandbox and need their own palette.
+const previewNotice = "font:14px/1.5 system-ui;color:#514e45;background:#fcfaf3;padding:1rem";
+const previewError = "font:14px/1.5 monospace;color:#8c2922;background:#ffebe9;padding:1rem;white-space:pre-wrap;overflow-wrap:anywhere";
+
 /** Keep user source inside a module, so static imports and default exports retain normal ESM semantics. */
 export function buildReactDocument(code: string, css: string, generation: number, consoleBootstrap: string): string | Promise<string> {
   const bootstrap = consoleBootstrap.replace(/__TRYJS_GENERATION__/g, String(generation)).replace(/<\/script/gi, "<\\/script");
   const renderError = (error: unknown) => {
     const message = error instanceof Error ? error.message : String(error);
     const safeMessage = JSON.stringify(message).replace(/</g, "\\u003c");
-    return `<!doctype html><html><head><meta charset="utf-8"><script>${bootstrap}</script></head><body><pre id="error" style="color:#e74c3c;white-space:pre-wrap;padding:1rem"></pre><script>document.getElementById("error").textContent=${safeMessage};console.error(${safeMessage});</script></body></html>`;
+    return `<!doctype html><html><head><meta charset="utf-8"><script>${bootstrap}</script></head><body><pre id="error" role="alert" style="${previewError}"></pre><script>document.getElementById("error").textContent=${safeMessage};console.error(${safeMessage});</script></body></html>`;
   };
   let moduleCode: string | Promise<string>;
   try {
@@ -36,7 +40,7 @@ function renderReactDocument(code: string, css: string, generation: number, boot
     "react-dom/client": `${reactDom}/client?external=react`,
     "react-dom/": `${reactDom}/`,
   } });
-  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>${safeCss}</style><script>${bootstrap}</script><script type="importmap">${imports}</script></head><body><div id="root"><p style="font:13px system-ui;color:#777;padding:1rem">Loading preview…</p></div><script type="module">
+  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>${safeCss}</style><script>${bootstrap}</script><script type="importmap">${imports}</script></head><body><div id="root"><p role="status" style="${previewNotice}">Loading preview…</p></div><script type="module">
 async function loadReactRuntime() {
   let timeout;
   try {
@@ -53,7 +57,7 @@ async function loadReactRuntime() {
 function showRuntimeError(error) {
   console.error(error && error.message || String(error));
   const panel = document.createElement("div");
-  panel.style.cssText = "font:14px system-ui;padding:1rem";
+  panel.style.cssText = "${previewNotice}";
   const message = document.createElement("p");
   message.setAttribute("role", "alert");
   message.textContent = "Could not load React. Check your connection and retry the preview.";
@@ -69,7 +73,8 @@ function showRuntimeError(error) {
 function showError(error) {
   console.error(error && error.message || String(error));
   const pre = document.createElement("pre");
-  pre.style.cssText = "color:#e74c3c;font-family:monospace;padding:1rem;white-space:pre-wrap";
+  pre.setAttribute("role", "alert");
+  pre.style.cssText = "${previewError}";
   const message = error && error.message || String(error);
   pre.textContent = /Failed to fetch dynamically imported module/.test(message)
     ? "Could not load a module. Check the package name, version, or connection, then edit or reload to retry."
@@ -88,7 +93,7 @@ async function renderPreview(React, createRoot) {
       componentDidCatch(error) { console.error(error && error.message || String(error)); }
       render() {
         return this.state.error
-          ? React.createElement("pre", { style: { color: "#e74c3c", padding: "1rem", whiteSpace: "pre-wrap" } }, String(this.state.error.message || this.state.error))
+          ? React.createElement("pre", { role: "alert", style: { color: "#8c2922", background: "#ffebe9", padding: "1rem", whiteSpace: "pre-wrap", overflowWrap: "anywhere" } }, String(this.state.error.message || this.state.error))
           : this.props.children;
       }
     }

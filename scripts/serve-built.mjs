@@ -40,6 +40,17 @@ createServer(async (request, response) => {
     const url = new URL(request.url, origin);
     const canonical = url.pathname.replace(/\/+$/, "").replace(/\/index\.html$/, "") || "/";
     const cleanPath = canonical === "/404.html" ? "/404" : canonical;
+    const redirect = vercel.redirects.find(({ source, has }) => {
+      if (has) return false;
+      if (source.endsWith("/:slug*")) return cleanPath.startsWith(source.slice(0, -":slug*".length));
+      return source === cleanPath;
+    });
+    if (redirect) {
+      const location = new URL(redirect.destination, origin);
+      location.search = url.search;
+      response.writeHead(redirect.permanent ? 308 : 307, { Location: location.href }).end();
+      return;
+    }
     if (cleanPath !== url.pathname) {
       const location = new URL(origin);
       location.pathname = cleanPath;

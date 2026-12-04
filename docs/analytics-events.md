@@ -36,9 +36,8 @@ Local playground actions also use bounded event properties:
 | `playground_library_opened` | The user opens a readable saved library | `has_saved_playgrounds`: boolean |
 | `playground_save_started` | The naming form opens from Save or Save a copy | `surface`; `action`: `create` or `copy` |
 | `playground_opened` | A saved playground is successfully applied | `surface`; `saved_before_page_load`: boolean |
-| `playground_started` | New successfully restores the current mode’s defaults | `surface` |
 | `playground_backup_imported` | A valid backup is saved successfully | None |
-| `playground_backup_exported` | A local download is requested | `scope`: `current` or `all` |
+| `playground_backup_exported` | A local download is requested | `scope`: `current`, `single`, or `all` |
 
 These events never contain saved IDs, names, timestamps, source code, filenames, URLs, or package names. Features click targets use only the enumerated mode names above. Save timestamps and IDs exist only inside the local library and user-requested JSON backups. The export event measures a download request, not confirmation that the operating system retained the file.
 

@@ -66,7 +66,7 @@ export function SnippetDetailPage({ slug }: { slug: string }) {
           <div class="example-heading__actions">
             <button
               type="button"
-              class="examples-text-button"
+              class="ui-button examples-text-button"
               onClick={copyLink}
             >
               Copy example link
@@ -135,7 +135,7 @@ export function SnippetDetailPage({ slug }: { slug: string }) {
             {exampleSources(example).map((source) => (
               <div key={source.label}>
                 <h3>{source.label}</h3>
-                <pre>
+                <pre tabIndex={0} role="region" aria-label={`${source.label} original source`}>
                   <code>{source.code}</code>
                 </pre>
               </div>
