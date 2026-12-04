@@ -29,7 +29,7 @@ import {
 import { ShareMenu } from "../Playgrounds/ShareMenu";
 import { FormatButton } from "./FormatButton";
 import { setSelection, clearSelection } from "../../state/selection";
-import { openGallery } from "../Gallery/Gallery";
+import { openGallery } from "../Gallery/gallery-state";
 import { clearGalleryExample } from "../../utils/example-context";
 import "./Editor.css";
 

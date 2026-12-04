@@ -1,5 +1,4 @@
 import { useEffect, useRef } from "preact/hooks";
-import { signal } from "@preact/signals";
 import type { Example } from "../../data/examples";
 import { exampleLabel } from "../../data/examples";
 import { applyPlayground } from "../../state/editor";
@@ -9,21 +8,8 @@ import { startGalleryExample } from "../../utils/example-context";
 import { showToast } from "../Toast/Toast";
 import { ExampleSearch, useExampleSearch } from "../Snippets/ExampleSearch";
 import "../Snippets/SnippetsPage.css";
+import { closeGallery, galleryOpen, requestGalleryEditorFocus } from "./gallery-state";
 import "./Gallery.css";
-
-const galleryOpen = signal(false);
-let opener: HTMLElement | null = null;
-export function openGallery() {
-  opener =
-    document.activeElement instanceof HTMLElement
-      ? document.activeElement
-      : null;
-  galleryOpen.value = true;
-}
-function closeGallery() {
-  galleryOpen.value = false;
-  opener?.focus({ preventScroll: true });
-}
 
 function loadExample(example: Example) {
   try {
@@ -45,12 +31,7 @@ function loadExample(example: Example) {
   });
   trackExampleActivity("loaded", example.slug, "gallery");
   closeGallery();
-  requestAnimationFrame(() => {
-    const editor = Array.from(
-      document.querySelectorAll<HTMLElement>(".cm-content"),
-    ).find((element) => element.getClientRects().length > 0);
-    editor?.focus({ preventScroll: true });
-  });
+  requestGalleryEditorFocus();
 }
 
 export function Gallery() {

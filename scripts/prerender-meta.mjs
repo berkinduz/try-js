@@ -28,6 +28,15 @@ const template = await readFile(join(dist, "index.html"), "utf8");
 const manifest = JSON.parse(
   await readFile(join(dist, ".vite/manifest.json"), "utf8"),
 );
+const appEntry = manifest["src/app.tsx"] ? "src/app.tsx" : Object.keys(manifest).find(
+  (key) => manifest[key].isDynamicEntry && manifest[key].name === "app",
+);
+if (!appEntry) throw new Error("Editor shell is missing from the Vite manifest");
+const workspaceEntries = {
+  "/": "src/components/JsPlayground/JsPlayground.tsx",
+  "/web": "src/components/WebPlayground/VanillaPlayground.tsx",
+  "/react": "src/components/WebPlayground/ReactPlayground.tsx",
+};
 function pageAssets(path) {
   const entry =
     path === "/features"
@@ -38,7 +47,7 @@ function pageAssets(path) {
           ? "src/components/Snippets/SnippetDetailPage.tsx"
           : path === "/404"
             ? "src/components/NotFoundPage.tsx"
-            : "src/app.tsx";
+            : appEntry;
   const styles = new Set();
   const modules = new Set();
   const editor = ["/", "/web", "/react", "/embed"].includes(path);
@@ -58,6 +67,7 @@ function pageAssets(path) {
     for (const dependency of chunk.imports ?? []) collect(dependency);
   }
   collect(entry);
+  if (workspaceEntries[path]) collect(workspaceEntries[path]);
   const links = [...styles]
     .filter((css) => !template.includes(`href="/${css}"`))
     .map((css) => `<link rel="stylesheet" href="/${css}" />`);

@@ -8,9 +8,9 @@ import {
 import { syntaxTheme, setSyntaxTheme, mode } from "../../state/editor";
 import { editorFont, setEditorFont, EDITOR_FONTS, vimEnabled, setVimEnabled } from "../../state/settings";
 import type { EditorFontId } from "../../state/settings";
-import { SYNTAX_THEMES } from "../Editor/themes";
-import type { SyntaxThemeId } from "../Editor/themes";
-import { openGallery } from "../Gallery/Gallery";
+import { SYNTAX_THEMES } from "../../data/themes";
+import type { SyntaxThemeId } from "../../data/themes";
+import { openGallery } from "../Gallery/gallery-state";
 import { formatShortcutLabel } from "../Editor/formatting";
 import { UsageFeedback } from "./UsageFeedback";
 import "./StatusBar.css";

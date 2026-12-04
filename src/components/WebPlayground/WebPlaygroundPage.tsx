@@ -1,12 +1,9 @@
 import { useEffect, useId, useState } from "preact/hooks";
-import { WebEditor } from "../WebEditor/WebEditor";
-import { WebPreview, webConsoleOutput } from "../WebPreview/WebPreview";
-import { ReactEditor } from "../ReactEditor/ReactEditor";
-import { ReactPreview, reactConsoleOutput } from "../ReactPreview/ReactPreview";
+import type { ComponentChildren } from "preact";
 import { SplitPane } from "../SplitPane/SplitPane";
 import { StatusBar } from "../StatusBar/StatusBar";
 import { Toolbar } from "../Toolbar/Toolbar";
-import { mode, setMode, saveDraft, webHtml, webCss, webJs, reactCode, reactCss } from "../../state/editor";
+import { setMode, saveDraft, webHtml, webCss, webJs, reactCode, reactCss } from "../../state/editor";
 import { embedMode } from "../../state/ui";
 import { writeLocal } from "../../utils/storage";
 import { ShareMenu } from "../Playgrounds/ShareMenu";
@@ -16,11 +13,17 @@ import { MOBILE_BREAKPOINT } from "../../utils/constants";
 import { trackEvent } from "../../utils/analytics";
 import "./WebPlaygroundPage.css";
 
-type WebSubMode = "vanilla" | "react";
+type WebSurface = "web" | "react";
 
-export function WebPlaygroundPage() {
+interface Props {
+  surface: WebSurface;
+  editor: ComponentChildren;
+  preview: ComponentChildren;
+  clearOutput: () => void;
+}
+
+export function WebPlaygroundPage({ surface, editor, preview, clearOutput }: Props) {
   const isEmbed = embedMode.value;
-  const subMode: WebSubMode = mode.value === "react" ? "react" : "vanilla";
   const [isMobile, setIsMobile] = useState(
     window.innerWidth < MOBILE_BREAKPOINT
   );
@@ -34,59 +37,31 @@ export function WebPlaygroundPage() {
     return () => window.removeEventListener("resize", onResize);
   }, []);
 
-  // Switch subMode and update URL for SEO
-  const switchSubMode = (m: WebSubMode) => {
-    if (m === subMode) return;
-    trackEvent("web_submode_switch", { from: subMode, to: m });
-    setMode(m === "react" ? "react" : "web");
-    setMobileTab("editor");
-    writeLocal("jspark:webSubMode", m);
-    const newPath = m === "react" ? "/react" : "/web";
-    window.history.pushState(null, "", newPath);
+  const switchSurface = (next: WebSurface) => {
+    if (next === surface) return;
+    trackEvent("web_submode_switch", { from: surface === "web" ? "vanilla" : "react", to: next === "web" ? "vanilla" : "react" });
+    setMode(next);
+    writeLocal("jspark:webSubMode", next === "web" ? "vanilla" : "react");
+    window.history.pushState(null, "", `/${next}`);
   };
 
   useEffect(() => {
-    trackEvent("web_playground_view", { mode: subMode === "react" ? "react" : "vanilla" });
-  }, [subMode]);
+    trackEvent("web_playground_view", { mode: surface === "web" ? "vanilla" : "react" });
+    clearOutput();
+  }, [surface, clearOutput]);
 
-  // Clear stale console when switching sub-mode
+  const draftCode = surface === "web" ? webHtml.value : reactCode.value;
+  const draftCss = surface === "web" ? webCss.value : reactCss.value;
+  const draftJs = surface === "web" ? webJs.value : "";
   useEffect(() => {
-    if (subMode === "vanilla") {
-      reactConsoleOutput.value = [];
-    } else {
-      webConsoleOutput.value = [];
-    }
-  }, [subMode]);
-
-  // Save web code to localStorage (debounced)
-  const webHtmlVal = webHtml.value;
-  const webCssVal = webCss.value;
-  const webJsVal = webJs.value;
-  const reactCodeVal = reactCode.value;
-  const reactCssVal = reactCss.value;
-
-  useEffect(() => {
-    if (isEmbed || subMode !== "vanilla") return;
-    const timer = setTimeout(() => { saveDraft();
-    }, 1000);
+    if (isEmbed) return;
+    const timer = setTimeout(saveDraft, 1000);
     return () => clearTimeout(timer);
-  }, [webHtmlVal, webCssVal, webJsVal, subMode]);
+  }, [draftCode, draftCss, draftJs, isEmbed]);
 
-  // Save react code to localStorage (debounced)
-  useEffect(() => {
-    if (isEmbed || subMode !== "react") return;
-    const timer = setTimeout(() => { saveDraft();
-    }, 1000);
-    return () => clearTimeout(timer);
-  }, [reactCodeVal, reactCssVal, subMode]);
-
-  // Keyboard shortcuts
   useKeyboard([
     ...(isEmbed ? [{ key: "s", mod: true, handler: saveDraft }] : []),
-    { key: "l", mod: true, handler: () => {
-      if (subMode === "react") reactConsoleOutput.value = [];
-      else webConsoleOutput.value = [];
-    } },
+    { key: "l", mod: true, handler: clearOutput },
   ]);
 
   return (
@@ -101,24 +76,24 @@ export function WebPlaygroundPage() {
       {!isEmbed && <div class="web-sub-toggle">
         <a
           href="/web"
-          class={`web-sub-toggle__btn ${subMode === "vanilla" ? "active" : ""}`}
-          aria-current={subMode === "vanilla" ? "page" : undefined}
+          class={`web-sub-toggle__btn ${surface === "web" ? "active" : ""}`}
+          aria-current={surface === "web" ? "page" : undefined}
           onClick={(event) => {
             if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
             event.preventDefault();
-            switchSubMode("vanilla");
+            switchSurface("web");
           }}
         >
           Vanilla
         </a>
         <a
           href="/react"
-          class={`web-sub-toggle__btn ${subMode === "react" ? "active" : ""}`}
-          aria-current={subMode === "react" ? "page" : undefined}
+          class={`web-sub-toggle__btn ${surface === "react" ? "active" : ""}`}
+          aria-current={surface === "react" ? "page" : undefined}
           onClick={(event) => {
             if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
             event.preventDefault();
-            switchSubMode("react");
+            switchSurface("react");
           }}
         >
           React
@@ -129,8 +104,8 @@ export function WebPlaygroundPage() {
       {/* Editor + Preview */}
       {isMobile && isEmbed ? (
         <div class="embed-mobile-layout">
-          {subMode === "react" ? <ReactEditor /> : <WebEditor />}
-          {subMode === "react" ? <ReactPreview /> : <WebPreview />}
+          {editor}
+          {preview}
         </div>
       ) : isMobile ? (
         <>
@@ -156,17 +131,17 @@ export function WebPlaygroundPage() {
           </div>
           <div style={{ flex: 1, minHeight: 0, overflow: "hidden" }}>
             <div id={editorPanelId} hidden={mobileTab !== "editor"} style={{ height: "100%" }}>
-              {subMode === "react" ? <ReactEditor /> : <WebEditor />}
+              {editor}
             </div>
             <div id={previewPanelId} hidden={mobileTab !== "preview"} style={{ height: "100%" }}>
-              {subMode === "react" ? <ReactPreview /> : <WebPreview />}
+              {preview}
             </div>
           </div>
         </>
       ) : (
         <SplitPane
-          left={subMode === "react" ? <ReactEditor /> : <WebEditor />}
-          right={subMode === "react" ? <ReactPreview /> : <WebPreview />}
+          left={editor}
+          right={preview}
         />
       )}
 

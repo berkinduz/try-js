@@ -1,9 +1,8 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
-import { signal } from "@preact/signals";
 import { syntaxTheme } from "../../state/editor";
 import { editorFont, EDITOR_FONTS } from "../../state/settings";
-import { SYNTAX_THEMES } from "../Editor/themes";
-import type { SyntaxThemeId } from "../Editor/themes";
+import { SYNTAX_THEMES } from "../../data/themes";
+import type { SyntaxThemeId } from "../../data/themes";
 import {
   renderScreenshot,
   SCREENSHOT_BACKGROUND_OPTIONS,
@@ -15,13 +14,8 @@ import type {
 } from "../../utils/screenshot";
 import { trackEvent } from "../../utils/analytics";
 import { downloadBlob } from "../../utils/download";
+import { screenshot } from "./screenshot-state";
 import "./ScreenshotModal.css";
-
-const screenshot = signal<{ code: string; trigger: HTMLElement | null } | null>(null);
-
-export function openScreenshotModal(code: string, trigger: HTMLElement | null) {
-  screenshot.value = { code, trigger };
-}
 
 export function ScreenshotModal() {
   const session = screenshot.value;

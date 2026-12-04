@@ -5,7 +5,7 @@ import { generateEmbedCode, shareToClipboard } from "../../utils/share";
 import { downloadText } from "../../utils/download";
 import { exportBackup, newSavedPlayground } from "../../utils/library";
 import { trackEmbedCopied, trackEvent, trackShareCreated } from "../../utils/analytics";
-import { openScreenshotModal } from "../Screenshot/ScreenshotModal";
+import { openScreenshotModal } from "../Screenshot/screenshot-state";
 import { showToast } from "../Toast/Toast";
 import "./Playgrounds.css";
 

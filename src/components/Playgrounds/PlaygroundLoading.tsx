@@ -1,22 +1,26 @@
 import { getPageSeo } from "../../data/seo";
+import { reloadEditor } from "../../utils/reload-editor";
 
 /** Initial editor geometry; no user code or temporary marketing screen. */
-export function PlaygroundLoading({ path }: { path: string }) {
+export function PlaygroundLoading({ path, failed = false, preview = path === "/web" || path === "/react" }: {
+  path: string;
+  failed?: boolean;
+  preview?: boolean;
+}) {
   const seo = getPageSeo(path);
   const embed = path === "/embed";
-  const preview = path === "/web" || path === "/react";
   return (
     <main
       class="startup"
       data-startup-embed={embed ? "true" : undefined}
       aria-label={seo.heading}
-      aria-busy="true"
+      aria-busy={!failed}
     >
       <h1 class="sr-only">{seo.heading}</h1>
-      <p id="startup-status" class="sr-only" role="status">
+      <p id="startup-status" class="sr-only" role="status" hidden={failed}>
         Loading editor…
       </p>
-      <div id="startup-skeleton" class="startup__skeleton" aria-hidden="true">
+      <div id="startup-skeleton" class="startup__skeleton" aria-hidden="true" hidden={failed}>
         {!embed && (
           <header class="startup__toolbar">
             <div class="startup__modes">
@@ -70,10 +74,10 @@ export function PlaygroundLoading({ path }: { path: string }) {
           <i />
         </footer>
       </div>
-      <section id="startup-error" class="startup__error" role="alert" hidden>
+      <section id="startup-error" class="startup__error" role="alert" hidden={!failed}>
         <h2>The editor could not load</h2>
         <p>Check your connection and reload the page to try again.</p>
-        <button id="startup-reload" type="button">
+        <button id="startup-reload" type="button" onClick={failed ? (event) => void reloadEditor(event.currentTarget) : undefined}>
           Reload editor
         </button>
       </section>
