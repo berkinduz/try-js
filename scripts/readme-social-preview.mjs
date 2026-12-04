@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 
-const favicon = new URL("../public/favicon.svg", import.meta.url);
+const favicon = new URL("../public/icon-192.png", import.meta.url);
 const geist = new URL(import.meta.resolve("@fontsource-variable/geist/files/geist-latin-wght-normal.woff2"));
 
 export async function writeSocialPreview(browser, heroPath, outputPath) {
@@ -69,7 +69,7 @@ export async function writeSocialPreview(browser, heroPath, outputPath) {
         }
       </style>
       <div class="brand">
-        <img src="data:image/svg+xml;base64,${logo}" width="40" height="40" alt="">
+        <img src="data:image/png;base64,${logo}" width="40" height="40" alt="">
         TryJS
       </div>
       <h1>Run JavaScript, TypeScript,<br>HTML/CSS and React <span>in your browser</span></h1>

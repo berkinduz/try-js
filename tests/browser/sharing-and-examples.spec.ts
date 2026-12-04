@@ -160,8 +160,8 @@ test("the examples filter URL is preserved in the browser and redacted by both a
   });
   expect(dispatched.vercel).toEqual({ type: "pageview", url: origin + filtered });
 
-  const requestStarted = page.waitForRequest(request => request.url().endsWith("/favicon.svg?analytics-fixture"));
-  await page.evaluate(() => fetch("/favicon.svg?analytics-fixture"));
+  const requestStarted = page.waitForRequest(request => request.url().endsWith("/favicon-32.png?analytics-fixture"));
+  await page.evaluate(() => fetch("/favicon-32.png?analytics-fixture"));
   expect(await (await requestStarted).headerValue("referer")).toBe(`${origin}/`);
 });
 

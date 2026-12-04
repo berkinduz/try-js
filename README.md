@@ -1,5 +1,5 @@
 <h1 align="center">
-  <img src="public/favicon.svg" alt="" width="44" height="44"><br>
+  <img src="public/icon-192.png" alt="" width="44" height="44"><br>
   TryJS
 </h1>
 
