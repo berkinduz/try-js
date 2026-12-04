@@ -22,3 +22,21 @@ test("the workspace loads its Geist Sans font locally on narrow screens", async 
   expect(loaded.overflow).toBeLessThanOrEqual(0);
   expect(requests.some((url) => url.startsWith(new URL(page.url()).origin) && url.includes("geist-latin-"))).toBe(true);
 });
+
+test("a slow font stylesheet does not block the editor", async ({ page }) => {
+  const stylesheet = /^https:\/\/fonts\.googleapis\.com\/css2/;
+  let releaseCss = () => {};
+  const delayedCss = new Promise<void>((resolve) => { releaseCss = resolve; });
+  await page.route(stylesheet, async (route) => {
+    await delayedCss;
+    await route.fulfill({ contentType: "text/css", body: "" });
+  });
+  await page.goto("/", { waitUntil: "commit" });
+  const response = page.waitForResponse(stylesheet);
+  try {
+    await expect(editor(page)).toBeVisible({ timeout: 4000 });
+  } finally {
+    releaseCss();
+    await response;
+  }
+});
