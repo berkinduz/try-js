@@ -19,8 +19,36 @@ body:has(> #playground-guide-root) {
   }
 }
 
-body:has(> #playground-guide-root) .playground .cm-scroller {
+body:has(> #playground-guide-root) .playground :is(.cm-scroller, .console-list, .preview-pane__body) {
   overscroll-behavior-y: contain;
+}
+
+body:has(> #playground-guide-root) .playground .preview-pane__body {
+  overflow: hidden;
+}
+
+@media (min-width: 768px) {
+  body:has(> #playground-guide-root) .playground .split-pane-scroll-boundary {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-block-size: 0;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scrollbar-width: none;
+  }
+
+  body:has(> #playground-guide-root) .playground .split-pane-scroll-boundary > .split-pane {
+    position: sticky;
+    inset-block-start: 0;
+    flex: 0 0 100%;
+  }
+
+  /* WebKit skips a containment boundary that has no scrollable overflow. */
+  body:has(> #playground-guide-root) .playground .split-pane-scroll-boundary::after {
+    content: "";
+    flex: 0 0 1px;
+  }
 }
 
 .playground-guide {

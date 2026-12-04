@@ -1,3 +1,7 @@
+.split-pane-scroll-boundary {
+  display: contents;
+}
+
 .split-pane {
   display: grid;
   grid-template-columns: minmax(0, var(--split-left)) auto minmax(0, var(--split-right));

@@ -104,40 +104,42 @@ export function SplitPane({ left, right }: Props) {
   }
 
   return (
-    <div
-      class={dragRatio === null ? "split-pane" : "split-pane split-pane--resizing"}
-      ref={containerRef}
-      style={{ "--split-left": `${ratio}fr`, "--split-right": `${1 - ratio}fr` }}
-    >
-      <div class="split-pane__left" id={editorId}>
-        {left}
-      </div>
+    <div class="split-pane-scroll-boundary">
       <div
-        class="split-pane__divider"
-        ref={dividerRef}
-        role="separator"
-        tabIndex={0}
-        aria-label="Editor width"
-        title="Drag to resize or double-click to reset"
-        aria-controls={editorId}
-        aria-orientation="vertical"
-        aria-valuemin={percent(min)}
-        aria-valuemax={percent(max)}
-        aria-valuenow={percent(ratio)}
-        onDblClick={() => {
-          if (stationaryPresses.current.every(Boolean)) setSplitRatio(0.5);
-        }}
-        onKeyDown={resizeWithKeyboard}
-        onPointerDown={startDrag}
-        onPointerMove={moveDrag}
-        onPointerUp={(event) => finishDrag(event, true)}
-        onPointerCancel={(event) => finishDrag(event, false)}
-        onLostPointerCapture={(event) => finishDrag(event, false)}
+        class={dragRatio === null ? "split-pane" : "split-pane split-pane--resizing"}
+        ref={containerRef}
+        style={{ "--split-left": `${ratio}fr`, "--split-right": `${1 - ratio}fr` }}
       >
-        <div class="split-pane__divider-line" />
-      </div>
-      <div class="split-pane__right">
-        {right}
+        <div class="split-pane__left" id={editorId}>
+          {left}
+        </div>
+        <div
+          class="split-pane__divider"
+          ref={dividerRef}
+          role="separator"
+          tabIndex={0}
+          aria-label="Editor width"
+          title="Drag to resize or double-click to reset"
+          aria-controls={editorId}
+          aria-orientation="vertical"
+          aria-valuemin={percent(min)}
+          aria-valuemax={percent(max)}
+          aria-valuenow={percent(ratio)}
+          onDblClick={() => {
+            if (stationaryPresses.current.every(Boolean)) setSplitRatio(0.5);
+          }}
+          onKeyDown={resizeWithKeyboard}
+          onPointerDown={startDrag}
+          onPointerMove={moveDrag}
+          onPointerUp={(event) => finishDrag(event, true)}
+          onPointerCancel={(event) => finishDrag(event, false)}
+          onLostPointerCapture={(event) => finishDrag(event, false)}
+        >
+          <div class="split-pane__divider-line" />
+        </div>
+        <div class="split-pane__right">
+          {right}
+        </div>
       </div>
     </div>
   );
