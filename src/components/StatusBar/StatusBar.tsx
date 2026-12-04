@@ -2,7 +2,6 @@ import { useLayoutEffect, useId, useRef, useState } from "preact/hooks";
 import { executionTime, isRunning } from "../../state/console";
 import { mode } from "../../state/editor";
 import { autoRunEnabled } from "../../state/settings";
-import { trackSupportClick } from "../../utils/analytics";
 import { formatShortcutLabel } from "../Editor/formatting";
 import { modifierLabel } from "../../hooks/useKeyboard";
 import { UsageFeedback } from "./UsageFeedback";
@@ -70,8 +69,6 @@ export function StatusBar() {
             <a href="/features">Features</a>
             <a href="/snippets">Example library</a>
             <a href="https://github.com/berkinduz/try-js" target="_blank" rel="noopener noreferrer">GitHub repository</a>
-            <a href="https://buymeacoffee.com/berkinduz" target="_blank" rel="noopener noreferrer"
-              onClick={() => trackSupportClick("toolbar")}>Buy Me a Coffee</a>
           </nav>
         </section>}
       </div>

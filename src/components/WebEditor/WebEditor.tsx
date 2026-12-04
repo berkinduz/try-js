@@ -161,7 +161,8 @@ export function WebEditor() {
           <button
             key={tab.id}
             type="button"
-            class={`preview-editor__tab ${activeTab === tab.id ? "active" : ""}`}
+            class="preview-editor__tab"
+            aria-pressed={activeTab === tab.id}
             onClick={() => handleTabClick(tab.id)}
           >
             {tab.label}

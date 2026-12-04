@@ -106,14 +106,54 @@ test("axe checks editor language names, empty-state controls and theme contrast"
   }
 });
 
-test("Help keeps the external support link reachable with reduced motion", async ({ page }) => {
+test("the Settings footer contains the Buy Me a Coffee widget", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await page.getByRole("button", { name: "Help", exact: true }).click();
-  const support = page.getByRole("link", { name: "Buy Me a Coffee" });
+  await expect(page.getByRole("link", { name: "Buy Me a Coffee" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  const settings = page.getByRole("dialog", { name: "Settings", exact: true });
+  const support = settings.locator("footer").getByRole("link", { name: "Buy Me a Coffee" });
   await expect(support).toBeVisible();
   await expect(support).toHaveAttribute("href", "https://buymeacoffee.com/berkinduz");
+  await expect(support).toHaveAttribute("target", "_blank");
   await expect(support).toHaveCSS("transition-duration", "0s");
+});
+
+test("the active workspace and file tabs use the selected mode's color", async ({ page }) => {
+  const modes = [
+    { name: "JavaScript", role: "button", token: "--accent-ink" },
+    { name: "TypeScript", role: "button", token: "--info" },
+    { name: "Web", role: "link", token: "--web-ink", file: "CSS" },
+    { name: "React", role: "link", token: "--react-ink", file: "App.css" },
+  ] as const;
+  await page.goto("/");
+  const navigation = page.getByRole("navigation", { name: "Playground modes" });
+  for (const mode of modes) {
+    const tab = navigation.getByRole(mode.role, { name: mode.name, exact: true });
+    await tab.click();
+    const active = navigation.locator('[aria-pressed="true"], [aria-current="page"]');
+    await expect(active).toHaveCount(1);
+    await expect(active).toHaveAccessibleName(mode.name);
+    const color = await active.evaluate((element, token) => {
+      const probe = document.createElement("span");
+      probe.style.color = `var(${token})`;
+      element.append(probe);
+      const color = getComputedStyle(probe).color;
+      probe.remove();
+      return color;
+    }, mode.token);
+    expect(await active.evaluate(element => getComputedStyle(element).boxShadow)).toContain(color);
+    for (const other of await navigation.locator('.toolbar__logo:not([aria-pressed="true"]):not([aria-current="page"])').all()) {
+      await expect(other).toHaveCSS("box-shadow", "none");
+    }
+    if ("file" in mode) {
+      const file = page.getByRole("button", { name: mode.file, exact: true });
+      await file.click();
+      await expect(file).toHaveAttribute("aria-pressed", "true");
+      await expect(file).toHaveCSS("border-bottom-color", color);
+    }
+  }
 });
 
 test("the separator resizes from the keyboard, clamps both panes and keeps the saved ratio", async ({ page }) => {

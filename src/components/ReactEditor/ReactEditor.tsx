@@ -134,14 +134,16 @@ export function ReactEditor() {
       <div class="workspace-pane-bar preview-editor__tabs">
         <button
           type="button"
-          class={`preview-editor__tab ${activeTab === "jsx" ? "active" : ""}`}
+          class="preview-editor__tab"
+          aria-pressed={activeTab === "jsx"}
           onClick={() => { reactActiveTab.value = "jsx"; }}
         >
           App.jsx
         </button>
         <button
           type="button"
-          class={`preview-editor__tab ${activeTab === "css" ? "active" : ""}`}
+          class="preview-editor__tab"
+          aria-pressed={activeTab === "css"}
           onClick={() => { reactActiveTab.value = "css"; }}
         >
           App.css

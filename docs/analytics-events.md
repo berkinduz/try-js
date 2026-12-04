@@ -25,7 +25,7 @@ TryJS sends custom events to the existing Vercel Analytics and Umami integration
 | `embed_copied` | Embed markup is successfully written to the clipboard | `surface` | Every completed embed copy. Failed clipboard writes are excluded. |
 | `screenshot_export_completed` | A rendered PNG starts downloading or is written to the clipboard | `method`: `download` or `clipboard` | Each completed action. A download request does not confirm a file was retained. |
 | `preview_retry_requested` | The preview receives an explicit retry after React fails to load | `surface`: `react` | Each retry. The event records the request. `successful_run` still records eligible successful renders. |
-| `support_clicked` | Buy Me a Coffee link is clicked | `provider`: `buy_me_a_coffee`; `placement`: `toolbar`, `examples`, or `example`; bounded `example` slug on detail pages | Every explicit click. A click is intent, not payment confirmation. |
+| `support_clicked` | Buy Me a Coffee link is clicked | `provider`: `buy_me_a_coffee`, `placement`: `settings`, `examples`, `example`, or historical `toolbar`. Example details also include a bounded `example` slug. | Each explicit click records support intent. |
 
 Local playground actions also use bounded event properties:
 

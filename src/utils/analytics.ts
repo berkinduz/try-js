@@ -194,7 +194,7 @@ export function trackEmbedCopied(surface: AnalyticsSurface) {
   trackEvent("embed_copied", { surface });
 }
 
-export function trackSupportClick(placement: "toolbar" | "examples" | "example", slug?: string) {
+export function trackSupportClick(placement: "toolbar" | "settings" | "examples" | "example", slug?: string) {
   if (placement === "example" && !isExampleId(slug)) return;
   trackEvent("support_clicked", { provider: "buy_me_a_coffee", placement, ...(placement === "example" ? { example: slug! } : {}) });
 }

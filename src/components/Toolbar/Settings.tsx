@@ -1,6 +1,8 @@
 import { useCallback, useId, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { SYNTAX_THEMES, type SyntaxThemeId } from "../../data/themes";
 import { mode, setSyntaxTheme, syntaxTheme } from "../../state/editor";
+import { trackSupportClick } from "../../utils/analytics";
+import { ExternalArrow } from "../Snippets/ExternalArrow";
 import {
   automaticSuggestions, autoRunEnabled, cursorBlink, cursorShape, editorFont, EDITOR_FONTS,
   setAutomaticSuggestions, setAutoRunEnabled, setCursorBlink, setCursorShape, setEditorFont, setVimEnabled, vimEnabled,
@@ -91,6 +93,18 @@ export function Settings() {
           <input type="checkbox" checked={autoRunEnabled.value} onChange={event => setAutoRunEnabled(event.currentTarget.checked)} />
         </label>}
       </fieldset>
+      <footer class="settings-panel__footer">
+        <a class="settings-panel__support" href="https://buymeacoffee.com/berkinduz" target="_blank"
+          rel="noopener noreferrer" onClick={() => trackSupportClick("settings")}>
+          <span class="settings-panel__coffee" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 8h1a3 3 0 0 1 0 6h-1M3 8h15v7a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4zM7 2v3m4-3v3m4-3v3" />
+            </svg>
+          </span>
+          <span>Buy Me a Coffee</span>
+          <ExternalArrow />
+        </a>
+      </footer>
     </div>
   </>;
 }

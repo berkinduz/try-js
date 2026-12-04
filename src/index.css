@@ -5,6 +5,10 @@
 .embed-mobile-layout { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); min-height: 0; flex: 1; }
 
 .playground { height: 100%; }
+.playground, .toolbar__logo--js { --workspace-ink: var(--accent-ink); }
+.playground[data-surface="typescript"], .toolbar__logo--ts { --workspace-ink: var(--info); }
+.playground[data-surface="web"], .toolbar__logo--web { --workspace-ink: var(--web-ink); }
+.playground[data-surface="react"], .toolbar__logo--react { --workspace-ink: var(--react-ink); }
 .sr-only {
   position: absolute;
   width: 1px;
@@ -128,8 +132,8 @@ button:disabled {
   }
 
   .mobile-tab.active {
-    color: var(--accent-ink);
-    border-bottom-color: var(--accent-ink);
+    color: var(--text-primary);
+    border-bottom-color: var(--workspace-ink);
   }
 
   .mobile-tab:focus-visible {

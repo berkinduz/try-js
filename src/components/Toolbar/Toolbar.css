@@ -38,10 +38,10 @@
 
 .toolbar__logo:hover, .toolbar__settings[aria-expanded="true"] { background: var(--bg-tertiary); color: var(--text-primary); }
 
-.toolbar__logo[aria-pressed="true"], .toolbar__logo[aria-current] {
+.toolbar__logo[aria-pressed="true"], .toolbar__logo[aria-current="page"] {
   font-weight: 650;
   color: var(--text-primary);
-  box-shadow: inset 0 -2px var(--accent-ink);
+  box-shadow: inset 0 -2px var(--workspace-ink);
 }
 
 .toolbar__short-label { display: none; }

@@ -60,3 +60,36 @@
   color: var(--text-secondary);
   font-size: var(--text-sm);
 }
+
+.settings-panel__footer {
+  margin-top: var(--space-3);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--border);
+}
+
+.settings-panel__support {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-control);
+  color: var(--text-primary);
+  font-size: var(--text-ui);
+  font-weight: 550;
+  text-decoration: none;
+}
+
+.settings-panel__support:hover { background: var(--bg-tertiary); }
+.settings-panel__support > svg { margin-inline-start: auto; color: var(--text-secondary); }
+
+.settings-panel__coffee {
+  display: grid;
+  flex: none;
+  width: var(--space-6);
+  height: var(--space-6);
+  place-items: center;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: var(--on-accent);
+}
