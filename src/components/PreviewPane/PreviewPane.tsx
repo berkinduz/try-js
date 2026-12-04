@@ -1,6 +1,7 @@
 import type { Signal } from "@preact/signals";
 import { useEffect, useId, useRef, useState } from "preact/hooks";
 import type { PreviewSurface } from "../../sandbox/preview-console-bootstrap";
+import { readPreviewMessage } from "../../sandbox/preview-messages";
 import { autoRunDelay } from "../../state/settings";
 import { isSuccessfulRunEligible, trackSuccessfulRun } from "../../utils/analytics";
 import { CopyOutputButton } from "../Console/CopyOutputButton";
@@ -32,17 +33,18 @@ export function PreviewPane({ surface, output, consoleOpen, buildDocument }: Pre
   const isOpen = consoleOpen.value;
 
   useEffect(() => {
-    const receive = (event: MessageEvent) => {
-      const data = event.data;
-      if (!data || data.source !== `tryjs-${surface}`) return;
-      if (event.source !== iframeRef.current?.contentWindow) return;
-      if (data.generation !== generationRef.current) return;
-      if (data.type === "preview-retry" && surface === "react") {
+    const receive = (event: MessageEvent<unknown>) => {
+      const generation = generationRef.current;
+      const message = readPreviewMessage(event, iframeRef.current?.contentWindow, surface, generation);
+      if (!message) return;
+      if (message.type === "preview-retry") {
         setRetryCount((count) => count + 1);
-      } else if (data.type === "preview-success") {
-        trackSuccessfulRun(surface, "auto", eligibleGenerationRef.current === data.generation);
-      } else if (data.type === "console") {
-        output.value = [...output.value, { id: ++entryId, method: data.method, args: data.args || [] }].slice(-500);
+      } else if (message.type === "preview-success") {
+        const eligible = eligibleGenerationRef.current === generation;
+        eligibleGenerationRef.current = null;
+        trackSuccessfulRun(surface, "auto", eligible);
+      } else {
+        output.value = [...output.value, { id: ++entryId, method: message.method, args: message.args }].slice(-500);
       }
     };
     window.addEventListener("message", receive);
