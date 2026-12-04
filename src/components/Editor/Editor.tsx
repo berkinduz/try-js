@@ -92,7 +92,7 @@ export function Editor({ navigation }: { navigation?: SourceLocation | null }) {
       await navigator.clipboard.writeText(code.value);
       setCopied(true);
       setTimeout(() => setCopied(false), 1500);
-    } catch (_) {}
+    } catch {}
   };
 
   const handleSelectionChange = (update: { state: EditorState }) => {

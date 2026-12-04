@@ -5,7 +5,7 @@ import "./Toolbar.css";
 const GITHUB_URL = "https://github.com/berkinduz/try-js";
 const BMC_URL = "https://buymeacoffee.com/berkinduz";
 
-export function ToolbarLinks(_: { currentPath?: string }) {
+export function ToolbarLinks() {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);

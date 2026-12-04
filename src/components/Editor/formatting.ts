@@ -32,9 +32,9 @@ function activeLanguage(): FormatLanguage {
 effect(() => {
   // Observe changes synchronously, including switching away and back before loading finishes.
   activeLanguage();
-  playgroundVersion.value;
-  if (mode.value === "js") code.value;
-  else if (mode.value === "react") reactActiveTab.value === "jsx" ? reactCode.value : reactCss.value;
+  void playgroundVersion.value;
+  if (mode.value === "js") void code.value;
+  else if (mode.value === "react") void (reactActiveTab.value === "jsx" ? reactCode.value : reactCss.value);
   else getWebCode(webActiveTab.value);
   ++contextVersion;
 });

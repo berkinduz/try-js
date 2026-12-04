@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "preact/hooks";
+import { useEffect, useState } from "preact/hooks";
 import { WebEditor } from "../WebEditor/WebEditor";
 import { WebPreview, webConsoleOutput } from "../WebPreview/WebPreview";
 import { ReactEditor } from "../ReactEditor/ReactEditor";

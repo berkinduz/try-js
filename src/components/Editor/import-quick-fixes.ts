@@ -329,7 +329,7 @@ function findUndefinedIdentifiers(source: string): IdentifierLocation[] {
     const params = paramMatch[1] || paramMatch[2] || "";
     for (const param of params.split(",")) {
       // Handle destructured params, default values, type annotations
-      const cleaned = param.split(":")[0].split("=")[0].replace(/[{}\[\]\.]/g, " ").trim();
+      const cleaned = param.split(":")[0].split("=")[0].replace(/[{}[\].]/g, " ").trim();
       for (const name of cleaned.split(/\s+/)) {
         const n = name.replace("...", "");
         if (n && /^\w+$/.test(n)) localDecls.add(n);
