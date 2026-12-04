@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { getIndexablePaths, getPageSeo, SITE_URL } from "../src/data/seo.ts";
+import { getRouteSeo, needsContentMetadata } from "../src/data/route-seo.ts";
 import { getAllSnippets } from "../src/data/snippets.ts";
 import { FEATURES } from "../src/data/features.ts";
 import { renderSeoHead, serializeSchema } from "../src/utils/seo.ts";
@@ -137,4 +138,14 @@ test("Features schema follows the visible narrative and links to each section", 
       if (detail.href) assert.ok(getIndexablePaths().includes(detail.href));
     }
   });
+});
+
+test("editor and 404 metadata match the build without loading the content catalogue", () => {
+  for (const path of ["/", "/web", "/react", "/embed", "/404", "/missing"]) {
+    assert.equal(needsContentMetadata(path), false);
+    assert.deepEqual(getRouteSeo(path), getPageSeo(path));
+  }
+  for (const path of ["/features", "/snippets", "/snippets/deduplicate-objects"]) {
+    assert.equal(needsContentMetadata(path), true);
+  }
 });

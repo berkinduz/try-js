@@ -1,5 +1,5 @@
-import { SEO_SCHEMA_ID, SOCIAL_IMAGE } from "../data/seo.ts";
-import type { PageSeo } from "../data/seo.ts";
+import { SEO_SCHEMA_ID, SOCIAL_IMAGE } from "../data/route-seo.ts";
+import type { PageSeo } from "../data/route-seo.ts";
 
 export function escapeHtml(value: string): string {
   return value

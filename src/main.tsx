@@ -1,9 +1,10 @@
 import { render } from "preact";
 import { inject } from "@vercel/analytics";
-import { getPageSeo, normalizePath } from "./data/seo";
+import { getRouteSeo, needsContentMetadata, normalizePath } from "./data/route-seo";
 import { applySeo } from "./utils/seo";
 import { initializeAnalytics } from "./utils/analytics";
 import { isInlinePlayground } from "./utils/feature-demo-context";
+import { reloadEditor } from "./utils/reload-editor";
 import "./index.css";
 
 if (!isInlinePlayground()) {
@@ -18,7 +19,7 @@ initializeAnalytics();
 
 async function mountPage() {
   const path = normalizePath(window.location.pathname);
-  const seo = getPageSeo(path);
+  const seo = needsContentMetadata(path) ? (await import("./data/seo")).getPageSeo(path) : getRouteSeo(path);
   applySeo(seo);
   const root = document.getElementById("app")!;
   // Informational pages keep their prerendered content while their small UI loads.
@@ -49,7 +50,8 @@ void mountPage().catch(() => {
   document.getElementById("startup-status")?.remove();
   error.closest("main")?.setAttribute("aria-busy", "false");
   error.hidden = false;
-  document
-    .getElementById("startup-reload")
-    ?.addEventListener("click", () => window.location.reload());
+  const reload = document.getElementById("startup-reload");
+  if (reload instanceof HTMLButtonElement) {
+    reload.addEventListener("click", () => void reloadEditor(reload));
+  }
 });

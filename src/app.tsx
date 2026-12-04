@@ -9,7 +9,7 @@ import { screenshot } from "./components/Screenshot/screenshot-state";
 import { draftStorageUnavailable, language, mode, playgroundVersion } from "./state/editor";
 import { embedMode } from "./state/ui";
 import { trackPlaygroundEntered } from "./utils/analytics";
-import { getPageSeo, normalizePath } from "./data/seo";
+import { getRouteSeo, normalizePath } from "./data/route-seo";
 import { applySeo } from "./utils/seo";
 
 import "./components/Playgrounds/PlaygroundLoading.css";
@@ -35,13 +35,13 @@ export function App() {
   const isEmbed = embedMode.value;
   const currentMode = mode.value;
   const surface = currentMode === "js" ? language.value : currentMode;
-  const seo = getPageSeo(path);
+  const seo = getRouteSeo(path);
   useEffect(() => {
     const onPopState = () => setLocation(window.location.pathname);
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
   }, []);
-  useLayoutEffect(() => { applySeo(getPageSeo(window.location.pathname)); }, [path, currentMode]);
+  useLayoutEffect(() => { applySeo(getRouteSeo(window.location.pathname)); }, [path, currentMode]);
   useEffect(() => {
     if (!isEmbed && seo.status !== 404) trackPlaygroundEntered(surface);
   }, [isEmbed, seo.status, surface]);
@@ -51,7 +51,7 @@ export function App() {
   }
 
   const workspacePath = currentMode === "js" ? "/" : `/${currentMode}`;
-  const heading = getPageSeo(workspacePath).heading;
+  const heading = getRouteSeo(workspacePath).heading;
   const loadingProps = { path: isEmbed ? "/embed" : workspacePath, preview: currentMode !== "js" };
   const Workspace = workspaces[currentMode];
   const playgroundKey = playgroundVersion.value;

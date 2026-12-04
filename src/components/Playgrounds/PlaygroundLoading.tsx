@@ -1,4 +1,4 @@
-import { getPageSeo } from "../../data/seo";
+import { getRouteSeo } from "../../data/route-seo";
 import { reloadEditor } from "../../utils/reload-editor";
 
 /** Initial editor geometry; no user code or temporary marketing screen. */
@@ -7,7 +7,7 @@ export function PlaygroundLoading({ path, failed = false, preview = path === "/w
   failed?: boolean;
   preview?: boolean;
 }) {
-  const seo = getPageSeo(path);
+  const seo = getRouteSeo(path);
   const embed = path === "/embed";
   return (
     <main

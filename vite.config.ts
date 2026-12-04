@@ -1,7 +1,7 @@
 import { defineConfig } from "vite";
 import preact from "@preact/preset-vite";
 import { SYNTAX_THEMES } from "./src/data/themes";
-import { getPageSeo } from "./src/data/seo";
+import { getRouteSeo } from "./src/data/route-seo";
 import { renderSeoHead } from "./src/utils/seo";
 
 export default defineConfig({
@@ -24,7 +24,7 @@ export default defineConfig({
           .replace(
             /<!-- seo:start -->[\s\S]*?<!-- seo:end -->/,
             () =>
-              `<!-- seo:start -->\n${renderSeoHead(getPageSeo("/"))}\n<!-- seo:end -->`,
+              `<!-- seo:start -->\n${renderSeoHead(getRouteSeo("/"))}\n<!-- seo:end -->`,
           );
       },
     },

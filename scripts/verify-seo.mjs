@@ -2,12 +2,8 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
-import {
-  getIndexablePaths,
-  getPageSeo,
-  SITE_URL,
-  SOCIAL_IMAGE,
-} from "../src/data/seo.ts";
+import { getIndexablePaths, getPageSeo } from "../src/data/seo.ts";
+import { SITE_URL, SOCIAL_IMAGE } from "../src/data/route-seo.ts";
 import { escapeHtml, serializeSchema } from "../src/utils/seo.ts";
 import { FEATURES, FEATURE_IMAGES } from "../src/data/features.ts";
 
