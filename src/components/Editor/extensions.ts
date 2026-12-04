@@ -53,15 +53,27 @@ export type EditorLanguage = Language | "html" | "css" | "jsx";
 export const languageCompartment = new Compartment();
 export const themeCompartment = new Compartment();
 
-export function getLanguageExtension(lang: EditorLanguage): Extension {
-  if (lang === "html") return [formatLanguage.of(lang), html()];
-  if (lang === "css") return [formatLanguage.of(lang), css()];
+const EDITOR_LABELS: Record<EditorLanguage, string> = {
+  javascript: "JavaScript code editor",
+  typescript: "TypeScript code editor",
+  html: "HTML code editor",
+  css: "CSS code editor",
+  jsx: "App.jsx code editor",
+};
+
+export function getLanguageExtension(lang: EditorLanguage, label = EDITOR_LABELS[lang]): Extension {
+  const languageAttributes = [
+    formatLanguage.of(lang),
+    EditorView.contentAttributes.of({ "aria-label": label }),
+  ];
+  if (lang === "html") return [...languageAttributes, html()];
+  if (lang === "css") return [...languageAttributes, css()];
   const completionMode = getCompletionMode(lang)!;
   const sources = [...getCompletionSources(completionMode),
     (context: Parameters<typeof tsCompletionSource>[0]) => tsCompletionSource(context, lang === "jsx"),
   ];
   return [
-    formatLanguage.of(lang),
+    ...languageAttributes,
     javascript({ typescript: lang === "typescript", jsx: lang === "jsx" }),
     ...sources.map((source) => EditorState.languageData.of(() => [{ autocomplete: source }])),
     tsHoverTooltip(lang === "jsx"), importQuickFixLinter, lintGutter(),
@@ -87,13 +99,14 @@ export function createExtensions(
   onChange: (code: string) => void,
   onSelectionChange?: (update: ViewUpdate) => void,
   onUserEdit?: (before: string, after: string) => void,
+  label?: string,
 ): Extension[] {
   return [
     ...formattingExtensions,
     // Vim must precede the normal keymaps; disabled mode adds no downloaded code.
     ...optionalVim(),
     // Language
-    languageCompartment.of(getLanguageExtension(lang)),
+    languageCompartment.of(getLanguageExtension(lang, label)),
     // Theme (UI + syntax)
     themeCompartment.of(getThemeExtension(uiTheme, syntaxThemeId)),
     // Core

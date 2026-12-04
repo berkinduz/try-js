@@ -46,7 +46,7 @@ export function Toolbar() {
               class={`toolbar__logo toolbar__logo--js ${currentLang === "javascript" && isJsMode ? "active" : ""}`}
               onClick={() => activateJs("javascript")}
               title="JavaScript"
-              aria-label="JavaScript"
+              aria-label="JS (JavaScript)"
               aria-pressed={currentLang === "javascript" && isJsMode}
             >
               JS
@@ -56,7 +56,7 @@ export function Toolbar() {
               class={`toolbar__logo toolbar__logo--ts ${currentLang === "typescript" && isJsMode ? "active" : ""}`}
               onClick={() => activateJs("typescript")}
               title="TypeScript"
-              aria-label="TypeScript"
+              aria-label="TS (TypeScript)"
               aria-pressed={currentLang === "typescript" && isJsMode}
             >
               TS

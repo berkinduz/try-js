@@ -14,7 +14,7 @@ test("the first JavaScript example runs and updates after editing", async ({ pag
 
 test("the TypeScript editor runs code with a type annotation", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "TypeScript", exact: true }).click();
+  await page.getByRole("button", { name: "TS (TypeScript)", exact: true }).click();
   await editor(page).fill('const score: number = 21;\nconsole.log(`TypeScript score: ${score * 2}`)');
   await expect(output(page)).toContainText("TypeScript score: 42");
 });

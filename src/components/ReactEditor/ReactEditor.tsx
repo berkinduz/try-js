@@ -1,4 +1,5 @@
 import { useRef, useEffect, useState } from "preact/hooks";
+import { batch } from "@preact/signals";
 import { EditorView } from "@codemirror/view";
 import { EditorState } from "@codemirror/state";
 import {
@@ -11,6 +12,8 @@ import { DEFAULT_REACT_CODE, DEFAULT_REACT_CSS } from "../../utils/constants";
 import { trackFirstMeaningfulEdit } from "../../utils/analytics";
 import { FormatButton } from "../Editor/FormatButton";
 import "./ReactEditor.css";
+
+const CSS_EDITOR_LABEL = "App.css code editor";
 
 export function ReactEditor() {
   const jsxContainerRef = useRef<HTMLDivElement>(null);
@@ -70,6 +73,7 @@ export function ReactEditor() {
           (newCode) => setReactCss(newCode),
           undefined,
           (before, after) => trackFirstMeaningfulEdit("react", before, after),
+          CSS_EDITOR_LABEL,
         ),
       }),
       parent: cssContainerRef.current,
@@ -100,7 +104,7 @@ export function ReactEditor() {
       view.setState(EditorState.create({
         doc: currentCss,
         extensions: createExtensions("css", theme.value, syntaxTheme.value, setReactCss, undefined,
-          (before, after) => trackFirstMeaningfulEdit("react", before, after)),
+          (before, after) => trackFirstMeaningfulEdit("react", before, after), CSS_EDITOR_LABEL),
       }));
     }
   }, [currentCss]);
@@ -114,11 +118,13 @@ export function ReactEditor() {
     cssViewRef.current?.dispatch({ effects });
   }, [theme.value, syntaxTheme.value]);
 
-  const isEmpty = reactCode.value === "";
-
   const loadStarter = () => {
-    setReactCode(DEFAULT_REACT_CODE);
-    setReactCss(DEFAULT_REACT_CSS);
+    if (reactCode.value !== "") return;
+    batch(() => {
+      setReactCode(DEFAULT_REACT_CODE);
+      if (reactCss.value === "") setReactCss(DEFAULT_REACT_CSS);
+    });
+    jsxViewRef.current?.focus();
   };
 
   return (
@@ -141,8 +147,8 @@ export function ReactEditor() {
         <FormatButton />
       </div>
       <div class="react-editor__body">
-        {isEmpty && !editorFocused && activeTab === "jsx" && (
-          <div class="react-editor__placeholder" aria-hidden="true">
+        {currentJsx === "" && !editorFocused && activeTab === "jsx" && (
+          <div class="react-editor__placeholder">
             <div class="react-editor__placeholder-inner">
               <span class="react-editor__placeholder-brand">React Playground</span>
               <p class="react-editor__placeholder-hero">Write React components with JSX</p>
@@ -151,7 +157,7 @@ export function ReactEditor() {
                 class="react-editor__placeholder-btn"
                 onClick={loadStarter}
               >
-                Load starter template
+                {currentCss === "" ? "Load starter template" : "Load starter App.jsx"}
               </button>
             </div>
           </div>

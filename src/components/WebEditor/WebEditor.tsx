@@ -137,6 +137,7 @@ export function WebEditor() {
     setWebCode("css", STARTER_CSS);
     setWebCode("js", STARTER_JS);
     setWebActiveTab("html");
+    viewRef.current?.focus();
   };
 
   const handleTabClick = (tab: WebTab) => {
@@ -166,7 +167,7 @@ export function WebEditor() {
       </div>
       <div class="web-editor__body">
         {showPlaceholder && (
-          <div class="web-editor__placeholder" aria-hidden="true">
+          <div class="web-editor__placeholder">
             <div class="web-editor__placeholder-inner">
               <span class="web-editor__placeholder-brand">Web Playground</span>
               <p class="web-editor__placeholder-hero">Start typing HTML, CSS & JS</p>
