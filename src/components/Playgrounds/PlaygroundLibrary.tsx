@@ -1,32 +1,25 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import {
-  capturePlayground, captureSavedPlayground, currentSurface,
-  openedSavedPlayground, playgroundVersion, previousPlayground, setActiveSavedPlayground,
+  capturePlayground, captureSavedPlayground, openedSavedPlayground, previousPlayground,
 } from "../../state/editor";
 import {
   activePlayground, beginPlaygroundSave, canSavePlayground, completePlaygroundTransition,
-  duplicateSavedPlayground, hasPendingSavedChanges, importPlaygrounds, libraryError, openedChangedElsewhere,
-  playgroundDialog, removeSavedPlayground, renameSavedPlayground, requestPlaygroundTransition,
-  restoreSavedPlayground, savedPlaygrounds, savePlaygroundAs, updateSavedPlayground,
+  duplicateSavedPlayground, hasPendingSavedChanges, libraryError, openedChangedElsewhere,
+  playgroundDialog, renameSavedPlayground, requestPlaygroundTransition,
+  savedPlaygrounds, savePlaygroundAs, updateSavedPlayground,
 } from "../../state/playgrounds";
 import type { PlaygroundDialog } from "../../state/playgrounds";
-import type { SavedPlayground } from "../../utils/library";
-import { exportBackup, MAX_BACKUP_BYTES, newSavedPlayground, parseBackup, readLibrary } from "../../utils/library";
+import { newSavedPlayground } from "../../utils/library";
 import { playgroundLabel, playgroundSurface, playgroundText, samePlayground } from "../../utils/playground";
-import { downloadText } from "../../utils/download";
-import { trackEvent } from "../../utils/analytics";
 import { showToast } from "../Toast/Toast";
+import { downloadPlayground, downloadPlaygroundLibrary, importPlaygroundBackup, removePlaygroundWithUndo } from "./playground-library-actions";
+import { usePlaygroundDialog } from "./usePlaygroundDialog";
 import "./Playgrounds.css";
 
 type SaveView = Extract<PlaygroundDialog, { kind: "save" | "copy" } | { kind: "rename" }>;
 
 function message(cause: unknown) {
   return cause instanceof Error ? cause.message : "Changes could not be saved. Download your playground to keep a copy.";
-}
-
-function downloadPlayground(entry: SavedPlayground) {
-  downloadText(exportBackup([entry]), "tryjs-playground.json");
-  trackEvent("playground_backup_exported", { scope: "single" });
 }
 
 function SaveForm({ view }: { view: SaveView }) {
@@ -104,114 +97,78 @@ function SaveBeforeLeaving({ view }: { view: Extract<PlaygroundDialog, { kind: "
   </div>;
 }
 
+function dialogCopy(kind: PlaygroundDialog["kind"], openedName?: string) {
+  switch (kind) {
+    case "browse":
+      return { title: "My playgrounds", description: "Saved in this browser" };
+    case "rename":
+      return { title: "Rename playground", description: "Give this playground a new name." };
+    case "confirm":
+      return {
+        title: `Changes to “${openedName ?? "your playground"}”`,
+        description: "Your saved version has not been updated.",
+      };
+    default:
+      return {
+        title: kind === "copy" ? "Save a copy" : "Save playground",
+        description: "Keep this code so you can open it again.",
+      };
+  }
+}
+
 export function PlaygroundLibrary() {
   const view = playgroundDialog.value;
   const isOpen = view !== null;
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const headingRef = useRef<HTMLHeadingElement>(null);
+  const { dialogRef, headingRef } = usePlaygroundDialog(view?.kind);
   const importRef = useRef<HTMLInputElement>(null);
-  const previousFocusRef = useRef<HTMLElement | null>(null);
-  const restoreFocusRef = useRef(true);
-  const [mobile, setMobile] = useState(window.innerWidth <= 600);
   const [query, setQuery] = useState("");
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [deletion, setDeletion] = useState<{ name: string; undo: () => void } | null>(null);
   const entries = savedPlaygrounds.value;
   const previous = previousPlayground.value;
-  const modal = mobile || view?.kind !== "browse";
   const matching = entries.filter(entry => `${entry.name} ${playgroundLabel(entry.state)}`.toLocaleLowerCase().includes(query.toLocaleLowerCase().trim()));
 
   useEffect(() => {
-    const resize = () => setMobile(window.innerWidth <= 600);
-    window.addEventListener("resize", resize);
-    return () => window.removeEventListener("resize", resize);
-  }, []);
-  useEffect(() => {
     if (!isOpen) return;
-    previousFocusRef.current = document.activeElement as HTMLElement | null;
-    restoreFocusRef.current = true;
-    setQuery(""); setExpandedId(null); setDeletion(null); setError("");
-    return () => {
-      if (!restoreFocusRef.current) return;
-      const previous = previousFocusRef.current;
-      if (previous?.isConnected && !previous.matches(":disabled")) previous.focus();
-      else document.getElementById("playground-library")?.focus();
-    };
+    setQuery("");
+    setExpandedId(null);
+    setDeletion(null);
   }, [isOpen]);
-  useEffect(() => {
-    if (!isOpen) return;
-    const dialog = dialogRef.current;
-    if (modal) dialog?.showModal();
-    else dialog?.show();
-    const input = dialog?.querySelector<HTMLInputElement>("#playground-name");
-    input?.focus(); input?.select();
-    return () => dialog?.close();
-  }, [isOpen, modal]);
-  useEffect(() => {
-    setError("");
-    if (view?.kind === "browse" || view?.kind === "confirm") headingRef.current?.focus();
-  }, [view?.kind]);
-  useEffect(() => {
-    if (!isOpen || modal) return;
-    const outside = (event: PointerEvent) => {
-      const target = event.target as Node;
-      if (!dialogRef.current?.contains(target) && !document.getElementById("playground-library")?.contains(target)) {
-        restoreFocusRef.current = false;
-        playgroundDialog.value = null;
-      }
-    };
-    const escape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") { event.preventDefault(); playgroundDialog.value = null; }
-    };
-    document.addEventListener("pointerdown", outside);
-    document.addEventListener("keydown", escape);
-    return () => {
-      document.removeEventListener("pointerdown", outside);
-      document.removeEventListener("keydown", escape);
-    };
-  }, [isOpen, modal]);
+  useEffect(() => setError(""), [view?.kind]);
 
   const attempt = (action: () => void) => {
     try { action(); setError(""); } catch (cause) { setError(message(cause)); }
   };
-  const remove = (entry: SavedPlayground) => attempt(() => {
-    const previousRef = openedSavedPlayground.value;
-    const revision = playgroundVersion.value;
-    const surface = currentSurface.value;
-    const removed = removeSavedPlayground(entry.id);
+  const remove = (id: string) => attempt(() => {
+    const { name, restore } = removePlaygroundWithUndo(id);
     setExpandedId(null);
-    let restoredAlready = false;
     const undo = () => {
-      if (restoredAlready) return;
       try {
-        const restored = restoreSavedPlayground(removed);
-        restoredAlready = true;
-        if (previousRef?.id === removed.id && playgroundVersion.value === revision && currentSurface.value === surface && openedSavedPlayground.value?.id === removed.id) {
-          setActiveSavedPlayground({ ...restored, updatedAt: previousRef.updatedAt });
-        }
-        setDeletion(null); showToast("Playground restored.");
-      } catch (cause) { setError(message(cause)); showToast(message(cause), "error"); }
+        if (!restore()) return;
+        setDeletion(null);
+        showToast("Playground restored.");
+      } catch (cause) {
+        const errorMessage = message(cause);
+        setError(errorMessage);
+        showToast(errorMessage, "error");
+      }
     };
-    setDeletion({ name: removed.name, undo });
-    showToast(`Deleted “${removed.name}”.`, "success", 8000, { label: "Undo", onClick: undo });
+    setDeletion({ name, undo });
+    showToast(`Deleted “${name}”.`, "success", 8000, { label: "Undo", onClick: undo });
   });
   const importFile = async (file?: File) => {
     if (!file) return;
     try {
-      if (file.size > MAX_BACKUP_BYTES) throw new Error("Choose a TryJS file smaller than 2 MB.");
-      const incoming = parseBackup(await file.text());
-      importPlaygrounds(incoming);
+      const count = await importPlaygroundBackup(file);
       setQuery(""); setError("");
-      showToast(`Imported ${incoming.length} playground${incoming.length === 1 ? "" : "s"}.`);
+      showToast(`Imported ${count} playground${count === 1 ? "" : "s"}.`);
     } catch (cause) { setError(message(cause)); }
     if (importRef.current) importRef.current.value = "";
   };
 
   if (!view) return null;
-  const title = view.kind === "browse" ? "My playgrounds" : view.kind === "rename" ? "Rename playground"
-    : view.kind === "confirm" ? `Changes to “${openedSavedPlayground.value?.name ?? "your playground"}”`
-      : view.kind === "copy" ? "Save a copy" : "Save playground";
+  const { title, description } = dialogCopy(view.kind, view.kind === "confirm" ? openedSavedPlayground.value?.name : undefined);
   return <dialog id="playground-dialog" class={`playgrounds-dialog${view.kind === "browse" ? " playgrounds-dialog--panel" : " playgrounds-dialog--save"}`}
     ref={dialogRef} aria-labelledby="playgrounds-title" aria-describedby="playgrounds-description"
     onCancel={event => { event.preventDefault(); playgroundDialog.value = null; }}
@@ -219,8 +176,7 @@ export function PlaygroundLibrary() {
     <div class="playgrounds-shell">
       <header class="playgrounds-header">
         <div><h2 id="playgrounds-title" ref={headingRef} tabIndex={-1}>{title}</h2>
-          <p id="playgrounds-description">{view.kind === "browse" ? "Saved in this browser" : view.kind === "rename" ? "Give this playground a new name."
-            : view.kind === "confirm" ? "Your saved version has not been updated." : "Keep this code so you can open it again."}</p></div>
+          <p id="playgrounds-description">{description}</p></div>
         <button type="button" class="playgrounds-close" aria-label="Close My playgrounds" onClick={() => { playgroundDialog.value = null; }}>×</button>
       </header>
       {view.kind === "confirm" ? <SaveBeforeLeaving view={view} /> : view.kind !== "browse" ? <SaveForm key={`${view.kind}:${view.kind === "rename" ? view.id : ""}`} view={view} /> : <>
@@ -254,7 +210,7 @@ export function PlaygroundLibrary() {
                   duplicateSavedPlayground(entry.id); setExpandedId(null); showToast("Playground duplicated.");
                 })}>Duplicate</button>
                 <button type="button" class="playgrounds-button" onClick={() => attempt(() => downloadPlayground(entry))}>Download (.json)</button>
-                <button type="button" class="playgrounds-button playgrounds-button--danger" onClick={() => remove(entry)}>Delete</button>
+                <button type="button" class="playgrounds-button playgrounds-button--danger" onClick={() => remove(entry.id)}>Delete</button>
               </div>}
             </li>)}
           </ul>}
@@ -271,10 +227,7 @@ export function PlaygroundLibrary() {
         <footer class="playgrounds-footer">
           <input type="file" ref={importRef} accept=".json,application/json" hidden onChange={event => { void importFile(event.currentTarget.files?.[0]); }} />
           <button type="button" class="playgrounds-file-action" onClick={() => importRef.current?.click()}>Import playgrounds (.json)</button>
-          {entries.length > 0 && <button type="button" class="playgrounds-file-action" onClick={() => attempt(() => {
-            downloadText(exportBackup(readLibrary(window.localStorage)), "tryjs-playgrounds.json");
-            trackEvent("playground_backup_exported", { scope: "all" });
-          })}>Download all playgrounds (.json)</button>}
+          {entries.length > 0 && <button type="button" class="playgrounds-file-action" onClick={() => attempt(downloadPlaygroundLibrary)}>Download all playgrounds (.json)</button>}
         </footer>
       </>}
     </div>
