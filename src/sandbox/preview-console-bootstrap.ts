@@ -32,7 +32,11 @@ ${PREVIEW_CONSOLE_FORMATTER}
   }
   window.onerror = function(message) {
     hadError = true;
-    sendConsole("error", [String(message)]);
+    var text = String(message);
+    if (text === "Script error." || text === "Script error") {
+      text = "Script error. The browser did not provide the error message or source location. Check the code that ran just before the error.";
+    }
+    sendConsole("error", [text]);
   };
   window.addEventListener("unhandledrejection", function(event) {
     hadError = true;

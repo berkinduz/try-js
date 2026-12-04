@@ -129,3 +129,19 @@ export default function App() { return <h1>Latest preview {value}</h1>; }`);
     release();
   }
 });
+
+test("Web preview reports an event handler error with the available detail", async ({ page }) => {
+  await page.goto("/web");
+  await editor(page).fill('<button id="run">Waiting for JavaScript</button>');
+  await page.getByRole("button", { name: "JS", exact: true }).click();
+  await editor(page).fill(`const button = document.querySelector('#run');
+button.onclick = () => { throw new Error('Web handler failed'); };
+button.textContent = 'Trigger preview error';`);
+
+  const preview = page.frameLocator('iframe[title="Web preview"]');
+  await preview.getByRole("button", { name: "Trigger preview error" }).click();
+  await page.getByRole("button", { name: /^Console\b/ }).click();
+  await expect(page.locator(".web-preview__console-list")).toContainText(
+    /Web handler failed|The browser did not provide the error message or source location/,
+  );
+});

@@ -128,3 +128,13 @@ for (const [name, surface, source] of previewBridges) {
     ]);
   });
 }
+
+test("Web preview explains redacted script errors and preserves reported messages", () => {
+  const bootstrap = buildPreviewConsoleBootstrap("web").replace(/__TRYJS_GENERATION__/g, "1");
+  const redacted = captureConsoleArgs(bootstrap, "tryjs-web", 'window.onerror("Script error.", "", 0, 0, null)');
+  assert.deepEqual(redacted, [
+    "Script error. The browser did not provide the error message or source location. Check the code that ran just before the error.",
+  ]);
+  const reported = captureConsoleArgs(bootstrap, "tryjs-web", 'window.onerror("Uncaught Error: The click failed")');
+  assert.deepEqual(reported, ["Uncaught Error: The click failed"]);
+});
