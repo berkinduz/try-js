@@ -147,7 +147,7 @@ button:disabled {
     height: 16px;
     padding: 0 var(--space-1);
     margin-left: var(--space-1);
-    font-size: var(--text-badge);
+    font-size: var(--text-sm);
     font-weight: 700;
     background: var(--bg-tertiary);
     color: var(--text-primary);
@@ -300,6 +300,7 @@ button:disabled {
   background: var(--bg-secondary);
   border-bottom: 1px solid var(--border);
   flex-shrink: 0;
+  line-height: var(--leading-control);
 }
 
 .reading-header {
@@ -308,7 +309,7 @@ button:disabled {
   justify-content: space-between;
   gap: var(--space-3);
   min-height: var(--toolbar-height);
-  padding-block: var(--space-3);
+  padding-block: var(--space-2);
   border-bottom: 1px solid var(--border);
 }
 

@@ -29,14 +29,14 @@ test("the starter panel previews code and opens its example destinations", async
   await page.keyboard.press("Escape");
   await expect(examples).toBeFocused();
 
-  await starter.getByRole("button", { name: /^Web Playground/ }).click();
+  await starter.getByRole("button", { name: /^Web playground/ }).click();
   await expect(page).toHaveURL(/\/web$/);
 });
 
 test("the npm starter puts its package imports in the editor", async ({ page }) => {
   await page.goto("/");
   const examples = page.locator(".editor-placeholder");
-  await examples.getByRole("button", { name: /^NPM Imports/ }).click();
+  await examples.getByRole("button", { name: /^npm imports/ }).click();
   await expect(editor(page)).toContainText('import dayjs from "dayjs"');
   await expect(editor(page)).toContainText('import _ from "lodash"');
 });

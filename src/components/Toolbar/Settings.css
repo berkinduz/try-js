@@ -20,7 +20,7 @@
 }
 
 .settings-panel__header { margin-bottom: var(--space-3); }
-.settings-panel__header h2 { font-size: var(--text-title); font-weight: 650; }
+.settings-panel__header h2 { font-size: var(--text-reading); font-weight: 650; }
 .settings-panel__close { width: var(--control-height); padding: 0; }
 
 .settings-panel fieldset { border: 0; margin: 0; min-width: 0; }

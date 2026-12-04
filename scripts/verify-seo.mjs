@@ -283,7 +283,7 @@ for (const path of paths) {
   }
   if (path.startsWith("/snippets/"))
     assert.ok(
-      html.includes("Run in Playground") && html.includes("How It Works"),
+      html.includes("Run in playground") && html.includes("How it works"),
       `${path}: actual article prerendered`,
     );
 }

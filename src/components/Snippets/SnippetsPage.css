@@ -19,7 +19,7 @@
 .examples-hero h1 {
   max-width: 800px;
   margin: 0 0 var(--space-3);
-  font-size: var(--text-hero);
+  font-size: var(--text-heading);
   font-weight: 650;
   line-height: var(--leading-display);
   letter-spacing: -0.035em;
@@ -131,7 +131,7 @@
 }
 .examples-result-count {
   margin-left: auto;
-  font: var(--text-xs) var(--font-mono);
+  font: var(--text-sm) var(--font-mono);
   color: var(--text-secondary);
 }
 .examples-clear,
@@ -177,14 +177,14 @@
   margin-bottom: var(--space-4);
 }
 .example-card__technology {
-  font: var(--text-xs) var(--font-mono);
+  font: var(--text-sm) var(--font-mono);
   color: var(--text-secondary);
 }
 .example-card__environment { color: var(--text-secondary); font-size: var(--text-sm); }
 .example-card h2,
 .example-card h3 {
   margin: 0 0 var(--space-2-5);
-  font-size: var(--text-lead);
+  font-size: var(--text-title);
   line-height: var(--leading-control);
   font-weight: 600;
   letter-spacing: -0.35px;
@@ -242,7 +242,7 @@
   border-top: 1px solid var(--border);
   padding: var(--space-6) 0 var(--space-8);
   color: var(--text-secondary);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   line-height: var(--leading-reading);
 }
 .examples-footer p {
@@ -272,7 +272,7 @@
   display: flex;
   justify-content: space-between;
   padding: var(--space-7) 0 0;
-  font: var(--text-xs) var(--font-mono);
+  font: var(--text-sm) var(--font-mono);
   color: var(--text-secondary);
 }
 .example-breadcrumb a {
@@ -299,7 +299,7 @@
 .example-heading h1 {
   max-width: 980px;
   margin: 0 0 var(--space-3-5);
-  font-size: var(--text-display);
+  font-size: var(--text-heading);
   line-height: var(--leading-tight);
   letter-spacing: -1.2px;
 }
@@ -319,7 +319,7 @@
 }
 .example-heading__actions > span {
   color: var(--text-secondary);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
 }
 .example-challenge {
   display: flex;
@@ -354,7 +354,7 @@
   padding: var(--space-2-5) var(--space-3-5);
   background: var(--bg-secondary);
   border-bottom: 1px solid var(--border);
-  font: var(--text-xs) var(--font-mono);
+  font: var(--text-sm) var(--font-mono);
   color: var(--text-secondary);
 }
 .example-live__bar > span {

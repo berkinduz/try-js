@@ -48,7 +48,7 @@ test("Share does not interrupt a keyboard choice made as the menu opens", async 
   await opening.dispose();
   expect(firstActionWasFocused).toBe(true);
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("dialog", { name: "Export as Image" }).getByRole("button", { name: "Close" })).toBeFocused();
+  await expect(page.getByRole("dialog", { name: "Export as image" }).getByRole("button", { name: "Close" })).toBeFocused();
 });
 
 test("the PNG dialog keeps keyboard focus inside and restores the Share button on dismissal", async ({ page }) => {
@@ -58,9 +58,9 @@ test("the PNG dialog keeps keyboard focus inside and restores the Share button o
   await share.click();
   await page.getByRole("button", { name: "Export as image" }).click();
 
-  const dialog = page.getByRole("dialog", { name: "Export as Image" });
+  const dialog = page.getByRole("dialog", { name: "Export as image" });
   const close = dialog.getByRole("button", { name: "Close" });
-  const copy = dialog.getByRole("button", { name: "Copy to Clipboard" });
+  const copy = dialog.getByRole("button", { name: "Copy to clipboard" });
   await expect(close).toBeFocused();
   await page.keyboard.press("Shift+Tab");
   await expect(copy).toBeFocused();

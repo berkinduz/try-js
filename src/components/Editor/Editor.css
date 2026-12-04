@@ -78,7 +78,7 @@
 
 .editor-placeholder__brand {
   color: var(--text-muted);
-  font: 700 var(--text-xs)/var(--leading-control) var(--font-mono);
+  font: 700 var(--text-sm)/var(--leading-control) var(--font-mono);
   letter-spacing: 0.06em;
 }
 
@@ -124,7 +124,7 @@
 
 .editor-placeholder__sample-hint {
   color: var(--text-muted);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   line-height: var(--leading-body);
 }
 
@@ -134,7 +134,7 @@
   align-self: stretch;
   gap: var(--space-2-5);
   color: var(--text-muted);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   line-height: var(--leading-control);
 }
 
@@ -184,7 +184,7 @@
 }
 
 .editor-placeholder__card-label { font: 500 var(--text-sm)/var(--leading-none) var(--font-sans); }
-.editor-placeholder__card-desc { color: var(--text-muted); font: var(--text-badge)/var(--leading-control) var(--font-sans); }
+.editor-placeholder__card-desc { color: var(--text-muted); font: var(--text-sm)/var(--leading-control) var(--font-sans); }
 
 @container (max-width: 34rem) {
   .pane-action span { display: none; }

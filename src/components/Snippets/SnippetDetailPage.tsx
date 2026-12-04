@@ -102,7 +102,7 @@ export function SnippetDetailPage({ slug }: { slug: string }) {
             </section>
           )}
           <section>
-            <h2>How It Works</h2>
+            <h2>How it works</h2>
             {example.howItWorks?.map((section) => (
               <div key={section.heading}>
                 <h3>{section.heading}</h3>

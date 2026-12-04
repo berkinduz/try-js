@@ -216,7 +216,7 @@ button.console-location:hover:not(:disabled) {
 .console-stack {
   margin: var(--space-1) 0 0;
   padding: var(--space-1) var(--space-2);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   white-space: pre-wrap;
   word-break: break-all;
   background: var(--console-stack-bg);
@@ -292,7 +292,7 @@ pre.console-value {
   background: transparent;
   color: var(--text-muted);
   cursor: pointer;
-  font-size: var(--text-badge);
+  font-size: var(--text-sm);
   line-height: var(--leading-none);
   vertical-align: middle;
   transition: color 0.15s;

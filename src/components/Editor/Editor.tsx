@@ -41,7 +41,7 @@ const QUICK_EXAMPLE = "const number = 2;\nconsole.log(number * 3);";
 
 const PLACEHOLDER_EXAMPLES = [
   {
-    label: "NPM Imports",
+    label: "npm imports",
     icon: "package",
     desc: "Try browser-ready npm packages",
     code: `import dayjs from "dayjs";
@@ -77,7 +77,7 @@ console.log(divide(10, 0));`,
     lang: "typescript" as const,
   },
   {
-    label: "Web Playground",
+    label: "Web playground",
     icon: "globe",
     desc: "Build with HTML, CSS & JS",
     action: "web" as const,

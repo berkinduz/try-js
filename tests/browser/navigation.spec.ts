@@ -54,6 +54,6 @@ test("an unknown route serves the built 404 page with a 404 status", async ({ pa
   const response = await page.goto("/unknown-browser-smoke-route");
   expect(response?.status()).toBe(404);
   await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
-  await page.getByRole("link", { name: "Open Playground" }).click();
+  await page.getByRole("link", { name: "Open playground" }).click();
   await expect(page.getByRole("button", { name: "JavaScript", exact: true })).toBeVisible();
 });

@@ -2,7 +2,7 @@
 .playground-context { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2) var(--space-4); flex-shrink: 0; padding: var(--space-2) var(--space-3-5); border-bottom: 1px solid var(--border); background: var(--bg-secondary); }
 .playground-identity { flex: 1; min-width: 100px; display: flex; flex-direction: column; gap: var(--space-1); }
 .playground-identity__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-primary); font: 500 var(--text-ui)/var(--leading-control) var(--font-sans); }
-.playground-identity__status { color: var(--text-secondary); font: var(--text-xs)/var(--leading-control) var(--font-sans); }
+.playground-identity__status { color: var(--text-secondary); font: var(--text-sm)/var(--leading-control) var(--font-sans); }
 .playground-identity__status.is-unsaved { color: var(--text-primary); }
 .playground-identity__status.is-unsaved::before { content: ""; display: inline-block; width: 5px; height: 5px; margin-right: var(--space-1); vertical-align: 1px; border-radius: var(--radius-pill); background: var(--text-primary); }
 .playground-context__actions { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-2); margin-left: auto; }
@@ -38,13 +38,13 @@
 .playgrounds-row { display: flex; align-items: center; gap: var(--space-2); min-width: 0; padding: var(--space-1) 0; }
 .playgrounds-open { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--space-2-5); text-align: left; border: 0; border-radius: var(--radius-sm); padding: var(--space-2-5) var(--space-1); background: transparent; cursor: pointer; }
 .playgrounds-open:hover { background: var(--bg-secondary); }
-.playgrounds-mode { display: grid; place-items: center; flex-shrink: 0; width: 32px; height: 32px; border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text-secondary); font: 600 var(--text-badge) var(--font-mono); }
+.playgrounds-mode { display: grid; place-items: center; flex-shrink: 0; width: 32px; height: 32px; border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text-secondary); font: 600 var(--text-sm) var(--font-mono); }
 .playgrounds-entry { display: block; flex: 1; min-width: 0; }
 .playgrounds-entry strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-primary); font: 500 var(--text-ui)/var(--leading-body) var(--font-sans); }
-.playgrounds-entry > span { display: block; margin-top: var(--space-0-5); color: var(--text-secondary); font: var(--text-xs)/var(--leading-body) var(--font-sans); }
+.playgrounds-entry > span { display: block; margin-top: var(--space-0-5); color: var(--text-secondary); font: var(--text-sm)/var(--leading-body) var(--font-sans); }
 .playgrounds-open-arrow { flex: none; color: var(--text-secondary); }
 .playgrounds-open:hover .playgrounds-open-arrow { color: var(--text-primary); }
-.playgrounds-more { align-self: stretch; min-width: 32px; padding: var(--space-1); border: 0; border-radius: var(--radius-sm); color: var(--text-secondary); background: transparent; font: var(--text-badge) var(--font-sans); letter-spacing: 1px; cursor: pointer; }
+.playgrounds-more { align-self: stretch; min-width: 32px; padding: var(--space-1); border: 0; border-radius: var(--radius-sm); color: var(--text-secondary); background: transparent; font: var(--text-sm) var(--font-sans); letter-spacing: 1px; cursor: pointer; }
 .playgrounds-more:hover, .playgrounds-more[aria-expanded="true"] { background: var(--bg-tertiary); color: var(--text-primary); }
 .playgrounds-row-actions { display: flex; flex-wrap: wrap; gap: var(--space-1-5); padding: 0 var(--space-1) var(--space-3); }
 .playgrounds-empty { padding: var(--space-6) 0; color: var(--text-secondary); }
@@ -53,7 +53,7 @@
 .playgrounds-no-results { margin: var(--space-6) 0; color: var(--text-secondary); font: var(--text-ui)/var(--leading-code) var(--font-sans); overflow-wrap: anywhere; }
 .playgrounds-earlier { display: flex; flex-direction: column; gap: var(--space-1-5); margin-top: var(--space-4); padding-top: var(--space-4); border-top: 1px solid var(--border); }
 .playgrounds-earlier > span { color: var(--text-secondary); font: var(--text-sm)/var(--leading-body) var(--font-sans); }
-.playgrounds-earlier > code { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-primary); font: var(--text-xs)/var(--leading-code) var(--font-mono); }
+.playgrounds-earlier > code { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-primary); font: var(--text-sm)/var(--leading-code) var(--font-mono); }
 .playgrounds-earlier > button { align-self: flex-start; }
 .playgrounds-footer { display: flex; flex-direction: column; align-items: flex-start; flex-shrink: 0; gap: var(--space-1); padding: var(--space-3) var(--space-5); border-top: 1px solid var(--border); }
 .playgrounds-file-action { border: 0; padding: var(--space-2) 0; color: var(--text-secondary); background: transparent; text-align: left; font: var(--text-sm) var(--font-sans); cursor: pointer; }
@@ -69,7 +69,7 @@
 .editor-actions:has(.playground-share.is-open) { opacity: 1; }
 .web-sub-toggle > .playground-share { margin-left: auto; }
 @media (max-width: 600px) {
-  .playgrounds-trigger { padding-inline: var(--space-1); font-size: var(--text-xs); gap: var(--space-1); }
+  .playgrounds-trigger { padding-inline: var(--space-1); font-size: var(--text-sm); gap: var(--space-1); }
   .playgrounds-dialog--panel { inset: auto 12px 12px; width: calc(100vw - 24px); max-height: 85dvh; }
   .playground-context { padding: var(--space-2) var(--space-2-5); gap: var(--space-2); }
   .playgrounds-dialog input:not([type="file"]) { font-size: var(--text-reading); }

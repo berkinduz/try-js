@@ -88,7 +88,7 @@ export function LiveExample({ example }: { example: Example }) {
         {!enabled && (
           <div class="example-live__fallback">
             <p>The live editor loads here with JavaScript enabled.</p>
-            <a href={fullUrl}>Run in Playground ↗</a>
+            <a href={fullUrl}>Run in playground ↗</a>
             <p>The original source and explanation are available below.</p>
           </div>
         )}

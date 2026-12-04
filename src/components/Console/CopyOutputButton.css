@@ -10,7 +10,7 @@
   border-radius: var(--radius-sm);
   background: transparent;
   color: var(--text-secondary);
-  font: var(--text-xs) var(--font-sans);
+  font: var(--text-sm) var(--font-sans);
   line-height: var(--leading-tight);
   white-space: nowrap;
   cursor: pointer;

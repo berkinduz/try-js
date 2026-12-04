@@ -142,7 +142,7 @@ export function ScreenshotModal() {
     >
       <div class="screenshot-content">
         <div class="screenshot-header">
-          <h2 class="screenshot-title" id={titleId}>Export as Image</h2>
+          <h2 class="screenshot-title" id={titleId}>Export as image</h2>
           <button
             type="button"
             class="screenshot-close"
@@ -284,7 +284,7 @@ export function ScreenshotModal() {
                 <rect x="9" y="9" width="13" height="13" rx="2" />
                 <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" />
               </svg>
-              Copy to Clipboard
+              Copy to clipboard
             </button>
           </div>
           <p class="screenshot-feedback" role="status">{feedback}</p>

@@ -10,18 +10,12 @@
   --radius: var(--radius-control);
   --radius-sm: 0.25rem;
 
-  --text-badge: 0.625rem;
-  --text-xs: 0.6875rem;
   --text-sm: 0.75rem;
   --text-ui: 0.8125rem;
   --text-base: 0.875rem;
   --text-reading: 1rem;
-  --text-lead: 1.125rem;
-  --text-title: 1.375rem;
+  --text-title: 1.25rem;
   --text-heading: 1.75rem;
-  --text-section: clamp(1.75rem, 3.1vw, 2.5rem);
-  --text-display: clamp(1.75rem, 4vw, 2.75rem);
-  --text-hero: clamp(2.125rem, 5vw, 3.625rem);
 
   --leading-none: 1;
   --leading-display: 1.1;

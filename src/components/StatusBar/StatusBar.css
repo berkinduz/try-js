@@ -84,7 +84,7 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   color: var(--text-primary);
-  font: var(--text-xs) var(--font-mono);
+  font: var(--text-sm) var(--font-mono);
   white-space: nowrap;
 }
 

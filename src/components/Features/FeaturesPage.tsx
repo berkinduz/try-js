@@ -263,7 +263,7 @@ export function FeaturesPage() {
               href="/"
               onClick={() => trackFeaturesPlaygroundClick("/", "closing")}
             >
-              Open Playground
+              Open playground
             </a>
           </section>
         </main>
