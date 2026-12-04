@@ -43,7 +43,7 @@
     "sucrase": "^3.35.0"
   },
   "devDependencies": {
-    "@playwright/test": "1.61.1",
+    "@playwright/test": "1.65.2",
     "@preact/preset-vite": "^2.9.0",
     "axe-core": "4.14.1",
     "oxlint": "1.96.0",
