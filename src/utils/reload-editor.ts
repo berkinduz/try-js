@@ -16,7 +16,10 @@ export async function reloadEditor(button: HTMLButtonElement): Promise<void> {
         if (url.origin === window.location.origin && url.pathname.startsWith("/assets/")) assets.add(url.href);
       }
       // Some WebKit versions carry a failed module response across a normal reload.
-      await Promise.allSettled([...assets].map((asset) => fetch(asset, { cache: "reload", signal })));
+      await Promise.allSettled([...assets].map(async (asset) => {
+        const response = await fetch(asset, { cache: "reload", signal });
+        if (response.ok) await response.arrayBuffer();
+      }));
     }
   } catch {
     // The navigation remains available when the cache refresh cannot finish.
