@@ -3,6 +3,7 @@ import { SANDBOX_BOOTSTRAP_MODULE } from "./sandbox-bootstrap";
 import { transpile } from "./transpiler";
 import { prepareExecution, moduleLoader } from "./execution-source";
 import type { ExecutionError } from "./execution-source";
+import { readExecutionMessage } from "./execution-messages";
 import type { SourceLocation, SourceSnapshot } from "./source-location";
 import { sourceLocation } from "./source-location";
 import { playgroundVersion } from "../state/editor";
@@ -114,20 +115,16 @@ function cleanup() {
 }
 
 function handleMessage(event: MessageEvent) {
-  const data = event.data;
-  if (!data || data.source !== "jspark") return;
-  if (!currentIframe?.contentWindow || event.source !== currentIframe.contentWindow) {
-    return;
-  }
+  const data = readExecutionMessage(event, currentIframe?.contentWindow);
+  if (!data) return;
 
   if (data.type === "console") {
     if (clearOnNextOutput) {
       clearConsole();
       clearOnNextOutput = false;
     }
-    const args = data.args || [];
-    const error = args.find((arg: { type: string }) => arg.type === "error");
-    addConsoleEntry(data.method, args, error ? errorLocation(error) : undefined);
+    const error = data.args.find((arg) => arg.type === "error");
+    addConsoleEntry(data.method, data.args, error ? errorLocation(error) : undefined);
   } else if (data.type === "result") {
     if (clearOnNextOutput) {
       clearConsole();
@@ -143,13 +140,15 @@ function handleMessage(event: MessageEvent) {
     const location = errorLocation(data);
     const stack = typeof data.stack === "string" && !/__jspark|postMessage|about:srcdoc|tryjs-run-|blob:/.test(data.stack)
       ? data.stack : undefined;
-    addErrorEntry(data.errorType || "error", data.message, stack, location?.line, location?.column, location);
+    let message = data.message;
+    if (!location && !data.errorName && !data.filename && message === "Script error.") {
+      message += " Error details are unavailable in this browser.";
+    } else if (!location && /(?:^|\n)eval code@(?:\n|$)/.test(data.stack ?? "")) {
+      message += " Source location is unavailable in this browser.";
+    }
+    addErrorEntry(data.errorType, message, stack, location?.line, location?.column, location);
   } else if (data.type === "ready") {
-    if (
-      pendingCode !== null &&
-      currentIframe?.contentWindow &&
-      event.source === currentIframe.contentWindow
-    ) {
+    if (pendingCode !== null && currentIframe?.contentWindow) {
       currentIframe.contentWindow.postMessage(
         { source: "jspark", type: "run", code: pendingCode },
         "*"
@@ -173,9 +172,7 @@ function handleMessage(event: MessageEvent) {
       clearTimeout(timeoutId);
       timeoutId = null;
     }
-    if (typeof data.executionTime === "number") {
-      executionTime.value = data.executionTime;
-    }
+    executionTime.value = data.executionTime;
     const completedRun = activeRun;
     const runtimeSucceeded = !executionHadError;
     activeRun = null;

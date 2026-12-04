@@ -177,7 +177,7 @@ export const SANDBOX_BOOTSTRAP = `
   });
 
   window.addEventListener("message", function(e) {
-    if (!e.data || e.data.source !== "jspark" || e.data.type !== "run") return;
+    if (e.source !== parent || !e.data || e.data.source !== "jspark" || e.data.type !== "run" || typeof e.data.code !== "string") return;
     var code = e.data.code;
     try {
       eval(code);
@@ -189,8 +189,9 @@ export const SANDBOX_BOOTSTRAP = `
         errorName: err && err.name,
         message: err && err.message || String(err),
         stack: err && err.stack,
-        lineno: err && err.lineno,
-        colno: err && err.colno
+        filename: err && err.sourceURL,
+        lineno: err && (err.lineno || err.line),
+        colno: err && (err.colno || err.column)
       }, "*");
     }
     var execTime = (typeof __endTime !== "undefined" && typeof __startTime !== "undefined") ? (__endTime - __startTime) : 0;
