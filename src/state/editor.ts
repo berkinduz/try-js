@@ -10,7 +10,7 @@ import { clearGalleryExample } from "../utils/example-context";
 import type { SavedPlayground } from "../utils/library";
 import {
   attachSavedPlayground, defaultPlayground, draftForRecovery, modeForPath,
-  planPlaygroundReplacement, planSharedReplacement, workspaceOnSurface,
+  planPlaygroundReplacement, planSharedReplacement, workspaceOnSurface, type SavedWorkspace,
 } from "./editor-document";
 import { createEditorPersistence } from "./editor-persistence";
 
@@ -20,12 +20,24 @@ export type WebTab = "html" | "css" | "js";
 const path = window.location.pathname.replace(/\/+$/, "");
 const isEmbed = path === "/embed";
 const persistence = createEditorPersistence(isEmbed);
-const sharedState = decodeFromHash(window.location.hash);
+const incoming = decodeFromHash(window.location.hash);
 const routeMode = modeForPath(path);
 const storedLanguage = persistence.readLanguage();
-const initial = persistence.loadWorkspace(routeMode === "js" ? storedLanguage : routeMode, sharedState);
-const savedWorkspace = signal(initial.workspace);
+const initial = persistence.loadWorkspace(routeMode === "js" ? storedLanguage : routeMode);
 export const previousPlayground = signal(persistence.readRecovery());
+const startupShare = incoming && !isEmbed ? planStartupShare(incoming, initial.workspace) : null;
+const initialDocument = startupShare?.document ?? incoming;
+const savedWorkspace = signal(startupShare?.releasedWorkspace ? null : initial.workspace);
+
+function planStartupShare(next: PlaygroundState, workspace: SavedWorkspace | null) {
+  const surface = playgroundSurface(next);
+  const replaced = workspaceOnSurface(workspace, surface);
+  const previous = replaced?.working ?? persistence.readScratch(surface, false);
+  if (!prepareReplacement(draftForRecovery(previous, next), replaced)) {
+    return { document: previous, releasedWorkspace: false, blocked: true };
+  }
+  return { document: next, releasedWorkspace: replaced !== null, blocked: false };
+}
 
 function getStoredCode(lang: Language): string {
   return workspaceOnSurface(savedWorkspace.value, lang)?.working.code ?? persistence.readScratch(lang).code;
@@ -38,18 +50,18 @@ const getStoredSyntaxTheme = (): SyntaxThemeId => {
   return "one-dark";
 };
 
-export const language = signal<Language>(sharedState?.language ?? storedLanguage);
+export const language = signal<Language>(initialDocument?.language ?? storedLanguage);
 export const code = signal<string>(
-  sharedState && (sharedState.mode === "js" || !sharedState.mode)
-    ? sharedState.code
+  initialDocument && (initialDocument.mode === "js" || !initialDocument.mode)
+    ? initialDocument.code
     : getStoredCode(language.value),
 );
-export const draftStorageUnavailable = signal(!initial.persisted);
+export const draftStorageUnavailable = signal(!initial.persisted || startupShare?.blocked === true);
 export const syntaxTheme = signal<SyntaxThemeId>(getStoredSyntaxTheme());
 
 // Keep embed hashes so reload and back/forward can reopen the selected example.
-if (sharedState && !isEmbed) {
-  history.replaceState(null, "", playgroundPath(sharedState) + window.location.search);
+if (initialDocument && !isEmbed) {
+  history.replaceState(null, "", playgroundPath(initialDocument) + window.location.search);
 }
 
 /** Site UI theme (light/dark) derived from syntax theme so they stay in sync. */
@@ -88,18 +100,18 @@ document.documentElement.setAttribute(
   getUiModeForSyntax(syntaxTheme.value)
 );
 
-export const mode = signal<AppMode>(sharedState ? sharedState.mode ?? "js" : routeMode);
+export const mode = signal<AppMode>(initialDocument ? initialDocument.mode ?? "js" : routeMode);
 // A remembered TypeScript tab does not make a Web or React document need diagnostics.
 if (mode.value === "js" && language.value === "typescript") preloadTypeScript();
 
-const working = initial.workspace?.working;
-const webDraft = sharedState?.mode === "web" ? sharedState : working?.mode === "web" ? working : persistence.readScratch("web");
+const working = savedWorkspace.peek()?.working;
+const webDraft = initialDocument?.mode === "web" ? initialDocument : working?.mode === "web" ? working : persistence.readScratch("web");
 export const webHtml = signal(webDraft.html);
 export const webCss = signal(webDraft.css);
 export const webJs = signal(webDraft.webJs);
 export const webActiveTab = signal<WebTab>("html");
 
-const reactDraft = sharedState?.mode === "react" ? sharedState : working?.mode === "react" ? working : persistence.readScratch("react");
+const reactDraft = initialDocument?.mode === "react" ? initialDocument : working?.mode === "react" ? working : persistence.readScratch("react");
 export const reactCode = signal(reactDraft.code);
 export const reactCss = signal(reactDraft.css);
 export const reactActiveTab = signal<"jsx" | "css">("jsx");
@@ -248,11 +260,21 @@ export function closeNamedPlayground(): void {
   saveDraft();
 }
 
-function rememberPreviousDraft(recovery: PlaygroundState | null): boolean {
-  if (!recovery) return true;
-  const saved = persistence.writeRecovery(recovery);
-  previousPlayground.value = recovery;
-  return saved;
+function prepareReplacement(recovery: PlaygroundState | null, workspace: SavedWorkspace | null): boolean {
+  // Identical incoming code still needs a durable copy if the named record is dirty.
+  const dirtyWorkingCopy = workspace && !samePlayground(workspace.working, workspace.saved.state) ? workspace.working : null;
+  const backup = recovery ?? dirtyWorkingCopy;
+  if (backup) {
+    if (!persistence.writeRecovery(backup)) return false;
+    previousPlayground.value = backup;
+  }
+  return !workspace || persistence.clearWorkspaceBeforeReplacement(workspace);
+}
+
+function canReplaceDraft(recovery: PlaygroundState | null, releasesWorkspace: boolean): boolean {
+  if (saveDraft() && prepareReplacement(recovery, releasesWorkspace ? savedWorkspace.peek() : null)) return true;
+  draftStorageUnavailable.value = true;
+  return false;
 }
 
 function applyEmbeddedPlayground(next: PlaygroundState): void {
@@ -268,8 +290,9 @@ export function applyPlayground(value: PlaygroundState, allowLargeRecovery = fal
     applyEmbeddedPlayground(plan.next);
     return;
   }
-  const recoverable = rememberPreviousDraft(plan.recovery);
-  const flushed = saveDraft();
+  if (!canReplaceDraft(plan.recovery, plan.releasesWorkspace)) {
+    throw new Error("Autosave is unavailable. Download your current playground before opening another one.");
+  }
   batch(() => {
     if (plan.releasesWorkspace) releaseSavedWorkspace();
     setPlaygroundState(plan.next);
@@ -277,7 +300,7 @@ export function applyPlayground(value: PlaygroundState, allowLargeRecovery = fal
     history.pushState(null, "", playgroundPath(plan.next));
     ++playgroundVersion.value;
   });
-  if (!saveDraft() || !flushed || !recoverable) draftStorageUnavailable.value = true;
+  saveDraft();
 }
 
 /** Start from this mode's original defaults, keeping all named saves and the previous draft. */
@@ -292,12 +315,6 @@ export function restorePreviousDraft(): void {
   applyPlayground(previous, true);
 }
 
-// Opening a shared link keeps a recovery copy of the existing draft, before autosave runs.
-if (sharedState && !isEmbed) {
-  const previous = initial.sharedRecovery ?? persistence.readScratch(playgroundSurface(sharedState), false);
-  if (!rememberPreviousDraft(draftForRecovery(previous, sharedState))) draftStorageUnavailable.value = true;
-}
-
 /** Consume the new hash once, including browsers that emit both popstate and hashchange. */
 function openSharedPlayground(): boolean {
   const next = decodeFromHash(window.location.hash);
@@ -307,9 +324,12 @@ function openSharedPlayground(): boolean {
     return true;
   }
 
-  const plan = planSharedReplacement(next, capturePlayground(), savedWorkspace.peek(), persistence.readScratch);
-  const flushed = saveDraft();
-  const recoverable = rememberPreviousDraft(plan.recovery);
+  const current = capturePlayground();
+  const plan = planSharedReplacement(next, current, savedWorkspace.peek(), persistence.readScratch);
+  if (!canReplaceDraft(plan.recovery, plan.releasesWorkspace)) {
+    history.replaceState(history.state, "", playgroundPath(current) + window.location.search);
+    return true;
+  }
   batch(() => {
     if (plan.releasesWorkspace) releaseSavedWorkspace();
     setPlaygroundState(next);
@@ -317,7 +337,7 @@ function openSharedPlayground(): boolean {
     history.replaceState(history.state, "", playgroundPath(next) + window.location.search);
     ++playgroundVersion.value;
   });
-  if (!saveDraft() || !flushed || !recoverable) draftStorageUnavailable.value = true;
+  saveDraft();
   return true;
 }
 

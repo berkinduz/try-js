@@ -12,15 +12,19 @@ import * as themes from "../../src/data/themes.ts";
 /** Run the real state module with only browser APIs and unrelated visual services substituted. */
 export function editorState(
   hash = "", pathname = "/", initial: [string, string][] = [], sessionInitial: [string, string][] = [],
-  beforeSessionWrite?: (key: string) => void,
+  beforeSessionWrite?: (key: string, value: string) => void,
+  beforeLocalWrite?: (key: string, value: string) => void,
 ) {
   const values = new Map(initial);
   const sessions = new Map(sessionInitial);
   const sessionStorage = {
     getItem: (key: string) => sessions.get(key) ?? null,
-    setItem(key: string, value: string) { beforeSessionWrite?.(key); sessions.set(key, value); },
+    setItem(key: string, value: string) { beforeSessionWrite?.(key, value); sessions.set(key, value); },
   };
-  const storage = { getItem: (key: string) => values.get(key) ?? null, setItem: (key: string, value: string) => { values.set(key, value); } };
+  const storage = {
+    getItem: (key: string) => values.get(key) ?? null,
+    setItem(key: string, value: string) { beforeLocalWrite?.(key, value); values.set(key, value); },
+  };
   const location = { hash, pathname, search: "" };
   const listeners = new Map<string, ((event?: unknown) => void)[]>();
   const modules: Record<string, unknown> = {

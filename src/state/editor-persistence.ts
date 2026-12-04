@@ -12,11 +12,10 @@ const SURFACES: readonly PlaygroundSurface[] = ["javascript", "typescript", "web
 
 interface LoadedWorkspace {
   workspace: SavedWorkspace | null;
-  sharedRecovery: PlaygroundState | null;
   persisted: boolean;
 }
 
-const emptyWorkspace: LoadedWorkspace = { workspace: null, sharedRecovery: null, persisted: true };
+const emptyWorkspace: LoadedWorkspace = { workspace: null, persisted: true };
 
 export function createEditorPersistence(embedded: boolean) {
   let persistedWorkspace: SavedWorkspace | null | undefined;
@@ -75,14 +74,14 @@ export function createEditorPersistence(embedded: boolean) {
     return pendingWorkspace === undefined || writeWorkspace(pendingWorkspace);
   }
 
-  function restoreWorkspace(workspace: SavedWorkspace, shared: PlaygroundState | null): LoadedWorkspace {
-    if (shared && playgroundSurface(shared) === playgroundSurface(workspace.working)) {
-      return { workspace: null, sharedRecovery: workspace.working, persisted: writeWorkspace(null) };
-    }
-    return { workspace, sharedRecovery: null, persisted: !retireLegacy || writeWorkspace(workspace) };
+  function clearWorkspaceBeforeReplacement(workspace: SavedWorkspace): boolean {
+    if (writeWorkspace(null)) return true;
+    // A failed removal must never leave a pending tombstone for scratch autosave to retry.
+    writeWorkspace(workspace);
+    return false;
   }
 
-  function loadLegacyWorkspace(surface: PlaygroundSurface, shared: PlaygroundState | null): LoadedWorkspace {
+  function loadLegacyWorkspace(surface: PlaygroundSurface): LoadedWorkspace {
     const legacy = JSON.parse(readSession(LEGACY_ACTIVE_KEY) ?? "null")?.[surface];
     if (!legacy) return emptyWorkspace;
     const entry = readLibrary(window.localStorage).find(item => item.id === legacy.id && playgroundSurface(item.state) === surface);
@@ -91,21 +90,21 @@ export function createEditorPersistence(embedded: boolean) {
     // Commit the replacement before retiring legacy metadata so an immediate reload can recover either format.
     retireLegacy = true;
     const workspace = { saved: { ...entry, updatedAt: legacy.updatedAt }, working: readScratch(surface), returnSurface: surface };
-    return restoreWorkspace(workspace, shared);
+    return { workspace, persisted: writeWorkspace(workspace) };
   }
 
-  function loadWorkspace(surface: PlaygroundSurface, shared: PlaygroundState | null): LoadedWorkspace {
+  function loadWorkspace(surface: PlaygroundSurface): LoadedWorkspace {
     if (embedded) return emptyWorkspace;
     try {
       const record = readSession(SAVED_WORKSPACE_KEY);
-      if (record === null) return loadLegacyWorkspace(surface, shared);
+      if (record === null) return loadLegacyWorkspace(surface);
       const raw = JSON.parse(record);
       const saved = parseSavedPlayground(raw?.saved);
       const working = parsePlayground(raw?.working, Infinity);
       if (!saved || !working || playgroundSurface(saved.state) !== playgroundSurface(working) || !SURFACES.includes(raw.returnSurface)) {
         return emptyWorkspace;
       }
-      return restoreWorkspace({ saved, working, returnSurface: raw.returnSurface }, shared);
+      return { workspace: { saved, working, returnSurface: raw.returnSurface }, persisted: true };
     } catch {
       // Invalid tab metadata does not affect normal scratch drafts or named saves.
       return emptyWorkspace;
@@ -120,12 +119,21 @@ export function createEditorPersistence(embedded: boolean) {
 
   function writeRecovery(state: PlaygroundState): boolean {
     if (embedded) return true;
-    return writeLocal(PREVIOUS_PLAYGROUND_KEY, JSON.stringify(state));
+    // The current document is released only after recovery survives a reload.
+    try {
+      window.localStorage.setItem(PREVIOUS_PLAYGROUND_KEY, JSON.stringify(state));
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   function readLanguage(): Language {
     return !embedded && readLocal("jspark:language") === "typescript" ? "typescript" : "javascript";
   }
 
-  return { loadWorkspace, readScratch, writeScratch, writeWorkspace, retryWorkspace, readRecovery, writeRecovery, readLanguage };
+  return {
+    loadWorkspace, readScratch, writeScratch, writeWorkspace, clearWorkspaceBeforeReplacement,
+    retryWorkspace, readRecovery, writeRecovery, readLanguage,
+  };
 }

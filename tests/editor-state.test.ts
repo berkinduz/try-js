@@ -12,6 +12,96 @@ function savedEntry(id: string, surface: "javascript" | "typescript" | "react" =
     : { mode: "js" as const, language: surface, code: "" } };
 }
 
+const pendingNamed = { mode: "js", language: "javascript", code: "// unsaved named edits" } as const;
+const incomingShare = { mode: "js", language: "javascript", code: "// incoming share" } as const;
+const namedState: [string, string][] = [["tryjs:saved-workspace:v1", JSON.stringify({
+  saved: savedEntry("protected-named"), working: pendingNamed, returnSurface: "javascript",
+})]];
+
+function blockRecovery(key: string) {
+  if (key === "jspark:previous-playground:v1") throw new Error("Recovery quota exceeded");
+}
+
+test("a same-tab share cannot release named edits when their recovery write fails", () => {
+  const state = editorState("", "/", [], namedState, undefined, blockRecovery);
+  state.navigate(sharing.encodeToHash(incomingShare));
+
+  assert.equal(state.editor.code.value, pendingNamed.code);
+  assert.equal(state.editor.openedSavedPlayground.value?.id, "protected-named");
+  assert.equal(state.editor.draftStorageUnavailable.value, true);
+  assert.equal(state.editor.playgroundVersion.value, 0);
+  const reloaded = editorState("", "/", [...state.values], [...state.sessions]);
+  assert.equal(reloaded.editor.code.value, pendingNamed.code);
+});
+
+test("a startup share cannot release named edits when their recovery write fails", () => {
+  const state = editorState(sharing.encodeToHash(incomingShare), "/", [], namedState, undefined, blockRecovery);
+  assert.equal(state.editor.code.value, pendingNamed.code);
+  assert.equal(state.editor.openedSavedPlayground.value?.id, "protected-named");
+  assert.equal(state.editor.draftStorageUnavailable.value, true);
+  assert.equal(editorState("", "/", [...state.values], [...state.sessions]).editor.code.value, pendingNamed.code);
+});
+
+test("identical shared code still protects unsaved named edits before releasing their identity", () => {
+  const hash = sharing.encodeToHash(pendingNamed);
+  for (const initial of [true, false]) {
+    const state = editorState(initial ? hash : "", "/", [], namedState, undefined, (key) => {
+      blockRecovery(key);
+      if (key === "jspark:code:javascript") throw new Error("Scratch quota exceeded");
+    });
+    if (!initial) state.navigate(hash);
+
+    const reloaded = editorState("", "/", [...state.values], [...state.sessions]);
+    assert.equal(reloaded.editor.code.value, pendingNamed.code);
+    assert.equal(reloaded.editor.openedSavedPlayground.value?.id, "protected-named");
+  }
+});
+
+test("startup and same-tab shares protect scratch drafts when recovery storage is full", () => {
+  for (const initial of [true, false]) {
+    const hash = sharing.encodeToHash(incomingShare);
+    const scratch = "// existing scratch";
+    const state = editorState(initial ? hash : "", "/", [["jspark:code:javascript", scratch]], [], undefined, blockRecovery);
+    if (!initial) state.navigate(hash);
+
+    assert.equal(state.editor.code.value, scratch);
+    assert.equal(state.editor.draftStorageUnavailable.value, true);
+    assert.equal(state.values.get("jspark:code:javascript"), scratch);
+  }
+});
+
+test("a shared replacement keeps the named workspace when its durable clear fails", () => {
+  for (const initial of [true, false]) {
+    const hash = sharing.encodeToHash(incomingShare);
+    let blocked = true;
+    const state = editorState(initial ? hash : "", "/", [], namedState, (_key, value) => {
+      if (blocked && value === "null") throw new Error("Workspace clear failed");
+    });
+    if (!initial) state.navigate(hash);
+
+    assert.equal(state.editor.code.value, pendingNamed.code);
+    assert.equal(state.editor.draftStorageUnavailable.value, true);
+    assert.equal(state.editor.openedSavedPlayground.value?.id, "protected-named");
+    blocked = false;
+    assert.equal(state.editor.saveDraft(), true);
+    assert.equal(editorState("", "/", [...state.values], [...state.sessions]).editor.code.value, pendingNamed.code);
+
+    state.navigate(hash);
+    assert.equal(state.editor.code.value, incomingShare.code);
+    assert.equal(state.editor.openedSavedPlayground.value, null);
+    assert.equal(state.editor.playgroundVersion.value, 1);
+    assert.equal(state.sessions.get("tryjs:saved-workspace:v1"), "null");
+  }
+});
+
+test("applying a replacement cannot release named edits after recovery fails to persist", () => {
+  const state = editorState("", "/", [], namedState, undefined, blockRecovery);
+  assert.throws(() => state.editor.applyPlayground(incomingShare), /Autosave is unavailable/);
+  assert.equal(state.editor.code.value, pendingNamed.code);
+  assert.equal(state.editor.openedSavedPlayground.value?.id, "protected-named");
+  assert.equal(state.editor.draftStorageUnavailable.value, true);
+});
+
 test("switching language after opening a shared link preserves edits and the other language draft", () => {
   const hash = sharing.encodeToHash({ code: 'console.log("shared")', language: "javascript" });
   const { editor, values } = editorState(hash, "/", [["jspark:code:typescript", "const saved: number = 123;"]]);
@@ -334,19 +424,22 @@ test("a blocked legacy migration keeps the old record until the new snapshot can
   assert.equal(reloaded.editor.code.value, "// legacy working code");
 });
 
-test("scratch autosave retries a blocked workspace clear after opening a share", () => {
+test("when session writes are blocked, autosave retains the named draft and a share can be retried", () => {
   const entry = savedEntry("blocked-clear");
   const hash = sharing.encodeToHash({ code: "// incoming link", language: "javascript" });
   let blocked = true;
   const state = editorState(hash, "/", [], [["tryjs:saved-workspace:v1", JSON.stringify({
     saved: entry, working: { mode: "js", language: "javascript", code: "// edited named copy" }, returnSurface: "javascript",
   })]], () => { if (blocked) throw new Error("Session write blocked"); });
-  assert.equal(state.editor.activeSavedPlayground.value, null);
+  assert.equal(state.editor.activeSavedPlayground.value?.id, "blocked-clear");
+  assert.equal(state.editor.code.value, "// edited named copy");
   assert.equal(state.editor.saveDraft(), false);
   assert.equal(state.editor.previousPlayground.value.code, "// edited named copy");
 
   blocked = false;
   assert.equal(state.editor.saveDraft(), true);
+  state.navigate(hash);
+  assert.equal(state.editor.activeSavedPlayground.value, null);
   assert.equal(state.sessions.get("tryjs:saved-workspace:v1"), "null");
   assert.equal(state.values.get("jspark:code:javascript"), "// incoming link");
 });
