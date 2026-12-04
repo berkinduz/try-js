@@ -1,169 +1,171 @@
-# TryJS
-
-Open a tab. Write or paste some code. See the result.
-
-A free, open-source playground for **JavaScript, TypeScript, HTML/CSS and React**. Paste code, change it, see the result. No signup or setup.
-
-**[Open TryJS](https://tryjs.app/)** · [Explore examples](https://tryjs.app/snippets) · [Explore features](https://tryjs.app/features)
-
-<a href="https://tryjs.app/features#use-cases"><img src="docs/images/workflow-demo.gif" alt="Recording of the real TryJS editor: change a JavaScript input, update React state and share a small failing example" width="800"></a>
-
-[Quick start](#getting-started) · [Try the live demos](https://tryjs.app/features#use-cases) · [Run locally](#local-development)
-
-## Getting started
-
-1. [Open the playground](https://tryjs.app/) and write or paste JavaScript.
-2. Pause to let it run, or press **Cmd/Ctrl+Enter** to run immediately.
-3. Inspect the output, change something, and see what happens.
-
-Choose the workspace that fits the question:
-
-| Workspace | What you can try |
-| --- | --- |
-| [JavaScript / TypeScript](https://tryjs.app/) | Run snippets, inspect the console and try browser-ready npm packages. |
-| [Web](https://tryjs.app/web) | Edit HTML, CSS and JavaScript together with a live preview. |
-| [React](https://tryjs.app/react) | Try JSX, hooks and CSS with a live React 19 preview. |
-
-[Browse examples](https://tryjs.app/snippets) for JavaScript, TypeScript, React, Vue and Web APIs. Edit one right on the page, or open **Examples** in the editor.
-
-## What can you use TryJS for?
-
-- **Paste → check.** Try AI-generated code, change an input and inspect the answer.
-- **Click → tweak.** Play with React state and watch the preview respond.
-- **Break → share.** Turn a bug into a tiny example. Copy a link so someone else can try it.
-
-[Your turn: try the live demos →](https://tryjs.app/features#use-cases)
-
-<details>
-<summary>Editor tools, sharing, saves and shortcuts</summary>
-
-## Follow the result
-
-- **Inspect values.** Bare JS/TS expressions show their result without `console.log`. Expand objects, arrays, Maps and Sets, or use `console.table` to compare rows.
-- **Keep useful output.** Logs, warnings, errors and timers appear in the console. **Copy** on a row copies its captured output as plain text, including in Web and React consoles.
-- **Go from an error to the code.** Click a JS/TS error's line and column to reveal its source. On mobile, this also opens the editor tab. Locations are offered when they can be mapped reliably to the current code; editing makes old locations inactive until the next run.
-
-### Try an npm package
-
-Use normal imports for browser-compatible packages. Versioned and scoped packages are supported, as are literal dynamic imports such as `import("dayjs")`.
-
-Switch to **TS** and try this, or [open the example](https://tryjs.app/#v=2&code=JYWwDg9gTgLgBAbzgLzgXzgMyhEcBEyEAJgAIAsAdAIyUAM%2BA3AFDMDGEAdgM7wByEGAFM4AXhSUIAIwBWQtjAAUCZnDgwIYYGwBcE3lGCcA5ooCUAGlVwQRgK7Due5JU52QUoVHOVI3YDDAAG5C5lZoZizMMACeYCICwmISRpheADyx8RCYcIlCAHwsHDzwnIJCevnJ%2Bb4AhlDcoUgaWroEAAo4tk3c%2BBY29o561AAc6JGsJdwQADZClLMQpuXCkUA&lang=ts):
-
-```ts
-import { z } from "zod@4.1.0";
-
-const Note = z.object({
-  topic: z.string(),
-  minutes: z.number().positive(),
-});
-
-type Note = z.infer<typeof Note>;
-const note: Note = Note.parse({ topic: "Promises", minutes: 18 });
-
-console.log(note);
-```
-
-The console shows `{ topic: "Promises", minutes: 18 }`. TypeScript adds type-aware completions, hover information and diagnostics in a local worker, using official JavaScript/DOM declarations and available npm package types.
-
-## Sketch a browser interface
-
-Open **Web** for HTML/CSS/JS, or choose **React** for JSX and CSS. The preview updates as you edit; open its console drawer to inspect logs and errors.
-
-In React, export your component as the default export. Imports use a shared React 19 runtime, including dependencies that use React.
-
-## Make the editor comfortable
-
-- **Format when you choose.** Use **Format** above any editor, or **Shift+Alt+F** (**⇧⌥F** on Mac), for JS, TS, HTML, CSS or JSX. It formats the active tab, works with Vim enabled, and can be reversed with one Undo. Prettier and the needed parsers load on the first request; formatting runs in your browser and does not save a named playground.
-- **Use familiar keys.** Open **Settings** to enable Vim or turn off automatic suggestions. Press **Ctrl+Space** to open suggestions and **Tab** to accept one. **Enter** starts a new line.
-- **Arrange your space.** Use **Settings** to choose a syntax theme, editor font, cursor shape and blink preference. Drag the divider to resize the panes. Preferences stay in this browser. Small screens use **Editor / Console** or **Editor / Preview** tabs.
-- **Control execution.** JavaScript and TypeScript run automatically by default. Press **Cmd/Ctrl+Enter** to run immediately, or switch off **Run automatically** in **Settings** to bring back the Run button.
-
-## Share a working example
-
-Open **Share** above the editor:
-
-| Action | What it gives you |
-| --- | --- |
-| **Copy link** | A snapshot of the current JS, TS, Web or React playground, including CSS and empty tabs. Anyone with the full link can open its code. Copy a new link after making changes. |
-| **Copy embed code** | An iframe using the dedicated `/embed` view, with the editor and output visible and site navigation removed. Useful for a runnable example in a post or documentation. |
-| **Copy code** — JS/TS | The current script as plain text. |
-| **Download playground (.json)** | A portable TryJS file you can import later or share as a file. |
-| **Export as image** — JS/TS | A PNG of your code or selection, with syntax themes, window frames, padding and backgrounds. Download it or copy it to the clipboard. |
-
-## Come back to an idea
-
-Saving is optional. Normal drafts are remembered in this browser by language and mode, so you can keep trying code without naming anything.
-
-1. Open **My playgrounds → Save current code…** when you want a named save.
-2. Open it later from **My playgrounds**. Its name and save status appear above the editor; **Save changes** appears when you edit it. **Cmd/Ctrl+S** saves the open record, or asks for a name when working on a normal draft.
-3. Use **Close playground** to return to the normal code you had before opening saved work, including after a refresh or opening other saves.
+<h1 align="center">
+  <img src="public/favicon.svg" alt="" width="44" height="44"><br>
+  TryJS
+</h1>
 
 <p align="center">
-  <img src="docs/images/my-playgrounds.jpg" alt="My playgrounds panel with named JavaScript, TypeScript and React saves, row actions, and JSON import and export" width="435">
+  Run JavaScript, TypeScript, HTML/CSS and React in your browser.<br>
+  Free and open source. No signup.
 </p>
 
-Pending edits to a named playground stay separate from normal drafts and survive refreshes in the same tab. Before leaving edited saved work, choose to save, leave without saving, or keep editing.
+<p align="center">
+  <strong><a href="https://tryjs.app/">Open TryJS</a></strong> ·
+  <a href="https://tryjs.app/snippets">Examples</a> ·
+  <a href="https://tryjs.app/features">Features</a>
+</p>
 
-The library supports rename, duplicate, delete with **Undo**, JSON import and download of all saves. Imports add copies rather than overwrite existing records; conflicting changes from another tab offer **Save a copy…**.
+<p align="center">
+  <a href="https://tryjs.app/"><picture>
+    <source media="(prefers-color-scheme: dark) and (prefers-reduced-motion: no-preference)" srcset="docs/images/hero-demo-dark.gif">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-dark.webp">
+    <img src="docs/images/hero-light.webp" alt="JavaScript in TryJS with an object, number and string in the console" width="960">
+  </picture></a>
+</p>
 
-**Saves stay in this browser and are not synced between devices.** Clearing site data removes them. Download a JSON backup for work you want to keep separately.
+## Why TryJS
 
-## What to expect
+- **See results as you edit.** Code runs automatically and updates the console or preview.
+- **Import npm packages by name.** Use standard imports for browser-compatible packages.
+- **Share a working example.** Send one link or embed an editable playground.
 
-- **Execution and editing happen locally.** TryJS runs code in sandboxed browser iframes. TypeScript/JSX transpilation, type checking and formatting also run in the browser.
-- **Some features need the network.** npm modules load through [esm.sh](https://esm.sh/); available package declarations come from jsDelivr. Some editor tools load on demand. Imported libraries and code you run can make their own network requests.
-- **The workspace is for small browser experiments.** It provides a JS/TS snippet, an HTML/CSS/JS set, or a JSX component with CSS. There is no Node.js runtime, terminal or local multi-file project. Packages must work in a browser.
+## Four playgrounds
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-dark.webp">
+        <img src="docs/images/hero-light.webp" alt="JavaScript editor and console with colored values" width="480">
+      </picture><br>
+      <strong><a href="https://tryjs.app/">JavaScript</a></strong><br>
+      Run a snippet and inspect the result in the console.
+    </td>
+    <td width="50%" valign="top">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/images/typescript-dark.webp">
+        <img src="docs/images/typescript-light.webp" alt="TypeScript editor showing a type error and a hover tooltip" width="480">
+      </picture><br>
+      <strong><a href="https://tryjs.app/typescript">TypeScript</a></strong><br>
+      Run TypeScript with live type checks, completions and hover hints.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/images/web-dark.webp">
+        <img src="docs/images/web-light.webp" alt="Web playground with HTML, CSS and JavaScript tabs beside a live preview" width="480">
+      </picture><br>
+      <strong><a href="https://tryjs.app/web">Web</a></strong><br>
+      Edit HTML, CSS and JavaScript in separate tabs and see the page update.
+    </td>
+    <td width="50%" valign="top">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/images/react-dark.webp">
+        <img src="docs/images/react-light.webp" alt="React component code beside its rendered preview" width="480">
+      </picture><br>
+      <strong><a href="https://tryjs.app/react">React</a></strong><br>
+      Try JSX, hooks and CSS with an interactive React 19 preview.
+    </td>
+  </tr>
+</table>
+
+## Features
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <ul>
+        <li>Expandable console values and clickable JS/TS error locations</li>
+        <li>Live TypeScript checks, completions and hover hints</li>
+        <li>Browser-compatible npm imports, including pinned versions</li>
+        <li>Prettier formatting for the active tab (<kbd>⇧⌥F</kbd> on Mac)</li>
+        <li>Playground links, selection links, iframe embeds and PNG export</li>
+      </ul>
+    </td>
+    <td width="50%" valign="top">
+      <ul>
+        <li>My playgrounds with local saves and JSON import and export</li>
+        <li>Light and dark themes, syntax themes and editor settings</li>
+        <li>Optional Vim keybindings</li>
+        <li><a href="https://tryjs.app/snippets">62 runnable examples</a> with search and filters</li>
+      </ul>
+    </td>
+  </tr>
+</table>
+
+<p align="center">
+  <a href="https://tryjs.app/snippets"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/examples-dark.webp">
+    <img src="docs/images/examples-light.webp" alt="Examples modal with search and filters for runnable snippets" width="680">
+  </picture></a>
+</p>
+
+## Share and embed
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/share-dark.webp">
+  <img src="docs/images/share-light.webp" alt="Share menu with link, embed and image export actions" width="680">
+</picture>
+
+Use **Share** to copy a snapshot of your playground. Select code to copy a link with just that selection in the active tab. **Copy embed code** gives you an iframe with the editor and its output.
+
+```html
+<iframe
+  src="https://tryjs.app/embed#v=2&amp;code=MYewdgziA2CmB00QHMAUAmABAakwZgEoBuIA&amp;lang=js"
+  width="100%" height="400" title="TryJS code playground" loading="lazy"
+  sandbox="allow-scripts allow-same-origin allow-forms allow-downloads allow-popups allow-popups-to-escape-sandbox">
+</iframe>
+```
+
+## Privacy
+
+Your code runs in a browser sandbox, and this browser stores your drafts and saved playgrounds. TryJS loads npm modules and React from esm.sh, and fetches package metadata and available type declarations from jsDelivr. TryJS sends usage events to Umami and Vercel Analytics. Your code can make its own network requests, and share links contain the code they open.
 
 ## Keyboard shortcuts
 
-Use **Cmd** on macOS and **Ctrl** on Windows/Linux. Editor shortcuts apply while the editor is focused.
+| Action | macOS | Windows / Linux |
+| --- | --- | --- |
+| Run | ⌘ Enter | Ctrl + Enter |
+| Format | ⇧⌥F | Shift + Alt + F |
+| Copy code | ⌘⇧C | Ctrl + Shift + C |
+| Save | ⌘ S | Ctrl + S |
+| Clear console | ⌘ L | Ctrl + L |
 
-| Shortcut | Action |
-| --- | --- |
-| **Cmd/Ctrl+Enter** | Run JavaScript or TypeScript immediately |
-| **Shift+Alt+F** / **⇧⌥F** on Mac | Format the active editor tab |
-| **Cmd/Ctrl+S** | Save the open named playground, or name the current code |
-| **Cmd/Ctrl+L** | Clear the active console |
-| **Tab** | Accept the selected completion |
+## Run locally
 
-</details>
-
-## Local development
-
-Use **Node.js 24 LTS** (`.nvmrc`). From a clone of this repository:
+Use Node.js 24 to start the dev server.
 
 ```bash
 npm ci
 npm run dev
 ```
 
-Before submitting a change:
+Run `npm run check` in a separate terminal.
 
-```bash
-# Regression tests, TypeScript checks and production build
-npm run check
+## Tech stack
 
-# Dependency audit used by CI
-npm audit --audit-level=high
+TypeScript · Preact and Signals · CodeMirror 6 · Sucrase · Prettier · Vite
 
-# Serve the production build locally
-npm run preview
-```
-
-GitHub Actions runs the checks and audit on pushes and pull requests. Vercel also runs `npm run check` before deploying.
-
-Built with **Preact + Signals**, **CodeMirror 6**, **Sucrase**, **TypeScript**, **Prettier** and **Vite**.
+## Project structure
 
 ```text
-src/components/   Editor, consoles, previews, library and page UI
-src/sandbox/      Execution, transpilation, source maps and type services
-src/state/        Editor drafts, saved playgrounds and preferences
-src/utils/        Sharing, storage, formatting and exports
-src/data/         Runnable snippet definitions
-tests/            Regression tests
+src/components/  Editors, consoles, previews and page UI
+src/sandbox/     Browser execution and TypeScript tooling
+src/state/       Drafts, saved playgrounds and settings
+src/data/        Examples and page content
+scripts/         Build and documentation tools
+tests/           Unit and browser tests
 ```
 
-Bug reports and focused contributions are welcome. [Open an issue](https://github.com/berkinduz/try-js/issues) with the code, expected result and browser details; a small shared example helps reproduce it.
+## Contributing
+
+Include the expected result and browser details when you open a bug report. For a code change, run `npm run check` before opening a pull request.
+
+[Open an issue](https://github.com/berkinduz/try-js/issues)
+
+## Support
+
+[Buy Me a Coffee](https://buymeacoffee.com/berkinduz)
 
 ## License
 
