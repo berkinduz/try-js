@@ -110,6 +110,8 @@
 .editor-container {
   flex: 1;
   min-height: 0;
+  /* Scope CodeMirror popup stacking to the editor pane. */
+  isolation: isolate;
   overflow: hidden;
 }
 
