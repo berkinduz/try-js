@@ -35,7 +35,7 @@ export function Settings() {
 
   return <>
     <button ref={trigger} type="button" class="ui-button ui-button--quiet toolbar__settings" title="Settings"
-      aria-label="Settings" aria-haspopup="dialog" aria-expanded={open} aria-controls={id} popovertarget={id}>
+      aria-label="Settings" aria-haspopup="dialog" aria-expanded={open} popovertarget={id}>
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <circle cx="12" cy="12" r="3" />
         <path d="M9.7 4.8 10.5 2h3l.8 2.8 1.8 1 2.8-.7 1.5 2.6-2 2.2v2.2l2 2.2-1.5 2.6-2.8-.7-1.8 1-.8 2.8h-3l-.8-2.8-1.8-1-2.8.7-1.5-2.6 2-2.2V9.9l-2-2.2 1.5-2.6 2.8.7z" transform="translate(0 1)" />

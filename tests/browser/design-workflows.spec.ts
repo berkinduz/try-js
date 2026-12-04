@@ -125,10 +125,11 @@ test("Enter starts a new line while Tab explicitly accepts a code suggestion", a
   await code.fill("console.lo");
   await code.press("Control+Space");
   await expect(suggestions.getByText("log", { exact: true })).toBeVisible();
+  const lineCount = await lines.count();
   await page.waitForTimeout(100);
   await code.press("Tab");
-  await expect(lines).toHaveCount(1);
   await expect(lines.first()).toHaveText("console.log");
+  await expect(lines).toHaveCount(lineCount);
 });
 
 test("automatic completion offers relevant members and stays out of comments", async ({ page }) => {
