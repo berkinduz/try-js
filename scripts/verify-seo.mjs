@@ -80,6 +80,19 @@ for (const path of paths) {
     `${path}: correct title`,
   );
   const editorRoute = isEditorPath(path);
+  if (editorRoute && path !== "/embed") {
+    assert.ok(page.title.length <= 60, `${path}: title is at most 60 characters`);
+    assert.ok(
+      page.description.length >= 140 && page.description.length <= 160,
+      `${path}: description is 140–160 characters`,
+    );
+    assert.equal(page.title, `${page.heading} | TryJS`, `${path}: title matches primary heading`);
+    assert.equal(
+      html.match(/<h1\b[^>]*>(.*?)<\/h1>/)?.[1],
+      escapeText(page.heading),
+      `${path}: matching primary heading is prerendered`,
+    );
+  }
   const hasEditorPreload = tags(head, "link").some(
     (tag) =>
       attribute(tag, "rel") === "modulepreload" &&

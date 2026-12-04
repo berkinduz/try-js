@@ -23,28 +23,28 @@ export interface PageSeo {
 
 const PAGES = {
   [PLAYGROUND_PATHS.javascript]: {
-    title: "JavaScript Playground Online | TryJS",
+    title: "Online JavaScript Compiler & Playground | TryJS",
     description:
-      "Run JavaScript instantly in your browser. Try npm imports, format code, inspect console output and share runnable examples. No signup.",
-    heading: "JavaScript playground",
+      "Run JavaScript online with an interactive console. Try browser-compatible npm packages, format your code, and share runnable examples with no signup.",
+    heading: "Online JavaScript Compiler & Playground",
   },
   [PLAYGROUND_PATHS.typescript]: {
-    title: "TypeScript Playground with Type Checking | TryJS",
+    title: "TypeScript Playground Online — Type Checking & npm | TryJS",
     description:
-      "Run TypeScript in your browser with live type checking, completions and source-linked errors. Try npm packages, format code and share runnable examples.",
-    heading: "TypeScript playground",
+      "Run TypeScript online with live type checking and editor completions. Try npm packages, inspect console output, and share runnable code with no signup.",
+    heading: "TypeScript Playground Online — Type Checking & npm",
   },
   [PLAYGROUND_PATHS.web]: {
-    title: "HTML, CSS & JavaScript Playground | TryJS",
+    title: "HTML, CSS & JS Online Editor with Live Preview | TryJS",
     description:
-      "Try HTML, CSS and JavaScript together with a live browser preview and console. Format each tab, import npm packages and share your example. No setup.",
-    heading: "HTML, CSS and JavaScript playground",
+      "Edit HTML, CSS, and JavaScript online with a live preview and console. Try npm imports, experiment in separate tabs, and share your page with no signup.",
+    heading: "HTML, CSS & JS Online Editor with Live Preview",
   },
   [PLAYGROUND_PATHS.react]: {
-    title: "React Playground — JSX, Hooks & Live Preview | TryJS",
+    title: "React Playground — JSX Compiler & Live Preview | TryJS",
     description:
-      "Try React 19 components, JSX, hooks and CSS with a live preview. Import npm packages, format code and share a runnable example from your browser. No signup.",
-    heading: "React playground with JSX and live preview",
+      "Run React and JSX online with a live preview and console. Try hooks, CSS, and browser-compatible npm packages, then share a runnable example with no signup.",
+    heading: "React Playground — JSX Compiler & Live Preview",
   },
   "/features": {
     title: "TryJS Features — JavaScript, TypeScript, Web & React",
