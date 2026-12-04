@@ -1,0 +1,70 @@
+[
+  {
+    "theme": "dark",
+    "state": "JavaScript",
+    "activeIndicator": "rgb(240, 208, 0)"
+  },
+  {
+    "theme": "dark",
+    "state": "TypeScript",
+    "activeIndicator": "rgb(88, 166, 255)"
+  },
+  {
+    "theme": "dark",
+    "state": "Web",
+    "activeIndicator": "rgb(255, 123, 88)"
+  },
+  {
+    "theme": "dark",
+    "state": "React",
+    "activeIndicator": "rgb(97, 218, 251)"
+  },
+  {
+    "theme": "dark",
+    "state": "Settings opened with support footer",
+    "violations": 0,
+    "opensExistingSupportPage": true
+  },
+  {
+    "theme": "light",
+    "state": "JavaScript",
+    "activeIndicator": "rgb(112, 92, 0)"
+  },
+  {
+    "theme": "light",
+    "state": "TypeScript",
+    "activeIndicator": "rgb(7, 91, 185)"
+  },
+  {
+    "theme": "light",
+    "state": "Web",
+    "activeIndicator": "rgb(162, 47, 24)"
+  },
+  {
+    "theme": "light",
+    "state": "React",
+    "activeIndicator": "rgb(0, 97, 128)"
+  },
+  {
+    "theme": "light",
+    "state": "Settings opened with support footer",
+    "violations": 0,
+    "opensExistingSupportPage": true
+  },
+  {
+    "state": "Short settings popover",
+    "browser": "chromium",
+    "width": 375,
+    "height": 400,
+    "supportReachable": true,
+    "escapeReturnsFocus": true
+  },
+  {
+    "state": "Short settings popover",
+    "browser": "webkit",
+    "width": 375,
+    "height": 400,
+    "supportReachable": true,
+    "escapeReturnsFocus": true
+  }
+]

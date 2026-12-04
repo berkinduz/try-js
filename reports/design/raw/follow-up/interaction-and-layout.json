@@ -1,0 +1,368 @@
+{
+  "layout": [
+    {
+      "width": 375,
+      "height": 812,
+      "theme": "dark",
+      "path": "/",
+      "settingsInsideViewport": true,
+      "escapeRestoresFocus": true,
+      "viewport": 375,
+      "document": 375,
+      "rightEdge": 367
+    },
+    {
+      "width": 375,
+      "height": 812,
+      "theme": "dark",
+      "path": "/web",
+      "settingsInsideViewport": true,
+      "escapeRestoresFocus": true,
+      "viewport": 375,
+      "document": 375,
+      "rightEdge": 367
+    },
+    {
+      "width": 375,
+      "height": 812,
+      "theme": "dark",
+      "path": "/react",
+      "settingsInsideViewport": true,
+      "escapeRestoresFocus": true,
+      "viewport": 375,
+      "document": 375,
+      "rightEdge": 367
+    },
+    {
+      "width": 375,
+      "height": 812,
+      "theme": "light",
+      "path": "/",
+      "settingsInsideViewport": true,
+      "escapeRestoresFocus": true,
+      "viewport": 375,
+      "document": 375,
+      "rightEdge": 367
+    },
+    {
+      "width": 375,
+      "height": 812,
+      "theme": "light",
+      "path": "/web",
+      "settingsInsideViewport": true,
+      "escapeRestoresFocus": true,
+      "viewport": 375,
+      "document": 375,
+      "rightEdge": 367
+    },
+    {
+      "width": 375,
+      "height": 812,
+      "theme": "light",
+      "path": "/react",
+      "settingsInsideViewport": true,
+      "escapeRestoresFocus": true,
+      "viewport": 375,
+      "document": 375,
+      "rightEdge": 367
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "theme": "dark",
+      "path": "/",
+      "settingsInsideViewport": true,
+      "escapeRestoresFocus": true,
+      "viewport": 1024,
+      "document": 1024,
+      "rightEdge": 1004
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "theme": "dark",
+      "path": "/web",
+      "settingsInsideViewport": true,
+      "escapeRestoresFocus": true,
+      "viewport": 1024,
+      "document": 1024,
+      "rightEdge": 1004
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "theme": "dark",
+      "path": "/react",
+      "settingsInsideViewport": true,
+      "escapeRestoresFocus": true,
+      "viewport": 1024,
+      "document": 1024,
+      "rightEdge": 1004
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "theme": "light",
+      "path": "/",
+      "settingsInsideViewport": true,
+      "escapeRestoresFocus": true,
+      "viewport": 1024,
+      "document": 1024,
+      "rightEdge": 1004
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "theme": "light",
+      "path": "/web",
+      "settingsInsideViewport": true,
+      "escapeRestoresFocus": true,
+      "viewport": 1024,
+      "document": 1024,
+      "rightEdge": 1004
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "theme": "light",
+      "path": "/react",
+      "settingsInsideViewport": true,
+      "escapeRestoresFocus": true,
+      "viewport": 1024,
+      "document": 1024,
+      "rightEdge": 1004
+    },
+    {
+      "width": 1280,
+      "height": 800,
+      "theme": "dark",
+      "path": "/",
+      "settingsInsideViewport": true,
+      "escapeRestoresFocus": true,
+      "viewport": 1280,
+      "document": 1280,
+      "rightEdge": 1260
+    },
+    {
+      "width": 1280,
+      "height": 800,
+      "theme": "dark",
+      "path": "/web",
+      "settingsInsideViewport": true,
+      "escapeRestoresFocus": true,
+      "viewport": 1280,
+      "document": 1280,
+      "rightEdge": 1260
+    },
+    {
+      "width": 1280,
+      "height": 800,
+      "theme": "dark",
+      "path": "/react",
+      "settingsInsideViewport": true,
+      "escapeRestoresFocus": true,
+      "viewport": 1280,
+      "document": 1280,
+      "rightEdge": 1260
+    },
+    {
+      "width": 1280,
+      "height": 800,
+      "theme": "light",
+      "path": "/",
+      "settingsInsideViewport": true,
+      "escapeRestoresFocus": true,
+      "viewport": 1280,
+      "document": 1280,
+      "rightEdge": 1260
+    },
+    {
+      "width": 1280,
+      "height": 800,
+      "theme": "light",
+      "path": "/web",
+      "settingsInsideViewport": true,
+      "escapeRestoresFocus": true,
+      "viewport": 1280,
+      "document": 1280,
+      "rightEdge": 1260
+    },
+    {
+      "width": 1280,
+      "height": 800,
+      "theme": "light",
+      "path": "/react",
+      "settingsInsideViewport": true,
+      "escapeRestoresFocus": true,
+      "viewport": 1280,
+      "document": 1280,
+      "rightEdge": 1260
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "theme": "dark",
+      "path": "/",
+      "settingsInsideViewport": true,
+      "escapeRestoresFocus": true,
+      "viewport": 1440,
+      "document": 1440,
+      "rightEdge": 1420
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "theme": "dark",
+      "path": "/web",
+      "settingsInsideViewport": true,
+      "escapeRestoresFocus": true,
+      "viewport": 1440,
+      "document": 1440,
+      "rightEdge": 1420
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "theme": "dark",
+      "path": "/react",
+      "settingsInsideViewport": true,
+      "escapeRestoresFocus": true,
+      "viewport": 1440,
+      "document": 1440,
+      "rightEdge": 1420
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "theme": "light",
+      "path": "/",
+      "settingsInsideViewport": true,
+      "escapeRestoresFocus": true,
+      "viewport": 1440,
+      "document": 1440,
+      "rightEdge": 1420
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "theme": "light",
+      "path": "/web",
+      "settingsInsideViewport": true,
+      "escapeRestoresFocus": true,
+      "viewport": 1440,
+      "document": 1440,
+      "rightEdge": 1420
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "theme": "light",
+      "path": "/react",
+      "settingsInsideViewport": true,
+      "escapeRestoresFocus": true,
+      "viewport": 1440,
+      "document": 1440,
+      "rightEdge": 1420
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "theme": "dark",
+      "path": "/",
+      "settingsInsideViewport": true,
+      "escapeRestoresFocus": true,
+      "viewport": 1920,
+      "document": 1920,
+      "rightEdge": 1900
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "theme": "dark",
+      "path": "/web",
+      "settingsInsideViewport": true,
+      "escapeRestoresFocus": true,
+      "viewport": 1920,
+      "document": 1920,
+      "rightEdge": 1900
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "theme": "dark",
+      "path": "/react",
+      "settingsInsideViewport": true,
+      "escapeRestoresFocus": true,
+      "viewport": 1920,
+      "document": 1920,
+      "rightEdge": 1900
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "theme": "light",
+      "path": "/",
+      "settingsInsideViewport": true,
+      "escapeRestoresFocus": true,
+      "viewport": 1920,
+      "document": 1920,
+      "rightEdge": 1900
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "theme": "light",
+      "path": "/web",
+      "settingsInsideViewport": true,
+      "escapeRestoresFocus": true,
+      "viewport": 1920,
+      "document": 1920,
+      "rightEdge": 1900
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "theme": "light",
+      "path": "/react",
+      "settingsInsideViewport": true,
+      "escapeRestoresFocus": true,
+      "viewport": 1920,
+      "document": 1920,
+      "rightEdge": 1900
+    }
+  ],
+  "interactions": [
+    {
+      "theme": "dark",
+      "check": "Completion prefix and Enter newline",
+      "passed": true
+    },
+    {
+      "theme": "light",
+      "check": "Completion prefix and Enter newline",
+      "passed": true
+    },
+    {
+      "check": "Automatic run can stop and resume after an edit",
+      "passed": true
+    },
+    {
+      "check": "Share copies the raw code and returns focus",
+      "passed": true
+    }
+  ],
+  "openAccessibility": [
+    {
+      "theme": "dark",
+      "path": "/",
+      "state": "Settings open",
+      "violations": []
+    },
+    {
+      "theme": "light",
+      "path": "/",
+      "state": "Settings open",
+      "violations": []
+    }
+  ]
+}

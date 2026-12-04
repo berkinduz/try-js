@@ -1,5 +1,7 @@
 # TryJS UI ve UX iyileştirmesi
 
+Bu rapor ilk tasarım turunu ve 4 Aralık geri bildirimiyle yapılan revizyonu içeriyor. `screens/after` ilk turun sonucunu, `screens/follow-up` son çalışma alanını gösteriyor.
+
 ## Kapsam
 
 TryJS, JavaScript ve TypeScript kodunu çalıştırmaya, HTML/CSS/JS ve React arayüzlerini önizlemeye ve çalışır örnekler paylaşmaya yarayan tarayıcı içi bir playground. Kod ve canlı arayüz, üç kullanım biçimini destekliyor. Hızlı bir kod parçası denemek, bir dil veya paketi örnek üzerinden öğrenmek ve yeniden üretilebilir bir çalışma paylaşmak. Bunlar ürünün desteklediği amaçlar. Kullanıcı segmentlerinin gerçek dağılımı ölçülemedi.
@@ -31,7 +33,7 @@ TryJS, JavaScript ve TypeScript kodunu çalıştırmaya, HTML/CSS/JS ve React ar
 
 ## Umami
 
-Projede izleme istekleri Umami ve Vercel Analytics'e ortak teslimat yoluyla gidiyor. Bu oturumun araç listesinde ve `codex mcp list` çıktısında Umami sunucusu bulunamadı. Salt okunur tarayıcı alternatifi de açık bir Umami oturumu bulmadı. Cloud paneli giriş sayfasına yönlendirdi. Bu nedenle son 90 günün sayfa sıralaması, giriş ve çıkış sayfaları, bounce ve oturum süresi, olay sıklıkları, funnel, cihaz, ekran ve tarayıcı dağılımı doğrulanamadı. Desktop önceliği istekte belirtilen kullanım varsayımına dayanıyor. Önceliklendirme, görevin önemi ve gözlenen engeller üzerinden yapıldı. Raporlardaki test verisi sentetiktir.
+Projede izleme istekleri Umami ve Vercel Analytics'e ortak teslimat yoluyla gidiyor. İlk turun araç listesinde ve `codex mcp list` çıktısında Umami sunucusu bulunamadı. O sırada tarayıcıda açık bir Umami oturumu yoktu. Cloud paneli giriş sayfasına yönlendirdi. Bu nedenle son 90 günün sayfa sıralaması, giriş ve çıkış sayfaları, bounce ve oturum süresi, olay sıklıkları, funnel, cihaz, ekran ve tarayıcı dağılımı doğrulanamadı. Desktop önceliği istekte belirtilen kullanım varsayımına dayanıyor. Önceliklendirme, görevin önemi ve gözlenen engeller üzerinden yapıldı. Raporlardaki test verisi sentetiktir.
 
 ### Başlangıçtaki olaylar
 
@@ -167,4 +169,78 @@ Projede Stylelint yapılandırması bulunmadığı için ayrı Stylelint taramas
 
 ## Ölçüm sınırları
 
-Umami rapor erişimi olmadan kullanım sıklığı ve akış değişikliklerinin gerçek kullanım etkisi ölçülemedi. Yeni olaylar bu adımları üretimde ölçülebilir hale getiriyor. Otomatik taramalar kendilerinin inceleyebildiği WCAG kurallarını kapsıyor. Klavye, odak, kaydırma, kontrast ve hata toparlama ayrıca kullanım senaryosuyla doğrulandı.
+İlk turda Umami erişimi olmadığı için kullanım sıklığı ölçülemedi. Bu raporun son bölümü sonradan alınan 90 günlük toplu verileri içeriyor. Akış değişikliklerinin kullanım etkisi için yayın sonrası yeni veri gerekir. Yeni olaylar bu adımları üretimde ölçülebilir hale getiriyor. Otomatik taramalar kendilerinin inceleyebildiği WCAG kurallarını kapsıyor. Klavye, odak, kaydırma, kontrast ve hata toparlama ayrıca kullanım senaryosuyla doğrulandı.
+
+## 4 Aralık geri bildirimi · Çalışma alanının sadeleştirilmesi
+
+### Umami · Son 90 gün
+
+İlk incelemede erişilemeyen TryJS panosu, kullanıcı oturumu açtıktan sonra salt okunur incelendi. Genel bakışta yaklaşık 1.860 ziyaretçi, 2.490 ziyaret ve 5.370 sayfa görüntülemesi vardı. Hemen çıkma oranı %15, ortalama ziyaret süresi 3 dakika 10 saniyeydi. Laptop %83, masaüstü %3, mobil %13 pay aldı. Tarayıcılarda Chrome %79, Edge %7, Safari %3 ve Firefox %2 pay aldı. Umami’nin toplu kırılım alanlarında ekran genişliği bulunmadı. 1024–1920 px aralığı ürünün doğrulama hedefi olarak kullanıldı. [Genel bakış](https://cloud.umami.is/analytics/eu/websites/235b3242-186d-4f50-82a3-1ad170a985e3?date=90day)
+
+| Sayfa | Ziyaretçi | Giriş tablosu | Çıkış tablosu |
+| --- | ---: | ---: | ---: |
+| `/` | 1.082 | 972 | 872 |
+| `/web` | 571 | 328 | 388 |
+| `/react` | 241 | 104 | 96 |
+| `/features` | 69 | İlk üç dışında | 32 |
+| `/snippets` | 43 | İlk üç dışında | İlk altı dışında |
+
+Düşük trafikli yayınlanmış örnekler arasında `/snippets/vue-reactivity` ve `/snippets/css-container-queries` birer, `/snippets/group-array-by-property` ve `/snippets/react-optimistic-ui` ikişer ziyaretçiye ulaştı. Bu sayılar örneğe yönelik ilgiyle keşfedilebilirliği ayırmaya yetmez. Repoya yalnızca kanonik yollar ve toplu sayılar yazıldı. [Sayfa kırılımı](https://cloud.umami.is/analytics/eu/websites/235b3242-186d-4f50-82a3-1ad170a985e3?date=90day&view=path)
+
+| İş | Olay | Adet |
+| --- | --- | ---: |
+| Modlar arası geçiş | `mode_switch` | 1.660 |
+| Başarılı çalışma | `successful_run` | 1.580 |
+| Örnek yükleme ve kısa örnek | `example_loaded`, `quick_example_loaded` | 177, 84 |
+| Tema, font ve Vim | `theme_change`, `font_change`, `editor_keymap_change` | 171, 86, 36 |
+| Elle çalıştırma | `code_run` | 90 |
+| Arşivi açma, kayıt başlatma ve kaydetme | `playground_library_opened`, `playground_save_started`, `playground_saved` | 87, 64, 33 |
+| Başarılı bağlantı ve embed paylaşımı | `share_created`, `embed_copied` | 21, 17 |
+| Görsel dışa aktarma panelini açma | `screenshot_export` | 4 |
+
+Olay görünümü 49 olay türünde yaklaşık 20.600 olay gösterdi. Başarılı çalışma olayı otomatik ve elle tetiklemeleri kapsıyor. `code_run` elle çalışma denemesini ölçüyor. Bu iki sayının paydaları farklı. [Olay raporu](https://cloud.umami.is/analytics/eu/websites/235b3242-186d-4f50-82a3-1ad170a985e3/events?date=90day)
+
+Kayıtlı aktivasyon funnel’ında 729 girişten 274 ilk anlamlı düzenleme (%38), ardından 238 düzenlenmiş başarılı çalışma (%33) görüldü. Ölçülen en büyük kayıp giriş ile ilk düzenleme arasında. Features akışında 68 ziyaretçinin 7’si playground bağlantısına bastı. Journey raporunda ilk adım genel ziyaretçi ve sayfa olaylarını da içerdiği için ilk düzenlemeye ilişkin karar kayıtlı aktivasyon funnel’ına dayanıyor. Veriler tek başına bırakma nedenini göstermiyor. [Aktivasyon ve Features funnel’ları](https://cloud.umami.is/analytics/eu/websites/235b3242-186d-4f50-82a3-1ad170a985e3/funnels?date=90day)
+
+### Uygulanan kararlar
+
+| Geri bildirim | Değişiklik |
+| --- | --- |
+| Logo ve soldaki yoğunluk | Sarı monogramın yanındaki çift marka işareti tek TryJS yazısına indi. Çerçeveli mod grubu sadeleşti. En yoğun sayfalar olan JavaScript, Web ve React doğrudan erişilebilir. |
+| Otomatik çalışan editörde sürekli Run | Varsayılan otomatik çalıştırma alt çubukta görünüyor. Ctrl/⌘+Enter elle çalıştırıyor. Settings’te otomatik çalıştırma kapatılınca Run görünür. Uzun işlemler Stop ile durdurulabilir ve yeniden başlatılabilir. |
+| Üst çubuk ve boş editör | Üstte Examples, My playgrounds ve Settings var. İlk Save, My playgrounds ve kısayoldan erişiliyor. Açık kayıt değişince Save changes ilgili kayıtta beliriyor. Kod kopyalama Share, ürün kaynakları Help içinde. Boş editör tek bir kısa örnek sunuyor. |
+| Ayarlar ve imleç | Tema, font, çizgi/blok/alt çizgi imleç, yanıp sönme, otomatik öneriler, Vim ve JS/TS çalıştırma tercihi tek panelde. Tercihler tarayıcıda saklanıyor. Vim, kendi mod imlecini kullanıyor. |
+| IntelliSense | Enter satır ekliyor. Tab ve tıklama öneriyi kabul ediyor, Ctrl+Space önerileri isteğe bağlı açıyor. Öneriler önekle eşleşiyor. Üye erişimi genel snippet’lerle karışmıyor. Yorum ve düz metin bağlamları kod önerisi üretmiyor. |
+
+Masaüstü üst çubuğunda doğrudan görünen kontrol sayısı 11’den 8’e, boş editördeki örnek ve gezinme seçenekleri 5’ten 1’e indi. Bu turda mevcut sonuç olayları kullanılmaya devam ediyor. Yeni bir Umami olayı eklenmedi. `successful_run.trigger` elle ve otomatik başarılı çalışmayı ayırabiliyor. Çalışma alanının önceki görünümü ve bu turdaki durumlar ayrı kaydedildi. [Önce](screens/after/1440-dark/home.webp) · [Sade çalışma alanı](screens/follow-up/1440-dark-workspace.webp) · [Ayarlar](screens/follow-up/1440-light-settings.webp) · [Tamamlama](screens/follow-up/1440-dark-completion.webp)
+
+### Playwright · İş akışları ve yerleşim
+
+Chromium ve WebKit’te 166 test geçti. JavaScript, Web ve React’te 375, 1024, 1280, 1440 ve 1920 px genişliklerin iki temasında 30 yerleşim kontrolü tamamlandı. 375×400 px görünümde panel kaydırılabiliyor ve Escape odağı Settings’e döndürüyor. Uzun çalıştırmayı durdurup devam etme, Share içinden kod kopyalama ve Enter ile yeni satıra geçme ayrıca doğrulandı. Typecheck, lint, 181 Node testi ve üretim derlemesi geçti. Uygulama commit’i `af8b84d`, Linux CI’da Chromium, WebKit ve Firefox’tan geçti. [Tarayıcı testleri](raw/follow-up/playwright.log) · [Yerleşim ve etkileşim](raw/follow-up/interaction-and-layout.json) · [Kısa ekran](raw/follow-up/short-settings.json) · [CI](raw/follow-up/github-actions.json)
+
+### axe-core · WCAG 2.2 AA
+
+39 adresin iki temadaki 78 taramasında ve açık Ayarlar panelinin iki temadaki taramalarında doğrulanmış ihlal sayısı 0. [Sayfalar](raw/follow-up/axe.json) · [Ayarlar açıkken](raw/follow-up/interaction-and-layout.json)
+
+### Pa11y · axe ve HTML_CodeSniffer
+
+39 adresin her iki temasında 0 doğrulanmış serious ve 0 critical ihlal. Her temada iç çerçeve kapsamı için 34 `frame-tested` inceleme işareti var. Çerçeveler Playwright axe ile ayrıca tarandı. [Koyu tema](raw/follow-up/pa11y.json) · [Açık tema](raw/follow-up/pa11y-light.json)
+
+### Lighthouse · Desktop
+
+39 adresin tamamında erişilebilirlik 100, en yüksek CLS 0,0267. En düşük Best Practices 96. Yerel sunucudaki Vercel Analytics 404 kaydı ve özel 404 rotasının beklenen HTTP durumu ilk turdaki koşulları taşıyor. [Lighthouse özeti](raw/follow-up/lighthouse-summary.json)
+
+### Wallace · Derlenmiş CSS
+
+63 benzersiz renk ve 13 font-size ifadesi ölçüldü. Seçici sayısı 806’dan 770’e indi. Derlenmiş CSS’te `!important` sayısı 0. [Wallace](raw/follow-up/wallace.json.gz)
+
+### Impeccable · Audit ve distill
+
+Kaynak taramasında 0 işaret, canlı taramada 455 inceleme işareti var. Doğrulanmış P0 ve P1 kalmadı. Kalan işaretler önceki rapordaki satır uzunluğu, sözdizimi paleti, kaydırma sınırı ve benzeri düşük öncelikli tahminlerdir. Pozitif kontrast, odak ve taşma ölçümleri masaüstü ve dar görünümde ayrı çalıştırıldı. [Kaynak taraması](raw/follow-up/impeccable-source.json) · [Canlı tarama](raw/follow-up/impeccable-pages.json)
+
+
+### Yerel önizleme · Destek widget’ı ve sekme renkleri
+
+Buy Me a Coffee, Settings panelinin en altındaki destek widget’ına taşındı. Widget mevcut destek sayfasını yeni sekmede açıyor. Tıklamalar, mevcut `support_clicked` olayında `placement=settings` olarak ölçülebilir. JavaScript sarı, TypeScript mavi, Web turuncu ve React camgöbeği vurgusunu kullanıyor. Alt çizgi seçili modda ve seçili dosyada görünüyor. [Settings](screens/follow-up/1440-light-settings.webp) · [Mod sekmeleri](screens/follow-up/workspace-tabs.webp)
+
+Bu düzenlemeler yerel önizlemeye hazır. Chromium ve WebKit toplam 168 test, Node 181 test geçti. Ayarlar açıkken iki temada axe ihlali görülmedi. 375×400 px görünümde destek widget’ına kaydırarak ulaşılabildi ve Escape odağı Ayarlar düğmesine döndürdü. [Yerel kontroller](raw/follow-up/local-review.json) · [Playwright](raw/follow-up/local-review-playwright.log) · [Derleme](raw/follow-up/local-review-check.log)

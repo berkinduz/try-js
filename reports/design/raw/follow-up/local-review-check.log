@@ -1,0 +1,269 @@
+
+> js-park@1.0.0 typecheck
+> tsc --noEmit
+
+
+> js-park@1.0.0 check
+> npm run lint && npm test && npm run build
+
+
+> js-park@1.0.0 lint
+> oxlint --deny-warnings src tests scripts vite.config.ts playwright.config.ts
+
+
+> js-park@1.0.0 test
+> node --test tests/**/*.test.ts
+
+✔ startup and early events wait for the deferred tracker and are delivered once in order (10.721875ms)
+✔ blocked tracker has bounded memory and clears listeners after one deadline or error (11.100208ms)
+✔ a queued payload is a snapshot of the original event properties (1.758125ms)
+✔ local and preview checks do not pollute the production Umami report (3.049292ms)
+✔ inline Features demos do not send ordinary events or claim main activation keys (3.151917ms)
+✔ synchronous and asynchronous tracker failures never interrupt editing (4.092583ms)
+✔ activation starts once per tab at the first playground surface, including direct Web and React entries (15.278917ms)
+✔ Features clicks send only an enumerated destination and placement (1.621542ms)
+✔ empty-state views are deduplicated and quick example loads cannot activate an unedited tab (9.42375ms)
+✔ feedback invitation measures its first click separately from being shown (6.403125ms)
+✔ an invitation click remains measurable after an earlier question opening (6.051041ms)
+✔ optional usage feedback is once per tab and accepts only the bounded intent values (16.993ms)
+✔ running starter code manually does not consume a later successful edited activation (0.837209ms)
+✔ an edit made while an unedited manual run is in flight cannot activate that run (6.118291ms)
+✔ example conversions are bounded and deduplicated independently of the main funnel (2.68425ms)
+✔ classifyVisitor marks a first visit without creating an identifier (0.372875ms)
+✔ classifyVisitor keeps a first browser session classified as new (0.059ms)
+✔ classifyVisitor recognizes a returning browser in a later session (0.048375ms)
+✔ classifyVisitor degrades safely when storage is unavailable (0.053875ms)
+✔ isMeaningfulEdit ignores no-op and whitespace-only changes (0.056709ms)
+✔ isMeaningfulEdit accepts user changes to non-whitespace content (0.042666ms)
+✔ claimSessionEvent allows one event per session key (0.065917ms)
+✔ session claims remain visible when storage writes are blocked (0.055333ms)
+✔ copy preserves raw string whitespace, newlines and multiple arguments in order (0.457334ms)
+✔ objects, arrays and tables copy their captured data, including extra table arguments (0.067458ms)
+✔ copy leaves incomplete representations and serialization placeholders intact (0.066791ms)
+✔ partially captured collections report unavailable entries instead of appearing empty (0.054541ms)
+✔ logged errors include their stack and preserve messages absent from a custom stack (0.057ms)
+✔ runtime errors include mapped editor coordinates and their original stack (0.06175ms)
+✔ eval sandbox snapshots copy nested collections and retain unavailable object/array data (2.199292ms)
+✔ module sandbox snapshots copy nested collections and retain unavailable object/array data (0.521625ms)
+✔ eval sandbox forwards the error's source identity and name for location mapping (1.109583ms)
+✔ eval sandbox preserves Map and Set entries for console rendering (0.91975ms)
+✔ module sandbox forwards the error's source identity and name for location mapping (0.382291ms)
+✔ module sandbox preserves Map and Set entries for console rendering (1.096167ms)
+✔ a replacement plan protects an edited saved document paused in another surface (0.78375ms)
+✔ a share for another surface recovers that scratch draft and keeps the paused document (0.092792ms)
+✔ a same-tab share cannot release named edits when their recovery write fails (37.137375ms)
+✔ a startup share cannot release named edits when their recovery write fails (10.225791ms)
+✔ identical shared code still protects unsaved named edits before releasing their identity (18.087333ms)
+✔ startup and same-tab shares protect scratch drafts when recovery storage is full (14.312542ms)
+✔ a shared replacement keeps the named workspace when its durable clear fails (18.48475ms)
+✔ applying a replacement cannot release named edits after recovery fails to persist (7.405708ms)
+✔ switching language after opening a shared link preserves edits and the other language draft (3.321917ms)
+✔ root URL stays in JS mode even when the previous visit used React (3.559166ms)
+✔ same-tab shared hashes start a new document and preserve the draft they replace (3.916583ms)
+✔ a same-tab share preserves the query and starts once across both history events (2.007875ms)
+✔ a same-tab share does not inherit a paused named workspace's identity (2.034791ms)
+✔ React shared links restore component and CSS, and embeds never save over local drafts (5.329917ms)
+✔ opening another playground flushes fresh edits and offers the previous draft for recovery (1.96425ms)
+✔ reopening identical code does not overwrite an earlier recovery draft due to key order (1.666916ms)
+✔ opening a saved playground cannot discard a current draft larger than the recovery limit (1.681916ms)
+✔ a pre-existing large draft remains recoverable after opening an external shared link (2.409791ms)
+✔ an embedded share keeps its URL so reload and history can reopen the example (1.865959ms)
+✔ resetting an embedded editor keeps its shared URL and cannot change local recovery (1.863ms)
+✔ same-document embed navigation loads every mode and supports back and forward without changing local drafts (1.723542ms)
+✔ same-mode embed navigation starts a new lifetime even when the code is identical (3.656209ms)
+✔ invalid or empty embed hashes preserve edits, mode and the current sandbox lifetime (2.845792ms)
+✔ regular page history still saves fresh drafts and follows the destination mode (1.681167ms)
+✔ New resets only the current surface, preserves named saves and offers recovery (1.657167ms)
+✔ New uses TypeScript, Web and React defaults in their respective surfaces (1.995125ms)
+✔ a saved editor survives reload and language switches without replacing normal drafts (8.322208ms)
+✔ New refuses to discard a draft beyond the recovery limit (1.782916ms)
+✔ upgrading old saved metadata retains the edited code and cannot revive after closing (2.863917ms)
+✔ an immediate reload after legacy migration retains the saved identity and edits (3.043584ms)
+✔ a share replacing a legacy editor cannot revive its named identity on reload (2.69675ms)
+✔ a blocked legacy migration keeps the old record until the new snapshot can be saved (2.921917ms)
+✔ when session writes are blocked, autosave retains the named draft and a share can be retried (1.458458ms)
+✔ blocked scratch writes retain both languages and retry when storage recovers (4.928167ms)
+✔ generated embeds use the dedicated route and a constrained sandbox (0.615542ms)
+✔ Vercel keeps regular pages same-origin while allowing the embed route (3.721125ms)
+✔ the embed verifier checks a 404 sibling and its frame policy (287.429708ms)
+✔ the searchable catalog preserves every old URL and every supported playground round-trips (29.195083ms)
+✔ search combines task and package words with independent technology and goal filters (0.34725ms)
+✔ related examples favor an actual shared task or technology and never include themselves (0.154583ms)
+✔ package versions shown to users match the imports and shared React runtime (0.0625ms)
+✔ an inline example needs its own user edit before activation and reports no code or user values (6.040958ms)
+✔ an unknown example cannot claim an inline context and a gallery replacement clears eligibility (4.275458ms)
+✔ execution messages require the active opaque sandbox window (0.814166ms)
+✔ execution output accepts the console shape and ignores malformed messages (0.157416ms)
+✔ live workflows use complete shareable states and matching full-editor destinations (7.291792ms)
+✔ demo activity accepts only known IDs and bounded ready/open actions (0.110041ms)
+✔ formatting is one isolated Undo, preserves selection/scroll, and keeps later typing separate (38.604666ms)
+✔ already formatted and invalid documents do not add history or mutate the document (20.419833ms)
+✔ late results cannot overwrite edits, selection, a replaced document, or navigation away and back (17.72875ms)
+✔ the shortcut handles macOS Option characters, excludes other modifiers and IME input (8.989291ms)
+✔ formats javascript with its real parser and is idempotent (20.39725ms)
+✔ formats typescript with its real parser and is idempotent (19.403333ms)
+✔ formats jsx with its real parser and is idempotent (3.875125ms)
+✔ formats html with its real parser and is idempotent (20.4925ms)
+✔ formats css with its real parser and is idempotent (20.169334ms)
+✔ maps cursor and reversed selection endpoints through formatting, including Unicode (2.393708ms)
+✔ HTML formats embedded JavaScript and CSS using their required plugins (2.262375ms)
+✔ invalid JS, TS, JSX, HTML and CSS fail with a bounded, source-free message (2.730958ms)
+✔ versioned packages, scoped subpaths, exports and dynamic imports resolve through esm.sh (2.374375ms)
+✔ import rewriting leaves strings, comments, relative paths and URLs intact (0.504292ms)
+✔ top-level await and exports use module execution without confusing async functions (0.447334ms)
+✔ React JSX keeps normal static imports and a default export (2.546083ms)
+✔ React preview uses one pinned runtime and resolves external package imports (10.790417ms)
+✔ React source cannot terminate the surrounding script or inject an error document (0.7535ms)
+✔ Web previews support module imports while preserving classic inline-handler globals (0.309792ms)
+✔ saved React playgrounds survive reload and export/import without losing CSS (5.347459ms)
+✔ backup imports add copies instead of overwriting an existing saved ID (0.121ms)
+✔ malformed backups and unsupported versions cannot replace existing work (0.242583ms)
+✔ quota failures never report a successful save or corrupt the previous library (0.099833ms)
+✔ library size and file count limits reject the whole operation (0.282375ms)
+✔ Unicode backups use the same byte budget for export and re-import (9.03825ms)
+✔ named Save updates one record, survives reload and distinguishes edited drafts (39.424292ms)
+✔ renaming preserves dirty code while saving a copy keeps the original record (8.06075ms)
+✔ another tab cannot silently overwrite a saved version, including after Rename (4.783417ms)
+✔ corrupt or unavailable storage cannot report a successful save or destroy previous records (17.786625ms)
+✔ delete and Undo preserve records even if an imported copy reuses the removed ID (5.086667ms)
+✔ reopening earlier saved work emits bounded reuse data without names or code (3.099792ms)
+✔ A to B to Close restores fresh original code without changing saved copies (6.730791ms)
+✔ a clean original editor is still empty after opening and closing saved code (13.135084ms)
+✔ opening different saved modes restores every untouched normal draft and the starting surface (3.339875ms)
+✔ dirty Close and Open ask for a decision without discarding or overwriting code (3.918166ms)
+✔ Save and Open updates the current record once and keeps the original return point (3.182292ms)
+✔ dirty saved code and its original return point survive immediate refresh in every mode (23.504125ms)
+✔ named autosave retries a blocked write without rewriting an unchanged snapshot (4.693042ms)
+✔ opening another mode cannot lose a paused saved editor's changes (2.6065ms)
+✔ a removed open record still keeps code, copy protection and a way back (2.689291ms)
+✔ saving normal code in another mode does not replace a paused editor's unsaved work (2.293708ms)
+✔ recovering earlier code asks before discarding changes to an open saved playground (2.360125ms)
+✔ loading an example cannot overwrite a dirty saved editor paused in another mode (2.732375ms)
+✔ Web preview preserves existing JSON formatting for ordinary object arguments (4.033542ms)
+✔ Web preview preserves Map and Set type, size, entries, and multiple arguments (1.139042ms)
+✔ Web preview formats nested collections safely at circular and depth boundaries (0.381083ms)
+✔ Web preview bounds recursive toJSON chains inside collections (3.580917ms)
+✔ React preview preserves existing JSON formatting for ordinary object arguments (0.542959ms)
+✔ React preview preserves Map and Set type, size, entries, and multiple arguments (0.304542ms)
+✔ React preview formats nested collections safely at circular and depth boundaries (0.26675ms)
+✔ React preview bounds recursive toJSON chains inside collections (0.25575ms)
+✔ Web preview explains redacted script errors and preserves reported messages (0.491208ms)
+✔ only the current opaque preview window and generation can send console output (0.655625ms)
+✔ malformed envelopes, console methods and arguments are ignored (0.086625ms)
+✔ both previews report success but only React accepts a runtime retry (0.079958ms)
+✔ independent packages use cached ordinary builds and keep distinct subpaths (31.789041ms)
+✔ React-only peers share React without requesting an unnecessary ReactDOM build (0.69275ms)
+✔ transitive dependencies or unavailable metadata keep both framework packages external (0.825667ms)
+✔ pinned metadata coalesces pending work, distinguishes versions, and expires (2.7055ms)
+✔ tags and failed metadata lookups are retried instead of being stored (4.303666ms)
+✔ the pinned cache evicts older entries when it reaches capacity (1.970292ms)
+✔ only real public pages are indexable, with unique descriptions and canonical URLs (1.794583ms)
+✔ embed and invalid routes cannot inherit the homepage canonical or schema (0.29575ms)
+✔ examples schema describes the entire visible collection and links to real details (0.155083ms)
+✔ structured data has stable identities, real features and no invented review or FAQ claims (0.705417ms)
+✔ HTML serialization preserves literal content and cannot close a structured-data script (0.087292ms)
+✔ Features schema follows the visible narrative and links to each section (0.109167ms)
+✔ editor and 404 metadata match the build without loading the content catalogue (0.411125ms)
+✔ share round-trip preserves js/javascript including empty tabs (1.205084ms)
+✔ share round-trip preserves js/typescript including empty tabs (1.113792ms)
+✔ share round-trip preserves web/javascript including empty tabs (0.366167ms)
+✔ share round-trip preserves react/javascript including empty tabs (0.404ms)
+✔ legacy share URLs and an intentionally empty document still open (0.242417ms)
+✔ unknown share versions, modes, corrupted data and oversized state fail closed (0.126541ms)
+✔ eval runtime frames map timing and nested function calls back to the source (2.983958ms)
+✔ last expression errors keep their line, indentation and lexical scope (0.870917ms)
+✔ multiline IIFEs and arrays still evaluate without splitting a continuation (0.707166ms)
+✔ TS column maps account for erased types on the same line (2.877166ms)
+✔ TS generated enum code does not shift a later error column (1.320708ms)
+✔ last expression after TS removal maps to its original column (1.138458ms)
+✔ static and dynamic npm rewrites on one line compose with TS and result capture (2.132209ms)
+✔ V8 and Firefox async stack frames are mapped, preferring the stack to eval event columns (0.1505ms)
+✔ WebKit native coordinates map only from the known top-level eval frame (0.234959ms)
+✔ an npm stack maps the nearest user call site, and dependency-only stacks have no jump (0.222333ms)
+✔ browser syntax errors can use parser locations after native coordinates are exhausted (0.831583ms)
+✔ generated wrappers, import URLs, unknown scripts and absent coordinates never become links (0.19975ms)
+✔ coordinates validate UTF-16 columns, CRLF, EOF and range bounds (0.058417ms)
+✔ a source location belongs only to the same code, language and document lifetime (0.060708ms)
+✔ VM-only line separators cannot cause a jump to a different visible editor line (0.899708ms)
+✔ blocked storage keeps fresh drafts available in this session without claiming persistence (0.385709ms)
+✔ blocked tab storage keeps the open saved editor readable and reports failed persistence (0.093333ms)
+✔ a successful write clears the temporary copy and allows fresh reads from other tabs (0.073875ms)
+✔ shipped TypeScript examples work with the playground's actual compiler options (386.896625ms)
+✔ official built-in types accept Promise.allSettled and retain real type errors (68.549833ms)
+✔ top-level await matches the module-capable playground runtime (59.847042ms)
+✔ official libraries provide semantic completions and documented hover types (65.420167ms)
+✔ package requests preserve package versions and ignore strings, comments and URLs (1.807459ms)
+✔ automatic type acquisition resolves a versioned import and checks its actual exports (85.283084ms)
+✔ package CDN failure leaves built-in checking available (64.817792ms)
+ℹ tests 181
+ℹ suites 0
+ℹ pass 181
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1181.533209
+
+> js-park@1.0.0 build
+> tsc --noEmit && vite build && node scripts/prerender-meta.mjs && node scripts/verify-seo.mjs
+
+vite v6.4.6 building for production...
+transforming...
+✓ 242 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                                7.10 kB │ gzip:   2.32 kB
+dist/assets/geist-cyrillic-ext-wght-normal-DjL33-gN.woff2      7.42 kB
+dist/assets/geist-vietnamese-wght-normal-6IgcOCM7.woff2        8.00 kB
+dist/.vite/manifest.json                                      14.03 kB │ gzip:   1.93 kB
+dist/assets/geist-cyrillic-wght-normal-BEAKL7Jp.woff2         15.08 kB
+dist/assets/geist-latin-ext-wght-normal-DC-KSUi6.woff2        16.51 kB
+dist/assets/geist-latin-wght-normal-BgDaEnEv.woff2            29.40 kB
+dist/assets/typescript-worker-Dbcdi4n6.js                  6,191.28 kB
+dist/assets/Gallery-D4nz6A2O.css                               3.02 kB │ gzip:   0.89 kB
+dist/assets/ScreenshotModal-CZ-ImR10.css                       3.26 kB │ gzip:   1.01 kB
+dist/assets/WebPlaygroundPage-ChqaxBI4.css                     4.65 kB │ gzip:   1.22 kB
+dist/assets/JsPlayground-C3cm4w5e.css                          9.19 kB │ gzip:   2.41 kB
+dist/assets/index-9GHxCMyC.css                                12.09 kB │ gzip:   3.56 kB
+dist/assets/SnippetsPage-Cv-FIgu6.css                         12.21 kB │ gzip:   2.32 kB
+dist/assets/FeaturesPage-B4lsQZXR.css                         12.35 kB │ gzip:   2.41 kB
+dist/assets/EmbedOpenLink-90787BJZ.css                        12.46 kB │ gzip:   2.56 kB
+dist/assets/app-D2FoPMU5.css                                  13.93 kB │ gzip:   2.96 kB
+dist/assets/runtime-versions-Qqb5WX5M.js                       0.07 kB │ gzip:   0.08 kB
+dist/assets/Brand-C2LKgWum.js                                  0.18 kB │ gzip:   0.17 kB
+dist/assets/ExternalArrow-DYF45rtX.js                          0.28 kB │ gzip:   0.24 kB
+dist/assets/console-qWDqz129.js                                0.59 kB │ gzip:   0.36 kB
+dist/assets/NotFoundPage-CMVQjCFz.js                           0.75 kB │ gzip:   0.41 kB
+dist/assets/ReadingHeader-BmSxB3LC.js                          0.79 kB │ gzip:   0.41 kB
+dist/assets/SnippetsPage-BR74WtyK.js                           1.51 kB │ gzip:   0.78 kB
+dist/assets/ExamplesLayout-CvR0H3nE.js                         1.88 kB │ gzip:   0.84 kB
+dist/assets/Gallery-Br9372ru.js                                2.82 kB │ gzip:   1.30 kB
+dist/assets/ExampleSearch-Bwp6kMXB.js                          2.87 kB │ gzip:   1.27 kB
+dist/assets/resolve-uri.umd-CZbYpBhj.js                        4.06 kB │ gzip:   1.95 kB
+dist/assets/seo-BRxEjIRv.js                                    4.14 kB │ gzip:   1.84 kB
+dist/assets/playground-BmEk0Qwj.js                             4.17 kB │ gzip:   1.70 kB
+dist/assets/examples-BW2w6CGt.js                               5.86 kB │ gzip:   2.58 kB
+dist/assets/SnippetDetailPage-xbqXlZH3.js                      6.22 kB │ gzip:   2.46 kB
+dist/assets/share-BOBXbud0.js                                  6.73 kB │ gzip:   2.35 kB
+dist/assets/ReactPlayground-BCC6nZk-.js                        9.87 kB │ gzip:   3.99 kB
+dist/assets/FeaturesPage-CPQZ6EVz.js                          10.68 kB │ gzip:   3.70 kB
+dist/assets/ScreenshotModal-BeuhhePi.js                       11.93 kB │ gzip:   4.39 kB
+dist/assets/index-FfJ8iOow.js                                 32.12 kB │ gzip:  12.17 kB
+dist/assets/VanillaPlayground-W_HEG4jk.js                     32.21 kB │ gzip:  13.20 kB
+dist/assets/WebPlaygroundPage-DW8HTKTu.js                     38.26 kB │ gzip:  16.27 kB
+dist/assets/JsPlayground-Zst7GIOj.js                          42.93 kB │ gzip:  12.64 kB
+dist/assets/app-Bv0kSSJl.js                                   49.30 kB │ gzip:  17.05 kB
+dist/assets/standalone-BiO5WQZh.js                            85.37 kB │ gzip:  28.24 kB
+dist/assets/snippets-h-HzP7wp.js                             119.42 kB │ gzip:  38.11 kB
+dist/assets/index-D3V79lFz.js                                124.43 kB │ gzip:  39.89 kB
+dist/assets/settings-C4Yr9roy.js                             141.22 kB │ gzip:  51.76 kB
+dist/assets/postcss-B918WAgo.js                              162.02 kB │ gzip:  46.62 kB
+dist/assets/html-CNrf36OR.js                                 166.65 kB │ gzip:  52.06 kB
+dist/assets/transpiler-DYsaQ6sG.js                           203.66 kB │ gzip:  46.88 kB
+dist/assets/estree-B2FOm7md.js                               220.34 kB │ gzip:  64.36 kB
+dist/assets/babel-CxYhiyLI.js                                322.14 kB │ gzip:  81.71 kB
+dist/assets/EmbedOpenLink-jCD3zwSf.js                        458.20 kB │ gzip: 145.81 kB
+dist/assets/typescript-Btf0ieRi.js                           467.54 kB │ gzip: 127.73 kB
+✓ built in 6.75s
+✓ Prerendered 37 indexable pages, an embed page and a 404 page
+✓ SEO verified: 39 HTML documents, canonical URLs, structured data, internal links, social image and sitemap

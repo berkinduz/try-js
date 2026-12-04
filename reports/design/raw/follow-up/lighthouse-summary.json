@@ -1,0 +1,355 @@
+[
+  {
+    "path": "/",
+    "accessibility": 1,
+    "bestPractices": 0.96,
+    "cls": 0,
+    "lcp": 1065.7477,
+    "failedAccessibility": [],
+    "warnings": []
+  },
+  {
+    "path": "/web",
+    "accessibility": 1,
+    "bestPractices": 0.96,
+    "cls": 0,
+    "lcp": 1063.437,
+    "failedAccessibility": [],
+    "warnings": []
+  },
+  {
+    "path": "/react",
+    "accessibility": 1,
+    "bestPractices": 0.96,
+    "cls": 0.0007637677037363254,
+    "lcp": 1223.1783999999998,
+    "failedAccessibility": [],
+    "warnings": []
+  },
+  {
+    "path": "/features",
+    "accessibility": 1,
+    "bestPractices": 0.96,
+    "cls": 0.0003627964933018125,
+    "lcp": 285.53555,
+    "failedAccessibility": [],
+    "warnings": []
+  },
+  {
+    "path": "/snippets",
+    "accessibility": 1,
+    "bestPractices": 0.96,
+    "cls": 0.0004060016088783819,
+    "lcp": 688.6330000000003,
+    "failedAccessibility": [],
+    "warnings": []
+  },
+  {
+    "path": "/snippets/deduplicate-objects",
+    "accessibility": 1,
+    "bestPractices": 0.96,
+    "cls": 0.0004760345525785833,
+    "lcp": 689.6069,
+    "failedAccessibility": [],
+    "warnings": []
+  },
+  {
+    "path": "/snippets/group-array-by-property",
+    "accessibility": 1,
+    "bestPractices": 0.96,
+    "cls": 0.0001939234743017249,
+    "lcp": 686.4471000000001,
+    "failedAccessibility": [],
+    "warnings": []
+  },
+  {
+    "path": "/snippets/zod-validation",
+    "accessibility": 1,
+    "bestPractices": 0.96,
+    "cls": 0.0011143248670864915,
+    "lcp": 683.2470000000002,
+    "failedAccessibility": [],
+    "warnings": []
+  },
+  {
+    "path": "/snippets/typescript-result",
+    "accessibility": 1,
+    "bestPractices": 0.96,
+    "cls": 0.0001939234743017249,
+    "lcp": 690.693,
+    "failedAccessibility": [],
+    "warnings": []
+  },
+  {
+    "path": "/snippets/react-optimistic-ui",
+    "accessibility": 1,
+    "bestPractices": 0.96,
+    "cls": 0.001110430819168683,
+    "lcp": 685.8556000000001,
+    "failedAccessibility": [],
+    "warnings": []
+  },
+  {
+    "path": "/snippets/react-form-actions",
+    "accessibility": 1,
+    "bestPractices": 0.96,
+    "cls": 0.001223164912485301,
+    "lcp": 283.4842,
+    "failedAccessibility": [],
+    "warnings": []
+  },
+  {
+    "path": "/snippets/vue-reactivity",
+    "accessibility": 1,
+    "bestPractices": 0.96,
+    "cls": 0.0001939234743017249,
+    "lcp": 282.21789999999993,
+    "failedAccessibility": [],
+    "warnings": []
+  },
+  {
+    "path": "/snippets/debounce-search",
+    "accessibility": 1,
+    "bestPractices": 0.96,
+    "cls": 0.0002501458707587978,
+    "lcp": 281.50374999999997,
+    "failedAccessibility": [],
+    "warnings": []
+  },
+  {
+    "path": "/snippets/css-container-queries",
+    "accessibility": 1,
+    "bestPractices": 0.96,
+    "cls": 0.00025539049729397253,
+    "lcp": 282.07800000000003,
+    "failedAccessibility": [],
+    "warnings": []
+  },
+  {
+    "path": "/snippets/canvas-drawing",
+    "accessibility": 1,
+    "bestPractices": 0.96,
+    "cls": 0.00023367774343834922,
+    "lcp": 684.2340000000002,
+    "failedAccessibility": [],
+    "warnings": []
+  },
+  {
+    "path": "/snippets/map-filter-reduce",
+    "accessibility": 1,
+    "bestPractices": 0.96,
+    "cls": 0.00020016232256460582,
+    "lcp": 689.1883,
+    "failedAccessibility": [],
+    "warnings": []
+  },
+  {
+    "path": "/snippets/destructuring",
+    "accessibility": 1,
+    "bestPractices": 0.96,
+    "cls": 0.0004760345525785833,
+    "lcp": 695.6111,
+    "failedAccessibility": [],
+    "warnings": []
+  },
+  {
+    "path": "/snippets/spread-rest",
+    "accessibility": 1,
+    "bestPractices": 0.96,
+    "cls": 0.0001939234743017249,
+    "lcp": 691.1599000000002,
+    "failedAccessibility": [],
+    "warnings": []
+  },
+  {
+    "path": "/snippets/closures",
+    "accessibility": 1,
+    "bestPractices": 0.96,
+    "cls": 0.0001939234743017249,
+    "lcp": 685.6288000000001,
+    "failedAccessibility": [],
+    "warnings": []
+  },
+  {
+    "path": "/snippets/map-set",
+    "accessibility": 1,
+    "bestPractices": 0.96,
+    "cls": 0.0004760345525785833,
+    "lcp": 684.0344999999999,
+    "failedAccessibility": [],
+    "warnings": []
+  },
+  {
+    "path": "/snippets/optional-chaining",
+    "accessibility": 1,
+    "bestPractices": 0.96,
+    "cls": 0.0001939234743017249,
+    "lcp": 683.6070000000002,
+    "failedAccessibility": [],
+    "warnings": []
+  },
+  {
+    "path": "/snippets/nullish-coalescing",
+    "accessibility": 1,
+    "bestPractices": 0.96,
+    "cls": 0.02665459852829583,
+    "lcp": 690.3877,
+    "failedAccessibility": [],
+    "warnings": []
+  },
+  {
+    "path": "/snippets/debounce-vs-throttle",
+    "accessibility": 1,
+    "bestPractices": 0.96,
+    "cls": 0.0001939234743017249,
+    "lcp": 684.1496999999999,
+    "failedAccessibility": [],
+    "warnings": []
+  },
+  {
+    "path": "/snippets/deep-clone",
+    "accessibility": 1,
+    "bestPractices": 0.96,
+    "cls": 0.02665459852829583,
+    "lcp": 684.3358,
+    "failedAccessibility": [],
+    "warnings": []
+  },
+  {
+    "path": "/snippets/this-keyword",
+    "accessibility": 1,
+    "bestPractices": 0.96,
+    "cls": 0.02665459852829583,
+    "lcp": 685.1262000000002,
+    "failedAccessibility": [],
+    "warnings": []
+  },
+  {
+    "path": "/snippets/hoisting",
+    "accessibility": 1,
+    "bestPractices": 0.96,
+    "cls": 0.02665459852829583,
+    "lcp": 683.9007000000001,
+    "failedAccessibility": [],
+    "warnings": []
+  },
+  {
+    "path": "/snippets/for-of-vs-for-in",
+    "accessibility": 1,
+    "bestPractices": 0.96,
+    "cls": 0.0001939234743017249,
+    "lcp": 697.3299999999999,
+    "failedAccessibility": [],
+    "warnings": []
+  },
+  {
+    "path": "/snippets/memoization",
+    "accessibility": 1,
+    "bestPractices": 0.96,
+    "cls": 0.0001939234743017249,
+    "lcp": 283.601,
+    "failedAccessibility": [],
+    "warnings": []
+  },
+  {
+    "path": "/snippets/promise-all",
+    "accessibility": 1,
+    "bestPractices": 0.96,
+    "cls": 0.0013113016745355459,
+    "lcp": 683.3444999999999,
+    "failedAccessibility": [],
+    "warnings": []
+  },
+  {
+    "path": "/snippets/async-await",
+    "accessibility": 1,
+    "bestPractices": 0.96,
+    "cls": 0.0013026912745497002,
+    "lcp": 282.43995,
+    "failedAccessibility": [],
+    "warnings": []
+  },
+  {
+    "path": "/snippets/promise-race-allsettled",
+    "accessibility": 1,
+    "bestPractices": 0.96,
+    "cls": 0.0013050383281773918,
+    "lcp": 281.61905,
+    "failedAccessibility": [],
+    "warnings": []
+  },
+  {
+    "path": "/snippets/event-loop",
+    "accessibility": 1,
+    "bestPractices": 0.96,
+    "cls": 0.02665459852829583,
+    "lcp": 684.5639999999999,
+    "failedAccessibility": [],
+    "warnings": []
+  },
+  {
+    "path": "/snippets/async-iterators",
+    "accessibility": 1,
+    "bestPractices": 0.96,
+    "cls": 0.0015828809536042369,
+    "lcp": 684.8900999999998,
+    "failedAccessibility": [],
+    "warnings": []
+  },
+  {
+    "path": "/snippets/generics",
+    "accessibility": 1,
+    "bestPractices": 0.96,
+    "cls": 0.0001939234743017249,
+    "lcp": 688.151,
+    "failedAccessibility": [],
+    "warnings": []
+  },
+  {
+    "path": "/snippets/type-guards",
+    "accessibility": 1,
+    "bestPractices": 0.96,
+    "cls": 0.0001939234743017249,
+    "lcp": 684.7097999999999,
+    "failedAccessibility": [],
+    "warnings": []
+  },
+  {
+    "path": "/snippets/utility-types",
+    "accessibility": 1,
+    "bestPractices": 0.96,
+    "cls": 0.0001939234743017249,
+    "lcp": 683.7335999999999,
+    "failedAccessibility": [],
+    "warnings": []
+  },
+  {
+    "path": "/snippets/discriminated-unions",
+    "accessibility": 1,
+    "bestPractices": 0.96,
+    "cls": 0.0001939234743017249,
+    "lcp": 683.8864000000001,
+    "failedAccessibility": [],
+    "warnings": []
+  },
+  {
+    "path": "/embed",
+    "accessibility": 1,
+    "bestPractices": 0.96,
+    "cls": 0,
+    "lcp": 1106.9217000000003,
+    "failedAccessibility": [],
+    "warnings": []
+  },
+  {
+    "path": "/unknown-design-route",
+    "accessibility": 1,
+    "bestPractices": 0.96,
+    "cls": 0.0001092723929603362,
+    "lcp": 460.27139999999997,
+    "failedAccessibility": [],
+    "warnings": [
+      "Lighthouse was unable to reliably load the page you requested. Make sure you are testing the correct URL and that the server is properly responding to all requests. (Status code: 404)"
+    ]
+  }
+]

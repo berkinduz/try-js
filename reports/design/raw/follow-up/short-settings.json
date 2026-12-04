@@ -1,0 +1,18 @@
+[
+  {
+    "browser": "chromium",
+    "width": 375,
+    "height": 400,
+    "clippedControls": false,
+    "settingReachedWithScroll": true,
+    "escapeRestoredFocus": true
+  },
+  {
+    "browser": "webkit",
+    "width": 375,
+    "height": 400,
+    "clippedControls": false,
+    "settingReachedWithScroll": true,
+    "escapeRestoredFocus": true
+  }
+]
