@@ -1,6 +1,8 @@
 import LZString from "lz-string";
+import { SITE_URL } from "../data/route-seo.ts";
 import { parsePlayground, playgroundPath } from "./playground.ts";
 import type { PlaygroundState } from "./playground.ts";
+import { escapeHtml } from "./seo.ts";
 
 const { compressToEncodedURIComponent: compress, decompressFromEncodedURIComponent: decompress } = LZString;
 const MAX_URL_LENGTH = 4000;
@@ -69,7 +71,10 @@ export async function shareToClipboard(state: SharedState): Promise<{ ok: boolea
     : { ok: true };
 }
 
-export function generateEmbedCode(state: SharedState, origin = "https://tryjs.app"): string {
-  const url = `${origin}/embed${encodeToHash(state)}`;
-  return `<iframe src="${url}" width="100%" height="400" style="border:0;border-radius:8px;" loading="lazy" title="TryJS code playground" sandbox="allow-scripts allow-same-origin allow-forms allow-downloads allow-popups allow-popups-to-escape-sandbox"></iframe>`;
+export function generateEmbedCode(state: SharedState, origin = SITE_URL): string {
+  const hash = encodeToHash(state);
+  const embedUrl = escapeHtml(`${origin}/embed${hash}`);
+  const editUrl = escapeHtml(`${SITE_URL}${playgroundPath(state)}${hash}`);
+  return `<iframe src="${embedUrl}" width="100%" height="400" style="border:0;border-radius:8px;" loading="lazy" title="TryJS code playground" sandbox="allow-scripts allow-same-origin allow-forms allow-downloads allow-popups allow-popups-to-escape-sandbox"></iframe>
+<p style="font-size:12px;margin:4px 0 0"><a href="${editUrl}">Edit this example on TryJS</a></p>`;
 }

@@ -18,7 +18,14 @@ for (const state of states) {
     const url = shareUrl(state, "https://tryjs.app");
     const expectedPath = state.mode === "web" || state.mode === "react" ? `/${state.mode}` : state.language === "typescript" ? "/typescript" : "/";
     assert.equal(new URL(url).pathname, expectedPath);
-    assert.match(generateEmbedCode(state), /https:\/\/tryjs.app\/embed#/);
+    const markup = generateEmbedCode(state, "https://preview.example");
+    assert.match(markup, /src="https:\/\/preview\.example\/embed#/);
+    const backlink = markup.match(/<\/iframe>\s*<p style="font-size:12px;margin:4px 0 0"><a href="([^"]+)">Edit this example on TryJS<\/a><\/p>$/);
+    assert.ok(backlink, "the host page should get an edit link immediately after the iframe");
+    const target = new URL(backlink[1].replaceAll("&amp;", "&"));
+    assert.equal(target.origin, "https://tryjs.app");
+    assert.equal(target.pathname, expectedPath);
+    assert.deepEqual(decodeFromHash(target.hash), state);
   });
 }
 

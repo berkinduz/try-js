@@ -23,7 +23,7 @@ test("generated embeds use the dedicated route and a constrained sandbox", () =>
       language: "javascript",
     });
 
-    assert.match(embed, /src="https:\/\/tryjs\.app\/embed#v=2&code=/);
+    assert.match(embed, /src="https:\/\/tryjs\.app\/embed#v=2&amp;code=/);
     assert.match(
       embed,
       /sandbox="allow-scripts allow-same-origin allow-forms allow-downloads allow-popups allow-popups-to-escape-sandbox"/,

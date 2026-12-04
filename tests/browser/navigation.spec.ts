@@ -43,6 +43,9 @@ test("copied iframe markup runs the playground inside a cross-origin page", asyn
 
     const iframe = page.getByTitle("TryJS code playground");
     await expect(iframe).toHaveAttribute("src", /\/embed#/);
+    const editLink = page.getByRole("link", { name: "Edit this example on TryJS", exact: true });
+    await expect(editLink).toHaveAttribute("href", /^https:\/\/tryjs\.app\/#v=2&code=/);
+    await expect(editLink).toBeVisible();
     const embedded = iframe.contentFrame();
     await expect(embedded.locator(".console-list")).toContainText("embedded code smoke");
     await expect(embedded.getByRole("link", { name: /open in tryjs/i })).toBeVisible();
