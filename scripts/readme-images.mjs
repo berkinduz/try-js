@@ -286,28 +286,33 @@ async function selectBagCount(page) {
 }
 
 async function captureShare(page, theme) {
+  await editor(page).fill("const bags = 12;\nconsole.log(bags);");
   await selectBagCount(page);
   await button(page, "Share").click();
   await expect(button(page, "Copy selection link")).toBeVisible();
   await page.mouse.move(1, 1);
-  const [menu, bar] = await Promise.all([
+  const [menu, actions, bar, pane] = await Promise.all([
     page.locator(".playground-share-menu").boundingBox(),
-    page.locator(".editor-actions").boundingBox(),
+    page.locator(".editor-action-group").boundingBox(),
+    page.locator(".split-pane__left .workspace-pane-bar").boundingBox(),
+    page.locator(".split-pane__left").boundingBox(),
   ]);
-  const width = 240;
+  if (!menu || !actions || !bar || !pane) throw new Error("The Share menu and editor bar must be visible.");
+  const x = Math.floor(Math.min(menu.x, actions.x) - 12);
   const y = Math.floor(bar.y);
+  const right = Math.floor(Math.min(pane.x + pane.width, Math.max(menu.x + menu.width, actions.x + actions.width) + 14));
   const clip = {
-    x: Math.ceil(menu.x + menu.width + 14) - width,
+    x,
     y,
-    width,
+    width: right - x,
     height: Math.ceil(menu.y + menu.height + 14) - y,
   };
-  const displayWidth = width * deviceScaleFactor;
+  const shareWidth = 480;
   await writeScreenshot(page, "share", theme, {
     clip,
     text: ".playground-share-menu button, .playground-share-menu__group > p",
-    outputWidth: displayWidth,
-    displayWidth,
+    outputWidth: shareWidth,
+    displayWidth: shareWidth,
   });
   await page.keyboard.press("Escape");
 }
