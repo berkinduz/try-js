@@ -3,6 +3,19 @@ import { editor, output, test } from "./browser-fixtures";
 
 test.use({ viewport: { width: 390, height: 844 } });
 
+test("an empty first visit keeps the editor and footer in place", async ({ page }) => {
+  await page.setViewportSize({ width: 412, height: 823 });
+  await page.addInitScript(() => localStorage.setItem("jspark:autoRunDelay", "1200"));
+  await page.goto("/");
+  await expect(editor(page)).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  const footer = page.locator(".statusbar");
+  const initialHeight = (await footer.boundingBox())?.height;
+  await new Promise((resolve) => setTimeout(resolve, 1400));
+  expect((await footer.boundingBox())?.height).toBe(initialHeight);
+  await expect(footer).not.toContainText(/\b\d+ms/);
+});
+
 test("successful mobile output is signalled without leaving the code editor", async ({ page }) => {
   await page.goto("/");
   const editorButton = page.getByRole("button", { name: "Editor", exact: true });

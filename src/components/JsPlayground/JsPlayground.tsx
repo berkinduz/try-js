@@ -70,7 +70,13 @@ export function JsPlayground() {
   // Signal edits queue the timer synchronously, including edits followed by a keyboard Run.
   useLayoutEffect(() => effect(() => {
     const snapshot = { code: code.value, language: language.value, version: playgroundVersion.peek() };
-    const timer = setTimeout(() => runner.executeCode(snapshot), autoRunDelay.peek());
+    const timer = setTimeout(() => {
+      if (snapshot.code.trim()) runner.executeCode(snapshot);
+      else {
+        runner.stopExecution();
+        clearConsole();
+      }
+    }, autoRunDelay.peek());
     debounceRef.current = timer;
     return () => clearTimeout(timer);
   }), [runner]);
