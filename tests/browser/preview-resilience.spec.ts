@@ -33,3 +33,29 @@ test("a stalled React runtime times out and a later edit can recover", async ({ 
     releaseRuntime();
   }
 });
+
+for (const mode of ["web", "react"] as const) {
+  test(`the ${mode} console drawer exposes its expanded state and preserves output`, async ({ page, context }) => {
+    if (mode === "react") await serveReactRuntime(context);
+    await page.goto(`/${mode}`);
+    if (mode === "web") await page.getByRole("button", { name: "JS", exact: true }).click();
+    await editor(page).fill(mode === "web"
+      ? 'console.info("drawer smoke output");'
+      : 'export default function App() { console.info("drawer smoke output"); return <p>Preview</p>; }');
+
+    const toggle = page.getByRole("button", { name: /^Console\b/ });
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await expect(toggle).toHaveAttribute("aria-controls", /.+/);
+    const panel = page.locator(`[id="${await toggle.getAttribute("aria-controls")}"]`);
+    await expect(panel).toHaveCount(1);
+    await expect(panel).toBeHidden();
+
+    await toggle.press("Enter");
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    await expect(panel.getByText("drawer smoke output", { exact: true })).toBeVisible();
+
+    await toggle.press("Enter");
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await expect(panel).toBeHidden();
+  });
+}

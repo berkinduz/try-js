@@ -1,11 +1,11 @@
-.web-preview {
+:is(.web-preview, .react-preview) {
   display: flex;
   flex-direction: column;
   height: 100%;
   background: var(--console-bg);
 }
 
-.web-preview__header {
+:is(.web-preview__header, .react-preview__header) {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -15,7 +15,7 @@
   flex-shrink: 0;
 }
 
-.web-preview__title {
+:is(.web-preview__title, .react-preview__title) {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -27,14 +27,14 @@
   font-family: var(--font-sans);
 }
 
-.web-preview__body {
+:is(.web-preview__body, .react-preview__body) {
   flex: 1;
   display: flex;
   flex-direction: column;
   min-height: 0;
 }
 
-.web-preview__iframe {
+:is(.web-preview__iframe, .react-preview__iframe) {
   flex: 1;
   width: 100%;
   border: none;
@@ -43,12 +43,12 @@
 }
 
 /* Console drawer */
-.web-preview__console {
+:is(.web-preview__console, .react-preview__console) {
   flex-shrink: 0;
   border-top: 1px solid var(--border);
 }
 
-.web-preview__console-toggle {
+:is(.web-preview__console-toggle, .react-preview__console-toggle) {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -67,20 +67,20 @@
   transition: background 0.15s;
 }
 
-.web-preview__console-toggle:hover {
+:is(.web-preview__console-toggle, .react-preview__console-toggle):hover {
   background: var(--bg-tertiary);
 }
 
-.web-preview__console-chevron {
+:is(.web-preview__console-chevron, .react-preview__console-chevron) {
   margin-left: auto;
   transition: transform 0.15s;
 }
 
-.web-preview__console.open .web-preview__console-chevron {
+:is(.web-preview__console, .react-preview__console).open :is(.web-preview__console-chevron, .react-preview__console-chevron) {
   transform: rotate(180deg);
 }
 
-.web-preview__console-badge {
+:is(.web-preview__console-badge, .react-preview__console-badge) {
   font-size: 10px;
   font-weight: 700;
   min-width: 16px;
@@ -94,25 +94,25 @@
   color: var(--text-secondary);
 }
 
-.web-preview__console-badge.error {
+:is(.web-preview__console-badge, .react-preview__console-badge).error {
   background: var(--error);
   color: #fff;
 }
 
-.web-preview__console-list {
+:is(.web-preview__console-list, .react-preview__console-list) {
   max-height: 160px;
   overflow-y: auto;
   background: var(--console-bg);
 }
 
-.web-preview__console-empty {
+:is(.web-preview__console-empty, .react-preview__console-empty) {
   padding: 8px 12px;
   font-size: 12px;
   color: var(--text-muted);
   font-family: var(--font-mono);
 }
 
-.web-preview__console-entry {
+:is(.web-preview__console-entry, .react-preview__console-entry) {
   padding: 3px 12px;
   font-size: 12px;
   font-family: var(--font-mono);
@@ -122,16 +122,16 @@
   word-break: break-all;
 }
 
-.web-preview__console-entry--warn {
+:is(.web-preview__console-entry--warn, .react-preview__console-entry--warn) {
   background: var(--console-warn-bg);
   color: var(--console-warn-fg);
 }
 
-.web-preview__console-entry--error {
+:is(.web-preview__console-entry--error, .react-preview__console-entry--error) {
   background: var(--console-error-bg);
   color: var(--console-error-fg);
 }
 
-.web-preview__console-entry--info {
+:is(.web-preview__console-entry--info, .react-preview__console-entry--info) {
   color: var(--console-info-fg);
 }
