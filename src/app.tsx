@@ -1,4 +1,4 @@
-import { Component, type ComponentChildren, type ComponentType } from "preact";
+import { Component, render, type ComponentChildren, type ComponentType } from "preact";
 import { lazy, Suspense } from "preact/compat";
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { showToast } from "./components/Toast/Toast";
@@ -16,6 +16,7 @@ import { getRouteSeo, normalizePath } from "./data/route-seo";
 import { applySeo } from "./utils/seo";
 import { PLAYGROUND_PATHS, type AppMode, type PlaygroundSurface } from "./utils/playground";
 
+import "./components/Playgrounds/PlaygroundGuide.css";
 import "./components/Playgrounds/PlaygroundLoading.css";
 
 const Gallery = lazy(() => import("./components/Gallery/Gallery").then(({ Gallery }) => ({ default: Gallery })));
@@ -66,6 +67,28 @@ export function App() {
   useEffect(() => {
     if (!isEmbed && !notFound) trackPlaygroundEntered(surface);
   }, [isEmbed, notFound, surface]);
+  useEffect(() => {
+    const root = document.getElementById("playground-guide-root");
+    if (isEmbed || notFound) {
+      root?.remove();
+      return;
+    }
+    // The direct page already has its guide. Load the renderer only when the workspace surface changes.
+    if (root?.firstElementChild?.getAttribute("data-surface") === surface) return;
+    let active = true;
+    void import("./components/Playgrounds/PlaygroundGuide").then(({ PlaygroundGuide }) => {
+      if (!active || currentSurface.peek() !== surface) return;
+      const host = root ?? document.createElement("div");
+      if (!root) {
+        host.id = "playground-guide-root";
+        document.getElementById("app")?.after(host);
+      }
+      render(<PlaygroundGuide surface={surface} />, host);
+    }).catch((error) => {
+      if (active) console.error("Could not display the playground guide", error);
+    });
+    return () => { active = false; };
+  }, [isEmbed, notFound, surface]);
 
   if (notFound) {
     return <Suspense fallback={null}><NotFoundPage /></Suspense>;
@@ -79,7 +102,7 @@ export function App() {
   return <>
     <LoadBoundary key={displayed.mode} failure={<main class="playground"><PlaygroundLoadFailure /></main>}>
       <main class="playground" data-surface={displayed.surface} aria-label={heading} aria-busy={!Workspace || undefined}>
-        <h1 class="sr-only">{heading}</h1>
+        {isEmbed && <h1 class="sr-only">{heading}</h1>}
         <displayed.Workspace key={`workspace-${displayed.version}`} />
         <FocusRestorer key={`focus-${displayed.version}`} />
       </main>

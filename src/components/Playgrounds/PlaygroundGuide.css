@@ -1,0 +1,82 @@
+/* Keep the workspace at its original height and let the guide extend the page. */
+html:has(#playground-guide-root) {
+  overflow: hidden auto;
+}
+
+body:has(> #playground-guide-root) {
+  overflow: visible;
+}
+
+/* Keep the narrow editor full width on browsers with classic scrollbars. */
+@media (max-width: 767px) {
+  html:has(#playground-guide-root) {
+    scrollbar-width: none;
+  }
+
+  html:has(#playground-guide-root)::-webkit-scrollbar {
+    display: none;
+    width: 0;
+  }
+}
+
+body:has(> #playground-guide-root) .playground .cm-scroller {
+  overscroll-behavior-y: contain;
+}
+
+.playground-guide {
+  padding: clamp(var(--space-10), 6vw, var(--space-18)) var(--space-6);
+  border-block-start: 1px solid var(--border);
+  background: var(--bg-primary);
+  color: var(--text-secondary);
+  font-size: var(--text-reading);
+  line-height: var(--leading-reading);
+}
+
+.playground-guide__column {
+  max-inline-size: 45rem;
+  margin-inline: auto;
+}
+
+.playground-guide h1,
+.playground-guide h2,
+.playground-guide dt,
+.playground-guide a {
+  color: var(--text-primary);
+}
+
+.playground-guide h1 {
+  margin-block-end: var(--space-5);
+  font-size: var(--text-heading);
+  line-height: var(--leading-tight);
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.playground-guide h2 {
+  margin-block: var(--space-10) var(--space-3);
+  font-size: var(--text-title);
+  line-height: var(--leading-tight);
+  letter-spacing: -0.015em;
+}
+
+.playground-guide p + p,
+.playground-guide__features-link,
+.playground-guide__faq > div + div {
+  margin-block-start: var(--space-4);
+}
+
+.playground-guide ul {
+  padding-inline-start: var(--space-5);
+}
+
+.playground-guide li + li {
+  margin-block-start: var(--space-1);
+}
+
+.playground-guide dt {
+  font-weight: 650;
+}
+
+.playground-guide a {
+  text-underline-offset: 0.2em;
+}

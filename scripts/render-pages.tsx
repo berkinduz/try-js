@@ -2,11 +2,13 @@ import { render } from "preact-render-to-string";
 import { FeaturesPage } from "../src/components/Features/FeaturesPage";
 import { SnippetsPage } from "../src/components/Snippets/SnippetsPage";
 import { SnippetDetailPage } from "../src/components/Snippets/SnippetDetailPage";
+import { PlaygroundGuide } from "../src/components/Playgrounds/PlaygroundGuide";
 import { PlaygroundLoading } from "../src/components/Playgrounds/PlaygroundLoading";
 import startupStyles from "../src/components/Playgrounds/PlaygroundLoading.css?inline";
 import { NotFoundPage } from "../src/components/NotFoundPage";
 import { getIndexablePaths, getPageSeo, SITE_URL } from "../src/data/seo";
 import { isEditorPath } from "../src/data/route-seo";
+import { playgroundSurfaceForPath } from "../src/utils/playground";
 import { escapeHtml, renderSeoHead } from "../src/utils/seo";
 
 export { getPageSeo };
@@ -29,6 +31,11 @@ export function renderPage(template: string, path: string): string {
       <PlaygroundLoading path={path} />
     );
   const startup = isEditorPath(path);
+  const guide = startup && path !== "/embed" ? render(
+    <div id="playground-guide-root">
+      <PlaygroundGuide surface={playgroundSurfaceForPath(path)} />
+    </div>,
+  ) : "";
   return template
     .replace(
       "</head>",
@@ -42,7 +49,8 @@ export function renderPage(template: string, path: string): string {
     .replace(
       /<!-- app:start -->[\s\S]*?<!-- app:end -->/,
       () => `<!-- app:start -->${render(content)}<!-- app:end -->`,
-    );
+    )
+    .replace("<!-- playground-guide -->", () => guide);
 }
 
 // No build-time lastmod: deployment time is not the last significant content edit.

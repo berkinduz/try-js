@@ -3,7 +3,9 @@ import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 import { getIndexablePaths, getPageSeo } from "../src/data/seo.ts";
+import { findSnippetBySlug } from "../src/data/snippets.ts";
 import { isEditorPath, SITE_URL, SOCIAL_IMAGE } from "../src/data/route-seo.ts";
+import { PLAYGROUND_PATHS, playgroundSurface, playgroundSurfaceForPath } from "../src/utils/playground.ts";
 import { escapeHtml, serializeSchema } from "../src/utils/seo.ts";
 import { FEATURES, FEATURE_IMAGES } from "../src/data/features.ts";
 
@@ -21,6 +23,59 @@ const escapeText = (value) =>
   value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const outputFile = (path) =>
   path === "/404" ? "404.html" : join(path.slice(1), "index.html");
+
+function verifyPlaygroundGuide(body, path, canonical) {
+  const guide = body.match(/<section\b[^>]*id="playground-guide"[^>]*>([\s\S]*?)<\/section>/)?.[1];
+  const faqScripts = [...body.matchAll(/<script\b[^>]*id="playground-faq-schema"[^>]*>([\s\S]*?)<\/script>/g)];
+  if (path === "/embed") {
+    assert.equal(guide, undefined, "/embed: no guide");
+    assert.equal(faqScripts.length, 0, "/embed: no FAQ schema");
+    return;
+  }
+  assert.ok(guide && body.indexOf('id="playground-guide"') > body.indexOf("</main>"), `${path}: guide below the editor`);
+  assert.ok(
+    /<h2>Features<\/h2>\s*<ul>[\s\S]*?<\/ul>\s*<p\b[^>]*>\s*<a href="\/features">See everything TryJS can do →<\/a>\s*<\/p>/.test(guide),
+    `${path}: Features link immediately follows the feature list`,
+  );
+  assert.equal(faqScripts.length, 1, `${path}: one FAQ schema`);
+  const faq = JSON.parse(faqScripts[0][1])["@graph"][0];
+  assert.equal(faq["@type"], "FAQPage", `${path}: FAQPage schema`);
+  assert.equal(faq["@id"], `${canonical}#playground-faq`, `${path}: FAQ page identity`);
+  assert.ok(faq.mainEntity.length >= 5 && faq.mainEntity.length <= 6, `${path}: five or six FAQ questions`);
+  const faqEntries = [...guide.matchAll(/<dt>([\s\S]*?)<\/dt>\s*<dd>([\s\S]*?)<\/dd>/g)];
+  assert.ok(
+    faqEntries.some(([, , answer]) => tags(answer, "a").some((tag) => attribute(tag, "href") === "/features")),
+    `${path}: FAQ answer links to Features`,
+  );
+  assert.deepEqual(
+    faqEntries.map(([, question, answer]) => [question, answer.replace(/<[^>]+>/g, "")]),
+    faq.mainEntity.map(({ name, acceptedAnswer }) => [escapeText(name), escapeText(acceptedAnswer.text)]),
+    `${path}: FAQ structured data matches the visible questions and answers`,
+  );
+
+  const navLinks = (heading) => {
+    const nav = guide.match(new RegExp(`<nav\\b[^>]*aria-labelledby="${heading}"[^>]*>([\\s\\S]*?)<\\/nav>`))?.[1] ?? "";
+    return tags(nav, "a").map((tag) => attribute(tag, "href"));
+  };
+  const examples = navLinks("playground-guide-examples");
+  assert.ok(examples.length >= 6 && examples.length <= 8, `${path}: six to eight examples`);
+  assert.equal(new Set(examples).size, examples.length, `${path}: example links are distinct`);
+  for (const href of examples) {
+    assert.match(href ?? "", /^\/snippets\//, `${path}: example link ${href}`);
+    const snippet = findSnippetBySlug(href.slice("/snippets/".length))?.snippet;
+    assert.equal(
+      snippet?.playground ? playgroundSurface(snippet.playground) : snippet?.language,
+      playgroundSurfaceForPath(path),
+      `${path}: ${href} is an example for this mode`,
+    );
+  }
+  assert.deepEqual(
+    new Set(navLinks("playground-guide-modes")),
+    new Set(Object.values(PLAYGROUND_PATHS).filter((route) => route !== path)),
+    `${path}: guide links to the other playgrounds`,
+  );
+}
+
 // Read the dimensions from the image itself, not just its declared HTML attributes.
 function webpDimensions(bytes) {
   assert.equal(bytes.toString("ascii", 0, 4), "RIFF");
@@ -108,6 +163,7 @@ for (const path of paths) {
     const enhanced = body.replace(/<noscript>[\s\S]*?<\/noscript>/g, "");
     const noscript = body.match(/<noscript>([\s\S]*?)<\/noscript>/)?.[1] ?? "";
     assert.doesNotMatch(html, /could not load/i, `${path}: no prerendered editor failure`);
+    verifyPlaygroundGuide(enhanced, path, page.canonical);
     assert.ok(
       enhanced.includes('id="startup-skeleton"') &&
         enhanced.includes('aria-busy="true"'),

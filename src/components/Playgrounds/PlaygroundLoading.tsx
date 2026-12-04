@@ -18,7 +18,7 @@ export function PlaygroundLoading({ path, failed = false, preview = path === "/w
       aria-label={seo.heading}
       aria-busy={!failed}
     >
-      <h1 class="sr-only">{seo.heading}</h1>
+      {embed && <h1 class="sr-only">{seo.heading}</h1>}
       <p id="startup-status" class="sr-only" role="status" hidden={failed}>
         Loading editor…
       </p>
