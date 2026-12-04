@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 import { signal } from "@preact/signals";
 import { reactCode, reactCss } from "../../state/editor";
 import { autoRunDelay } from "../../state/settings";
@@ -67,6 +67,7 @@ function buildSrcdoc(userCode: string, userCss: string, generation: number): str
 }
 
 export function ReactPreview() {
+  const [retryCount, setRetryCount] = useState(0);
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const debounceRef = useRef<ReturnType<typeof setTimeout>>();
   const consoleEndRef = useRef<HTMLDivElement>(null);
@@ -85,6 +86,10 @@ export function ReactPreview() {
       if (!data || data.source !== "tryjs-react") return;
       if (event.source !== iframeRef.current?.contentWindow) return;
       if (data.generation !== generationRef.current) return;
+      if (data.type === "preview-retry") {
+        setRetryCount((count) => count + 1);
+        return;
+      }
       if (data.type === "preview-success") {
         trackSuccessfulRun(
           "react",
@@ -123,7 +128,7 @@ export function ReactPreview() {
     }, autoRunDelay.value);
 
     return () => clearTimeout(debounceRef.current);
-  }, [code, css]);
+  }, [code, css, retryCount]);
 
   const errorCount = entries.filter((e) => e.method === "error").length;
 

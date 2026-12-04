@@ -1,5 +1,7 @@
 import { REACT_VERSION, moduleSpecifiers, parsePackageSpecifier, rewriteImports, transpileJsx } from "./transpiler.ts";
 
+const REACT_RUNTIME_TIMEOUT = 8000;
+
 /** Keep user source inside a module, so static imports and default exports retain normal ESM semantics. */
 export function buildReactDocument(code: string, css: string, generation: number, consoleBootstrap: string): string {
   const bootstrap = consoleBootstrap.replace(/__TRYJS_GENERATION__/g, String(generation)).replace(/<\/script/gi, "<\\/script");
@@ -34,9 +36,35 @@ export function buildReactDocument(code: string, css: string, generation: number
     "react-dom/": `${reactDom}/`,
   } });
   return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>${safeCss}</style><script>${bootstrap}</script><script type="importmap">${imports}</script></head><body><div id="root"><p style="font:13px system-ui;color:#777;padding:1rem">Loading preview…</p></div><script type="module">
-import * as React from "react";
-import { createRoot } from "react-dom/client";
-let moduleUrl;
+async function loadReactRuntime() {
+  let timeout;
+  try {
+    return await Promise.race([
+      Promise.all([import("react"), import("react-dom/client")]),
+      new Promise((_, reject) => {
+        timeout = setTimeout(() => reject(new Error("React runtime load timed out.")), ${REACT_RUNTIME_TIMEOUT});
+      })
+    ]);
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+function showRuntimeError(error) {
+  console.error(error && error.message || String(error));
+  const panel = document.createElement("div");
+  panel.style.cssText = "font:14px system-ui;padding:1rem";
+  const message = document.createElement("p");
+  message.setAttribute("role", "alert");
+  message.textContent = "Could not load React. Check your connection and retry the preview.";
+  const retry = document.createElement("button");
+  retry.type = "button";
+  retry.textContent = "Retry preview";
+  retry.addEventListener("click", () => {
+    parent.postMessage({ source: "tryjs-react", generation: ${generation}, type: "preview-retry" }, "*");
+  }, { once: true });
+  panel.append(message, retry);
+  document.getElementById("root").replaceChildren(panel);
+}
 async function reactDependencyMode(dependency) {
   // A package without runtime dependencies cannot introduce another React instance.
   // Use its cached standard ESM build instead of asking the CDN for an unnecessary custom build.
@@ -67,7 +95,9 @@ function showError(error) {
     : message;
   document.getElementById("root").replaceChildren(pre);
 }
-try {
+async function renderPreview(React, createRoot) {
+  let moduleUrl;
+  try {
   let source = ${source};
   const dependencies = ${JSON.stringify(dependencies)};
   const metadataRequests = new Map();
@@ -107,7 +137,10 @@ try {
   createRoot(document.getElementById("root"), { onUncaughtError: showError }).render(
     React.createElement(ErrorBoundary, null, React.createElement(Component), React.createElement(ReportReady))
   );
-} catch (error) { showError(error); }
-finally { if (moduleUrl) URL.revokeObjectURL(moduleUrl); }
+  } catch (error) { showError(error); }
+  finally { if (moduleUrl) URL.revokeObjectURL(moduleUrl); }
+}
+const runtime = await loadReactRuntime().catch(showRuntimeError);
+if (runtime) await renderPreview(runtime[0], runtime[1].createRoot);
 </script></body></html>`;
 }

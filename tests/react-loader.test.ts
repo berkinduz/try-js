@@ -7,7 +7,7 @@ import { moduleSpecifiers } from "../src/sandbox/module-imports.ts";
 async function preparedImports(metadata: unknown, offline = false) {
   const document = buildReactDocument('import {a} from "example@1.0.0"; import {b} from "example@1.0.0/sub"; export default function App(){return a+b}', "", 1, "");
   const script = document.match(/<script type="module">([\s\S]*?)<\/script>/)![1]
-    .replace(/^import[^\n]+\n/gm, "")
+    .replace("await loadReactRuntime().catch(showRuntimeError)", "await readRuntime()")
     .replace("await import(moduleUrl)", "await readModule(moduleUrl)");
   let blob: Blob;
   let calls = 0;
@@ -17,12 +17,11 @@ async function preparedImports(metadata: unknown, offline = false) {
     static revokeObjectURL() {}
   }
   const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
-  await new AsyncFunction("React", "createRoot", "fetch", "URL", "document", "window", "console", "readModule", script)(
-    { Component: class {}, createElement: () => ({}) },
-    () => ({ render() {} }),
+  await new AsyncFunction("fetch", "URL", "document", "window", "console", "readModule", "readRuntime", script)(
     async () => { calls++; if (offline) throw new Error("offline"); return new Response(JSON.stringify(metadata)); },
     PreviewURL, { getElementById: () => ({}) }, {}, { error: (error: unknown) => errors.push(error) },
     async () => ({ default: function App() {} }),
+    async () => [{ Component: class {}, createElement: () => ({}) }, { createRoot: () => ({ render() {} }) }],
   );
   assert.deepEqual(errors, []);
   assert.equal(calls, 1, "package metadata is shared across subpath imports");
