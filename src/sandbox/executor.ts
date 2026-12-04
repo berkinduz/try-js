@@ -5,7 +5,7 @@ import type { ExecutionError } from "./execution-source";
 import { readExecutionMessage } from "./execution-messages";
 import type { SourceLocation, SourceSnapshot } from "./source-location";
 import { sourceLocation } from "./source-location";
-import { checkTypes } from "./type-checker";
+import { checkTypes, type TypeDiagnostic } from "./type-checker";
 import type { SerializedValue } from "../utils/format";
 import type { ConsoleMethod, ExecutionMessage } from "./execution-messages";
 import { EXECUTION_TIMEOUT, MODULE_EXECUTION_TIMEOUT } from "../utils/constants";
@@ -68,9 +68,7 @@ export function createExecutor(output: ExecutionOutput) {
 
   // Type-checking state: run id prevents stale results from a previous run.
   let typeCheckRunId = 0;
-  let typeCheckPromise: Promise<
-    import("./type-checker").TypeDiagnostic[] | null
-  > | null = null;
+  let typeCheckPromise: Promise<TypeDiagnostic[] | null> | null = null;
 
   /** Append pending type diagnostics and report whether the completed run type-checked. */
   async function flushTypeErrors(): Promise<boolean> {

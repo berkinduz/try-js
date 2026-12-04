@@ -1,4 +1,5 @@
-import { REACT_VERSION, rewriteImports, transpileJsx } from "./transpiler.ts";
+import { REACT_VERSION, rewriteImports } from "./module-imports.ts";
+import { transpileJsx } from "./transpiler.ts";
 import { resolveReactImports } from "./react-loader.ts";
 
 const REACT_RUNTIME_TIMEOUT = 8000;

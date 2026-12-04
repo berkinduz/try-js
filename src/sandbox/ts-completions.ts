@@ -1,7 +1,6 @@
 import type { CompletionContext, CompletionResult } from "@codemirror/autocomplete";
 import { requestTypes } from "./type-checker";
 import type { HoverInfo, TypeCompletion } from "./type-protocol";
-export type { HoverInfo } from "./type-protocol";
 
 /** Compiler work runs in a worker; the editor's existing snippets stay immediately available. */
 export async function tsCompletionSource(ctx: CompletionContext, jsx = false): Promise<CompletionResult | null> {

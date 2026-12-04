@@ -1,6 +1,7 @@
 import { signal } from "@preact/signals";
 import type { SerializedValue } from "../utils/format";
 import type { SourceLocation } from "../sandbox/source-location";
+import type { TypeCheckStatus } from "../sandbox/executor";
 
 export interface ConsoleEntry {
   id: number;
@@ -32,7 +33,7 @@ export const consoleOutput = signal<OutputEntry[]>([]);
 export const isRunning = signal(false);
 export const executionTime = signal<number | null>(null);
 export const isLoadingModules = signal(false);
-export const typeCheckStatus = signal<"available" | "unavailable" | "retrying">("available");
+export const typeCheckStatus = signal<TypeCheckStatus>("available");
 
 export function addConsoleEntry(
   method: ConsoleEntry["method"],

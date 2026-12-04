@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { hasImports, rewriteImports, transpileJsx, REACT_VERSION } from "../src/sandbox/transpiler.ts";
+import { hasImports, rewriteImports, REACT_VERSION } from "../src/sandbox/module-imports.ts";
+import { transpileJsx } from "../src/sandbox/transpiler.ts";
 import { buildReactDocument } from "../src/sandbox/react-document.ts";
 import { buildWebDocument } from "../src/sandbox/web-document.ts";
 

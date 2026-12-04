@@ -67,5 +67,3 @@ export function transpileJsx(source: string): TranspileResult | TranspileError {
     return { code: null, error: message };
   }
 }
-
-export { REACT_VERSION, hasImports, rewriteImports, moduleSpecifiers, parsePackageSpecifier } from "./module-imports.ts";

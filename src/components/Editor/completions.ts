@@ -966,7 +966,7 @@ function globalIdentifierSource(ctx: CompletionContext): CompletionResult | null
 // Public API
 // ---------------------------------------------------------------------------
 
-export type CompletionMode = "javascript" | "typescript" | "jsx";
+type CompletionMode = "javascript" | "typescript" | "jsx";
 
 export function getCompletionSources(mode: CompletionMode) {
   const isTs = mode === "typescript";
