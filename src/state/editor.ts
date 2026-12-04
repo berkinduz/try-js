@@ -404,6 +404,13 @@ export function closeNamedPlayground(): void {
   saveDraft();
 }
 
+function rememberPreviousDraft(previous: PlaygroundState, next: PlaygroundState): boolean {
+  if (!playgroundText(previous).trim() || samePlayground(previous, next)) return true;
+  const saved = writeLocal(PREVIOUS_PLAYGROUND_KEY, JSON.stringify(previous));
+  previousPlayground.value = previous;
+  return saved;
+}
+
 export function applyPlayground(value: PlaygroundState, allowLargeRecovery = false): void {
   const next = allowLargeRecovery ? parsePlayground(value, Infinity) : parsePlayground(value);
   if (!next) throw new Error("This file does not contain a supported playground.");
@@ -416,10 +423,7 @@ export function applyPlayground(value: PlaygroundState, allowLargeRecovery = fal
   if (!allowLargeRecovery && playgroundText(previous).trim() && !parsePlayground(previous)) {
     throw new Error("The current playground is too large for draft recovery. Copy its code before opening another playground.");
   }
-  if (playgroundText(previous).trim() && !samePlayground(previous, next)) {
-    writeLocal(PREVIOUS_PLAYGROUND_KEY, JSON.stringify(previous));
-    previousPlayground.value = previous;
-  }
+  rememberPreviousDraft(previous, next);
   saveDraft();
   batch(() => {
     if (workspace && playgroundSurface(workspace.working) === playgroundSurface(next)) releaseSavedWorkspace();
@@ -455,29 +459,48 @@ if (sharedState && !isEmbed) {
     : sharedState.mode === "react"
       ? { mode: "react", language: "javascript", code: readLocal("jspark:react:code") ?? "", css: readLocal("jspark:react:css") ?? "" }
       : { mode: "js", language: sharedState.language, code: getStoredCode(sharedState.language) });
-  if (playgroundText(oldDraft).trim() && !samePlayground(oldDraft, sharedState)) {
-    writeLocal(PREVIOUS_PLAYGROUND_KEY, JSON.stringify(oldDraft));
-    previousPlayground.value = oldDraft;
+  if (!rememberPreviousDraft(oldDraft, sharedState)) draftStorageUnavailable.value = true;
+}
+
+/** Consume the new hash once, including browsers that emit both popstate and hashchange. */
+function openSharedPlayground(): boolean {
+  const next = decodeFromHash(window.location.hash);
+  if (!next) return false;
+  if (isEmbed) {
+    batch(() => {
+      setPlaygroundState(next);
+      ++playgroundVersion.value;
+    });
+    return true;
   }
+
+  const surface = playgroundSurface(next);
+  const workspace = savedWorkspace.peek();
+  const replacedNamed = workspace && playgroundSurface(workspace.working) === surface;
+  const replacedWorkingCopy = replacedNamed ? captureSavedPlayground() : null;
+  const previous = replacedWorkingCopy ??
+    (currentSurface.peek() === surface ? capturePlayground() : scratchPlayground(surface));
+  const flushed = saveDraft();
+  const recoverable = rememberPreviousDraft(previous, next);
+  batch(() => {
+    if (replacedNamed) releaseSavedWorkspace();
+    setPlaygroundState(next);
+    if (next.mode === "js" || next.mode === undefined) writeLocal("jspark:language", next.language);
+    history.replaceState(history.state, "", playgroundPath(next) + window.location.search);
+    ++playgroundVersion.value;
+  });
+  if (!saveDraft() || !flushed || !recoverable) draftStorageUnavailable.value = true;
+  return true;
 }
 
 window.addEventListener("pagehide", saveDraft);
 window.addEventListener("popstate", () => {
   // Embedded examples follow hashchange; the /embed path does not identify their mode.
-  if (isEmbed) return;
+  if (isEmbed || openSharedPlayground()) return;
   clearGalleryExample();
   saveDraft();
   const path = window.location.pathname.replace(/\/+$/, "") || "/";
   mode.value = path === "/react" ? "react" : path === "/web" ? "web" : "js";
 });
 
-if (isEmbed) {
-  window.addEventListener("hashchange", () => {
-    const next = decodeFromHash(window.location.hash);
-    if (!next) return;
-    batch(() => {
-      setPlaygroundState(next);
-      ++playgroundVersion.value;
-    });
-  });
-}
+window.addEventListener("hashchange", openSharedPlayground);

@@ -1,5 +1,6 @@
 import { expect } from "@playwright/test";
-import { editor, test } from "./browser-fixtures";
+import { editor, output, test } from "./browser-fixtures";
+import { encodeToHash } from "../../src/utils/share";
 
 test("a named working copy survives fast reloads without overwriting the saved version", async ({ page }) => {
   await page.goto("/");
@@ -25,4 +26,21 @@ test("a named working copy survives fast reloads without overwriting the saved v
   await page.getByRole("button", { name: "My playgrounds", exact: true }).click();
   await page.getByRole("button", { name: "Open Quick reload", exact: true }).click();
   await expect(editor(page)).toHaveText(original);
+});
+
+test("a new share in the current tab runs its code and keeps a recovery copy", async ({ page }) => {
+  await page.goto("/");
+  const scratch = 'console.log("previous scratch")';
+  const shared = 'console.log("new shared source")';
+  await editor(page).fill(scratch);
+  await expect(output(page)).toContainText("previous scratch");
+  const fragment = encodeToHash({ language: "javascript", code: shared });
+  await page.evaluate((hash) => { window.location.hash = hash; }, fragment);
+  await expect(editor(page)).toHaveText(shared);
+  await expect(output(page)).toContainText("new shared source");
+  await expect(page).toHaveURL(/\/$/);
+
+  await page.getByRole("button", { name: "My playgrounds", exact: true }).click();
+  await page.getByRole("button", { name: "Open this code", exact: true }).click();
+  await expect(editor(page)).toHaveText(scratch);
 });

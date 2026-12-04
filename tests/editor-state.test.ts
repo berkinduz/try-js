@@ -28,6 +28,39 @@ test("root URL stays in JS mode even when the previous visit used React", () => 
   assert.equal(editorState("", "/react").editor.mode.value, "react");
 });
 
+test("same-tab shared hashes start a new document and preserve the draft they replace", () => {
+  const { editor, location, navigate, values, dispatch } = editorState();
+  editor.setCode("// unsaved scratch");
+  const shared = { mode: "js", language: "javascript", code: "// shared source" } as const;
+  location.hash = sharing.encodeToHash(shared);
+  dispatch("hashchange");
+  assert.equal(location.hash, "");
+  assert.equal(editor.code.value, shared.code);
+  assert.equal(editor.playgroundVersion.value, 1);
+  assert.equal(JSON.parse(values.get(editor.PREVIOUS_PLAYGROUND_KEY)!).code, "// unsaved scratch");
+
+  const web = { mode: "web", language: "javascript", code: "", html: "<h1>Shared title</h1>", css: "", webJs: "" } as const;
+  navigate(sharing.encodeToHash(web));
+  assert.equal(location.pathname, "/web");
+  assert.equal(location.hash, "");
+  assert.equal(editor.playgroundVersion.value, 2);
+  assert.equal(editor.webHtml.value, web.html);
+});
+
+test("a same-tab share does not inherit a paused named workspace's identity", () => {
+  const { editor, sessions, values, navigate } = editorState();
+  editor.openNamedPlayground(savedEntry("named"));
+  editor.setCode("// named changes");
+  editor.setLanguage("typescript");
+  editor.setCode("const scratch: number = 1;");
+  navigate(sharing.encodeToHash({ language: "javascript", code: "// shared" }));
+  assert.equal(editor.openedSavedPlayground.value, null);
+  assert.equal(editor.code.value, "// shared");
+  assert.equal(sessions.get("tryjs:saved-workspace:v1"), "null");
+  assert.equal(JSON.parse(values.get(editor.PREVIOUS_PLAYGROUND_KEY)!).code, "// named changes");
+  assert.equal(values.get("jspark:code:typescript"), "const scratch: number = 1;");
+});
+
 test("React shared links restore component and CSS, and embeds never save over local drafts", () => {
   const hash = sharing.encodeToHash({ mode: "react", code: "export default () => <h1>Hi</h1>", css: "h1{color:red}", language: "javascript" });
   const { editor, location } = editorState(hash);
