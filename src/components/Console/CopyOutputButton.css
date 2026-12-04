@@ -1,7 +1,7 @@
 .console-output-row {
   display: flex;
   align-items: flex-start;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .console-output-text {
@@ -13,16 +13,16 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: var(--space-1);
   flex-shrink: 0;
   min-height: 24px;
   padding: 2px 5px;
   border: 1px solid transparent;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--text-secondary);
-  font: 11px var(--font-sans);
-  line-height: 1.2;
+  font: var(--text-xs) var(--font-sans);
+  line-height: var(--leading-tight);
   white-space: nowrap;
   cursor: pointer;
   user-select: none;

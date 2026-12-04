@@ -14,9 +14,9 @@
   display: flex;
   align-items: center;
   flex-shrink: 0;
-  gap: 4px;
+  gap: var(--space-1);
   height: 34px;
-  padding: 0 8px;
+  padding: 0 var(--space-2);
   background: var(--bg-secondary);
   border-bottom: 1px solid var(--border);
 }
@@ -25,7 +25,7 @@
   margin-right: auto;
   color: var(--text-muted);
   font-family: var(--font-sans);
-  font-size: 12px;
+  font-size: var(--text-sm);
 }
 
 .editor-action-btn {
@@ -36,7 +36,7 @@
   height: 28px;
   padding: 0;
   border: none;
-  border-radius: 5px;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--text-muted);
   cursor: pointer;
@@ -50,7 +50,7 @@
 }
 
 .editor-action-btn__done {
-  font-size: 12px;
+  font-size: var(--text-sm);
   font-weight: 600;
   color: var(--success);
 }
@@ -65,11 +65,11 @@
   top: calc(100% + 6px);
   right: 0;
   min-width: 170px;
-  padding: 4px;
+  padding: var(--space-1);
   background: var(--bg-secondary);
   border: 1px solid var(--border);
-  border-radius: 6px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+  border-radius: var(--radius-control);
+  box-shadow: var(--shadow-popover);
   z-index: 50;
   animation: editor-dropdown-in 0.12s ease-out;
 }
@@ -77,16 +77,16 @@
 .editor-dropdown__item {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   width: 100%;
-  padding: 8px 10px;
-  font-size: 13px;
+  padding: var(--space-2) 10px;
+  font-size: var(--text-ui);
   font-weight: 500;
   font-family: var(--font-sans);
   color: var(--text-primary);
   background: transparent;
   border: none;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
   transition: background 0.1s;
   text-align: left;
@@ -124,7 +124,7 @@
   overflow: auto;
   font-family: var(--font-mono);
   font-size: var(--font-size);
-  line-height: 1.6;
+  line-height: var(--leading-code);
 }
 
 .editor-container .cm-focused {
@@ -149,7 +149,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
+  gap: var(--space-3);
   max-width: calc(100% - 24px);
   max-height: calc(100% - 24px);
   padding: 6px;
@@ -164,7 +164,7 @@
 .editor-placeholder__brand {
   font-family: var(--font-mono);
   font-weight: 700;
-  font-size: 11px;
+  font-size: var(--text-xs);
   letter-spacing: 0.06em;
   color: var(--text-muted);
   transition: color 0.2s;
@@ -177,7 +177,7 @@
 
 .editor-placeholder__hero {
   margin: 0;
-  font-size: 15px;
+  font-size: var(--text-base);
   font-weight: 500;
   color: var(--text-secondary);
   letter-spacing: -0.01em;
@@ -187,10 +187,10 @@
   display: flex;
   flex-direction: column;
   align-self: stretch;
-  gap: 8px;
+  gap: var(--space-2);
   padding: 14px;
   border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--border));
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   background: color-mix(in srgb, var(--accent) 6%, var(--bg-secondary));
   color: var(--text-primary);
   font: inherit;
@@ -209,21 +209,21 @@
 }
 
 .editor-placeholder__quick-label {
-  font-size: 13px;
+  font-size: var(--text-ui);
   font-weight: 600;
 }
 
 .editor-placeholder__quick code {
   font-family: var(--font-mono);
-  font-size: 12px;
-  line-height: 1.6;
+  font-size: var(--text-sm);
+  line-height: var(--leading-code);
   white-space: pre;
 }
 
 .editor-placeholder__quick-hint {
   color: var(--text-secondary);
-  font-size: 11px;
-  line-height: 1.5;
+  font-size: var(--text-xs);
+  line-height: var(--leading-body);
 }
 
 .editor-placeholder__divider {
@@ -232,7 +232,7 @@
   gap: 10px;
   width: 100%;
   color: var(--text-muted);
-  font-size: 11px;
+  font-size: var(--text-xs);
 }
 
 .editor-placeholder__divider::before,
@@ -256,9 +256,9 @@
   align-items: center;
   gap: 5px;
   width: 110px;
-  padding: 10px 8px 9px;
+  padding: 10px var(--space-2) 9px;
   border: 1px dashed color-mix(in srgb, var(--border) 70%, transparent);
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   background: transparent;
   cursor: pointer;
   transition: border-color 0.15s, background 0.15s;
@@ -277,7 +277,7 @@
   justify-content: center;
   width: 28px;
   height: 28px;
-  border-radius: 6px;
+  border-radius: var(--radius-control);
   background: transparent;
   color: var(--text-muted);
   transition: color 0.15s;
@@ -288,16 +288,16 @@
 }
 
 .editor-placeholder__card-label {
-  font-size: 12px;
+  font-size: var(--text-sm);
   font-weight: 500;
   color: var(--text-secondary);
-  line-height: 1;
+  line-height: var(--leading-none);
 }
 
 .editor-placeholder__card-desc {
-  font-size: 10px;
+  font-size: var(--text-badge);
   color: var(--text-muted);
-  line-height: 1.3;
+  line-height: var(--leading-control);
 }
 
 /* --- Import Quick Fix: lint gutter & diagnostics --- */
@@ -316,7 +316,7 @@
 /* Info-level diagnostic underline: subtle dotted instead of aggressive squiggly */
 .editor-container .cm-lintRange-info {
   background-image: none;
-  text-decoration: underline dotted color-mix(in srgb, var(--accent, #e2b714) 60%, transparent);
+  text-decoration: underline dotted color-mix(in srgb, var(--accent) 60%, transparent);
   text-decoration-thickness: 1.5px;
   text-underline-offset: 3px;
 }
@@ -324,13 +324,13 @@
 /* Lint tooltip (the quick-fix action panel) */
 .cm-panel.cm-lint-panel,
 .cm-tooltip.cm-tooltip-lint {
-  background: var(--bg-secondary, #1e1e2e);
-  border: 1px solid var(--border, #3b3b4f);
-  border-radius: 6px;
-  font-family: var(--font-sans, system-ui, sans-serif);
-  font-size: 13px;
-  color: var(--text-primary, #cdd6f4);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  font-family: var(--font-sans);
+  font-size: var(--text-ui);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-popover);
   padding: 0;
   overflow: hidden;
 }
@@ -338,32 +338,32 @@
 .cm-tooltip-lint .cm-diagnostic {
   padding: 6px 10px;
   border-left: none;
-  font-family: var(--font-sans, system-ui, sans-serif);
+  font-family: var(--font-sans);
 }
 
 .cm-tooltip-lint .cm-diagnostic-info {
-  border-left: 3px solid var(--accent, #e2b714);
+  border-left: 3px solid var(--accent);
 }
 
 /* Quick-fix action buttons */
 .cm-tooltip-lint .cm-diagnostic button {
   display: inline-block;
-  margin-top: 4px;
-  padding: 3px 8px;
-  font-size: 12px;
-  font-family: var(--font-mono, monospace);
+  margin-top: var(--space-1);
+  padding: 3px var(--space-2);
+  font-size: var(--text-sm);
+  font-family: var(--font-mono);
   font-weight: 500;
-  color: var(--accent, #e2b714);
-  background: color-mix(in srgb, var(--accent, #e2b714) 10%, transparent);
-  border: 1px solid color-mix(in srgb, var(--accent, #e2b714) 30%, transparent);
-  border-radius: 4px;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  border-radius: var(--radius-sm);
   cursor: pointer;
   transition: background 0.1s, border-color 0.1s;
 }
 
 .cm-tooltip-lint .cm-diagnostic button:hover {
-  background: color-mix(in srgb, var(--accent, #e2b714) 20%, transparent);
-  border-color: var(--accent, #e2b714);
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
+  border-color: var(--accent);
 }
 
 /* Lint gutter styling */

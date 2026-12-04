@@ -1,0 +1,226 @@
+/* Shared typography, spacing and semantic palettes for the workspace and reading pages. */
+:root {
+  --font-mono: "Geist Mono", "SF Mono", "Fira Code", "Cascadia Code", monospace;
+  --font-sans:
+    "Geist Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui,
+    sans-serif;
+  --font-size: var(--text-base);
+  --editor-font: "Geist Mono", monospace;
+
+  --radius: var(--radius-control);
+  --radius-sm: 0.25rem;
+
+  --text-badge: 0.625rem;
+  --text-xs: 0.6875rem;
+  --text-sm: 0.75rem;
+  --text-ui: 0.8125rem;
+  --text-base: 0.875rem;
+  --text-reading: 1rem;
+  --text-lead: 1.125rem;
+  --text-title: 1.375rem;
+  --text-heading: 1.75rem;
+  --text-section: clamp(1.75rem, 3.1vw, 2.5rem);
+  --text-display: clamp(1.75rem, 4vw, 2.75rem);
+  --text-hero: clamp(2.125rem, 5vw, 3.625rem);
+
+  --leading-none: 1;
+  --leading-display: 1.1;
+  --leading-tight: 1.2;
+  --leading-control: 1.35;
+  --leading-body: 1.5;
+  --leading-code: 1.6;
+  --leading-reading: 1.7;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+  --space-24: 6rem;
+
+  --radius-control: 0.5rem;
+  --radius-panel: 0.75rem;
+  --radius-pill: 999px;
+  --control-height: 2rem;
+  --toolbar-height: 3.5rem;
+  --pane-bar-height: 2.625rem;
+  --content-width: 72.5rem;
+
+  --on-accent: #211e0d;
+  --on-solid: #fff;
+  --preview-canvas: #fff;
+  --language-ts: #2267ad;
+  --language-ts-hover: #235a97;
+  --language-web: #a8331e;
+  --language-web-hover: #932c19;
+  --scrim: #0008;
+  --shadow-color: #0003;
+  --shadow-popover: 0 6px 20px var(--shadow-color);
+  --shadow-dialog: 0 14px 44px var(--shadow-color);
+  --transition-fast: 140ms ease-out;
+
+  --focus-ring: var(--accent-ink);
+}
+
+/* ============================================
+   LIGHT THEME
+   ============================================ */
+[data-theme="light"] {
+  color-scheme: light;
+
+  --bg-primary: #fcfaf3;
+  --bg-secondary: #f4f1e7;
+  --bg-tertiary: #eae6d9;
+
+  /* Text */
+  --text-primary: #1f2328;
+  --text-secondary: #514e45;
+  --text-muted: #615d51;
+
+  /* Accent */
+  --accent: #f0d000;
+  --accent-hover: #e5c600;
+  --accent-ink: #705c00;
+  --web-ink: #a22f18;
+  --react-ink: #006180;
+
+  /* Borders */
+  --border: #d6d0c0;
+  --border-subtle: #e9e4d6;
+
+  /* Semantic */
+  --error: #b42328;
+  --on-error: #fff;
+  --warning: #875b00;
+  --info: #075bb9;
+  --success: #1a7f37;
+
+  /* Toolbar */
+  --toolbar-bg: #fcfaf3;
+
+  /* Status bar */
+  --statusbar-bg: #f4f1e7;
+
+  /* Divider */
+  --divider-bg: #eae6d9;
+  --divider-hover: #dcd9ce;
+  --divider-handle: #656d76;
+
+  /* Editor */
+  --editor-bg: #fcfaf3;
+  --editor-fg: #1f2328;
+  --editor-gutter-bg: #f4f1e7;
+  --editor-gutter-fg: #626a71;
+  --editor-active-line: #f4f1e7;
+  --editor-selection: #075bb922;
+  --editor-bracket-match: #075bb930;
+
+  /* Console */
+  --console-bg: #f4f1e7;
+  --console-hover: #eae6d9;
+  --console-warn-bg: #fff8c5;
+  --console-warn-fg: #7a5e00;
+  --console-warn-border: #f0d000aa;
+  --console-error-bg: #ffebe9;
+  --console-error-fg: #b42328;
+  --console-error-border: #b4232844;
+  --console-info-fg: #075bb9;
+  --console-stack-bg: #eae6d9;
+
+  /* Syntax (for console values) */
+  --syntax-string: #0a3069;
+  --syntax-number: #0550ae;
+  --syntax-keyword: #b42328;
+  --syntax-function: #8250df;
+  --syntax-comment: #596571;
+
+  /* Run button */
+  --run-btn-bg: #1f883d;
+  --run-btn-fg: #ffffff;
+  --run-btn-hover: #1a7f37;
+}
+
+/* ============================================
+   DARK THEME
+   ============================================ */
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg-primary: #201f1d;
+  --bg-secondary: #282724;
+  --bg-tertiary: #33312d;
+
+  /* Text */
+  --text-primary: #e6edf3;
+  --text-secondary: #c8c5bb;
+  --text-muted: #a8a79f;
+
+  /* Accent */
+  --accent: #f0d000;
+  --accent-hover: #f5da30;
+  --accent-ink: var(--accent);
+  --web-ink: #ff7b58;
+  --react-ink: #61dafb;
+
+  /* Borders */
+  --border: #414039;
+  --border-subtle: #33312d;
+
+  /* Semantic */
+  --error: #f85149;
+  --on-error: #201f1d;
+  --warning: #d29922;
+  --info: #58a6ff;
+  --success: #3fb950;
+
+  /* Toolbar */
+  --toolbar-bg: #282724;
+
+  /* Status bar */
+  --statusbar-bg: #201f1d;
+
+  /* Divider */
+  --divider-bg: #33312d;
+  --divider-hover: #414039;
+  --divider-handle: #8b949e;
+
+  /* Editor */
+  --editor-bg: #201f1d;
+  --editor-fg: #e6edf3;
+  --editor-gutter-bg: #201f1d;
+  --editor-gutter-fg: #949fa9;
+  --editor-active-line: #28272466;
+  --editor-selection: #58a6ff33;
+  --editor-bracket-match: #58a6ff38;
+
+  /* Console */
+  --console-bg: #201f1d;
+  --console-hover: #282724;
+  --console-warn-bg: #d299220f;
+  --console-warn-fg: #d29922;
+  --console-warn-border: #d2992233;
+  --console-error-bg: #f851490f;
+  --console-error-fg: #f85149;
+  --console-error-border: #f8514933;
+  --console-info-fg: #58a6ff;
+  --console-stack-bg: #282724;
+
+  /* Syntax (for console values) */
+  --syntax-string: #a5d6ff;
+  --syntax-number: #79c0ff;
+  --syntax-keyword: #ff7b72;
+  --syntax-function: #d2a8ff;
+  --syntax-comment: #8b949e;
+
+  /* Run button */
+  --run-btn-bg: #217839;
+  --run-btn-fg: #ffffff;
+  --run-btn-hover: #1c6c33;
+}
+

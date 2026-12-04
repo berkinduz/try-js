@@ -1,7 +1,7 @@
 .gallery-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.5);
+  background: var(--scrim);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -18,7 +18,7 @@
   max-height: 88dvh;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.2);
+  box-shadow: var(--shadow-dialog);
   animation: gallery-scale-in 0.15s ease-out;
 }
 
@@ -26,13 +26,13 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 16px 20px;
+  padding: var(--space-4) var(--space-5);
   border-bottom: 1px solid var(--border);
   flex-shrink: 0;
 }
 
 .gallery-title {
-  font-size: 15px;
+  font-size: var(--text-base);
   font-weight: 600;
   font-family: var(--font-sans);
   color: var(--text-primary);
@@ -62,11 +62,11 @@
 
 .gallery-body {
   overflow-y: auto;
-  padding: 16px 20px;
+  padding: var(--space-4) var(--space-5);
 }
 
 .gallery-category {
-  margin-bottom: 20px;
+  margin-bottom: var(--space-5);
 }
 
 .gallery-category:last-child {
@@ -74,26 +74,26 @@
 }
 
 .gallery-category-name {
-  font-size: 11px;
+  font-size: var(--text-xs);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.5px;
   color: var(--text-muted);
-  margin: 0 0 8px;
+  margin: 0 0 var(--space-2);
   font-family: var(--font-sans);
 }
 
 .gallery-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .gallery-card {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 10px 12px;
+  padding: 10px var(--space-3);
   background: var(--bg-secondary);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-sm);
@@ -111,22 +111,22 @@
 }
 
 .gallery-card-title {
-  font-size: 13px;
+  font-size: var(--text-ui);
   font-weight: 600;
   color: var(--text-primary);
-  line-height: 1.3;
+  line-height: var(--leading-control);
 }
 
 .gallery-card-desc {
-  font-size: 11px;
+  font-size: var(--text-xs);
   color: var(--text-muted);
-  line-height: 1.3;
+  line-height: var(--leading-control);
 }
 
 .gallery-card-lang {
-  font-size: 10px;
+  font-size: var(--text-badge);
   font-weight: 700;
-  margin-top: 4px;
+  margin-top: var(--space-1);
   font-family: var(--font-mono);
 }
 
@@ -135,7 +135,7 @@
 }
 
 .gallery-card-lang--ts {
-  color: #3178c6;
+  color: var(--info);
 }
 
 @keyframes gallery-fade-in {
@@ -143,7 +143,7 @@
     background-color: transparent;
   }
   to {
-    background-color: rgba(0, 0, 0, 0.5);
+    background-color: var(--scrim);
   }
 }
 
@@ -157,7 +157,7 @@
 }
 
 .gallery-search {
-  padding: 0 20px;
+  padding: 0 var(--space-5);
   flex-shrink: 0;
 }
 .gallery-search .examples-filters {
@@ -172,7 +172,7 @@
   height: 38px;
 }
 .gallery-search .examples-filter-row {
-  margin: 12px 0;
+  margin: var(--space-3) 0;
 }
 .gallery-search .examples-filter-row button {
   min-height: 30px;
@@ -180,7 +180,7 @@
 }
 .gallery-example {
   border: 1px solid var(--border);
-  border-radius: 7px;
+  border-radius: var(--radius-control);
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -199,12 +199,12 @@
 }
 .gallery-example .gallery-card-lang {
   color: var(--text-secondary);
-  font-size: 10px;
+  font-size: var(--text-badge);
 }
 .gallery-details {
   padding: 9px 14px;
   border-top: 1px solid var(--border);
-  font-size: 10px;
+  font-size: var(--text-badge);
   color: var(--text-secondary);
   text-decoration: none;
 }
@@ -213,21 +213,21 @@
   text-decoration: underline;
 }
 .gallery-footer {
-  padding: 12px 20px;
+  padding: var(--space-3) var(--space-5);
   border-top: 1px solid var(--border);
-  font-size: 11px;
+  font-size: var(--text-xs);
 }
 .gallery-footer a {
   color: var(--text-primary);
   text-underline-offset: 3px;
 }
 .gallery-close {
-  font-size: 21px;
+  font-size: var(--text-title);
   color: var(--text-primary);
 }
 .gallery-empty {
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: var(--text-sm);
 }
 .gallery-modal button:focus-visible,
 .gallery-modal a:focus-visible,
@@ -241,7 +241,7 @@
     max-height: 94dvh;
   }
   .gallery-header {
-    padding: 12px 14px;
+    padding: var(--space-3) 14px;
   }
   .gallery-search {
     padding: 0 14px;

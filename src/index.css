@@ -1,21 +1,6 @@
-/* ============================================
-   JS Park - Design System & Global Styles
-   ============================================ */
-
 @import "@fontsource-variable/geist";
 
-:root {
-  --font-mono: "Geist Mono", "SF Mono", "Fira Code", "Cascadia Code", monospace;
-  --font-sans:
-    "Geist Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui,
-    sans-serif;
-  --font-size: 14px;
-  --editor-font: "Geist Mono", monospace;
-
-  /* Spacing */
-  --radius: 8px;
-  --radius-sm: 4px;
-}
+@import "./design-tokens.css";
 
 .embed-mobile-layout { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); min-height: 0; flex: 1; }
 
@@ -30,160 +15,6 @@
   clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
-}
-
-/* ============================================
-   LIGHT THEME
-   ============================================ */
-[data-theme="light"] {
-  /* Backgrounds - base: hsl(48, 33.3%, 97.1%) */
-  --bg-primary: #faf8f0;
-  --bg-secondary: #f3f1e8;
-  --bg-tertiary: #e8e6dc;
-
-  /* Text */
-  --text-primary: #1f2328;
-  --text-secondary: #505b65;
-  --text-muted: #5f6262;
-
-  /* Accent */
-  --accent: #f0d000;
-  --accent-hover: #e0c200;
-  --accent-ink: #705c00;
-  --web-ink: #a22f18;
-  --react-ink: #006180;
-
-  /* Borders */
-  --border: #d1d9e0;
-  --border-subtle: #e8ecf0;
-
-  /* Semantic */
-  --error: #cf222e;
-  --on-error: #fff;
-  --warning: #875b00;
-  --info: #0969da;
-  --success: #1a7f37;
-
-  /* Toolbar */
-  --toolbar-bg: #faf8f0;
-
-  /* Status bar */
-  --statusbar-bg: #f3f1e8;
-
-  /* Divider */
-  --divider-bg: #e8e6dc;
-  --divider-hover: #dcd9ce;
-  --divider-handle: #656d76;
-
-  /* Editor */
-  --editor-bg: #faf8f0;
-  --editor-fg: #1f2328;
-  --editor-gutter-bg: #f3f1e8;
-  --editor-gutter-fg: #626a71;
-  --editor-active-line: #f3f1e8;
-  --editor-selection: #0969da22;
-  --editor-bracket-match: #0969da30;
-
-  /* Console */
-  --console-bg: #f3f1e8;
-  --console-hover: #e8e6dc;
-  --console-warn-bg: #fff8c5;
-  --console-warn-fg: #7a5e00;
-  --console-warn-border: #f0d000aa;
-  --console-error-bg: #ffebe9;
-  --console-error-fg: #cf222e;
-  --console-error-border: #cf222e44;
-  --console-info-fg: #0969da;
-  --console-stack-bg: #e8e6dc;
-
-  /* Syntax (for console values) */
-  --syntax-string: #0a3069;
-  --syntax-number: #0550ae;
-  --syntax-keyword: #cf222e;
-  --syntax-function: #8250df;
-  --syntax-comment: #6e7781;
-
-  /* Run button */
-  --run-btn-bg: #1f883d;
-  --run-btn-fg: #ffffff;
-  --run-btn-hover: #1a7f37;
-}
-
-/* ============================================
-   DARK THEME
-   ============================================ */
-[data-theme="dark"] {
-  /* Backgrounds - base: hsl(60, 2.7%, 14.5%) */
-  --bg-primary: #252524;
-  --bg-secondary: #2c2c2a;
-  --bg-tertiary: #353533;
-
-  /* Text */
-  --text-primary: #e6edf3;
-  --text-secondary: #b2bbc6;
-  --text-muted: #a0aab5;
-
-  /* Accent */
-  --accent: #f0d000;
-  --accent-hover: #f5da30;
-  --accent-ink: var(--accent);
-  --web-ink: #ff7b58;
-  --react-ink: #61dafb;
-
-  /* Borders */
-  --border: #3d3d3a;
-  --border-subtle: #353533;
-
-  /* Semantic */
-  --error: #f85149;
-  --on-error: #252524;
-  --warning: #d29922;
-  --info: #58a6ff;
-  --success: #3fb950;
-
-  /* Toolbar */
-  --toolbar-bg: #2c2c2a;
-
-  /* Status bar */
-  --statusbar-bg: #252524;
-
-  /* Divider */
-  --divider-bg: #353533;
-  --divider-hover: #3d3d3a;
-  --divider-handle: #8b949e;
-
-  /* Editor */
-  --editor-bg: #252524;
-  --editor-fg: #e6edf3;
-  --editor-gutter-bg: #252524;
-  --editor-gutter-fg: #949fa9;
-  --editor-active-line: #2c2c2a66;
-  --editor-selection: #58a6ff33;
-  --editor-bracket-match: #58a6ff38;
-
-  /* Console */
-  --console-bg: #252524;
-  --console-hover: #2c2c2a;
-  --console-warn-bg: #d299220f;
-  --console-warn-fg: #d29922;
-  --console-warn-border: #d2992233;
-  --console-error-bg: #f851490f;
-  --console-error-fg: #f85149;
-  --console-error-border: #f8514933;
-  --console-info-fg: #58a6ff;
-  --console-stack-bg: #2c2c2a;
-
-  /* Syntax (for console values) */
-  --syntax-string: #a5d6ff;
-  --syntax-number: #79c0ff;
-  --syntax-keyword: #ff7b72;
-  --syntax-function: #d2a8ff;
-  --syntax-comment: #8b949e;
-
-  /* Run button */
-  --run-btn-bg: #238636;
-  --run-btn-fg: #ffffff;
-  --run-btn-hover: #1e8136;
 }
 
 /* ============================================
@@ -216,6 +47,15 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+:where(a, button, input, select, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+button:disabled {
+  cursor: default;
+}
+
 /* Scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
@@ -228,7 +68,7 @@ body {
 
 ::-webkit-scrollbar-thumb {
   background: var(--border);
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
 }
 
 ::-webkit-scrollbar-thumb:hover {
@@ -238,7 +78,7 @@ body {
 /* Selection */
 ::selection {
   background: var(--accent);
-  color: #000;
+  color: var(--on-accent);
 }
 
 /* Embed mode */
@@ -248,10 +88,10 @@ body {
   justify-content: flex-end;
   gap: 6px;
   flex-shrink: 0;
-  padding: 8px 12px;
+  padding: var(--space-2) var(--space-3);
   border-top: 1px solid var(--border);
   background: var(--bg-secondary);
-  font-size: 12px;
+  font-size: var(--text-sm);
   font-weight: 500;
   font-family: var(--font-sans);
   color: var(--text-primary);
@@ -275,9 +115,9 @@ body {
 
   .mobile-tab {
     flex: 1;
-    padding: 8px 0;
+    padding: var(--space-2) 0;
     text-align: center;
-    font-size: 12px;
+    font-size: var(--text-sm);
     font-weight: 600;
     color: var(--text-muted);
     background: transparent;
@@ -303,12 +143,12 @@ body {
     justify-content: center;
     min-width: 16px;
     height: 16px;
-    padding: 0 4px;
-    margin-left: 4px;
-    font-size: 10px;
+    padding: 0 var(--space-1);
+    margin-left: var(--space-1);
+    font-size: var(--text-badge);
     font-weight: 700;
     background: var(--error);
     color: var(--on-error);
-    border-radius: 8px;
+    border-radius: var(--radius-control);
   }
 }

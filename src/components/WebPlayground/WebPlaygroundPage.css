@@ -14,7 +14,7 @@
   align-items: center;
   gap: 6px;
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: var(--text-sm);
   font-weight: 600;
   padding: 10px 14px;
   border: none;
@@ -36,7 +36,7 @@
 
 .web-sub-toggle__btn {
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: var(--text-sm);
   font-weight: 700;
   padding: 6px 14px;
   border: none;

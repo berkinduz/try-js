@@ -4,10 +4,10 @@
   align-items: center;
   justify-content: space-between;
   height: 26px;
-  padding: 0 12px;
+  padding: 0 var(--space-3);
   background: var(--statusbar-bg);
   border-top: 1px solid var(--border);
-  font-size: 11px;
+  font-size: var(--text-xs);
   color: var(--text-muted);
   flex-shrink: 0;
   user-select: none;
@@ -34,16 +34,16 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: var(--space-1);
   height: 20px;
-  padding: 2px 8px 2px 6px;
-  font-size: 11px;
+  padding: 2px var(--space-2) 2px 6px;
+  font-size: var(--text-xs);
   font-weight: 500;
   font-family: inherit;
   color: var(--text-muted);
   background: transparent;
   border: 1px solid transparent;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
   transition:
     background 0.15s,
@@ -64,7 +64,7 @@
   width: 320px;
   padding: 14px;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius-panel);
   background:
     radial-gradient(
       120% 130% at 0% 0%,
@@ -73,7 +73,7 @@
     ),
     var(--bg-secondary);
   color: var(--text-secondary);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.28);
+  box-shadow: var(--shadow-popover);
   visibility: hidden;
   opacity: 0;
   transform: translateY(6px);
@@ -97,14 +97,14 @@
 .statusbar__help-heading {
   display: flex;
   align-items: baseline;
-  gap: 8px;
+  gap: var(--space-2);
   margin-bottom: 10px;
   color: var(--text-primary);
 }
 
 .statusbar__help-eyebrow {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: var(--text-badge);
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -120,8 +120,8 @@
 }
 
 .statusbar__help-list li {
-  line-height: 1.35;
-  font-size: 12px;
+  line-height: var(--leading-control);
+  font-size: var(--text-sm);
 }
 
 .statusbar__help-list strong {
@@ -136,18 +136,18 @@
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-  font-size: 11px;
+  font-size: var(--text-xs);
   color: var(--text-muted);
 }
 
 .statusbar__help-shortcuts kbd {
   display: inline-block;
   margin-right: 2px;
-  padding: 1px 4px;
+  padding: 1px var(--space-1);
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: var(--text-badge);
   border: 1px solid var(--border);
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   background: var(--bg-tertiary);
   color: var(--text-primary);
 }
@@ -156,28 +156,28 @@
 .statusbar__appearance {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-left: 8px;
+  gap: var(--space-2);
+  margin-left: var(--space-2);
   padding-left: 10px;
   border-left: 1px solid var(--border);
 }
 
 .statusbar__select {
   height: 22px;
-  padding: 0 8px 0 6px;
-  font-size: 11px;
+  padding: 0 var(--space-2) 0 6px;
+  font-size: var(--text-xs);
   font-weight: 500;
   font-family: inherit;
   color: var(--text-primary);
   background: var(--bg-tertiary);
   border: 1px solid var(--border);
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
   appearance: none;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' viewBox='0 0 10 10'%3E%3Cpath fill='%238b949e' d='M5 6.5L1 2.5h8z'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 5px center;
-  padding-right: 20px;
+  padding-right: var(--space-5);
   transition:
     background 0.15s,
     border-color 0.15s;
@@ -188,7 +188,7 @@
   border-color: var(--text-muted);
 }
 
-.statusbar__vim-btn { height: 22px; padding: 0 6px; border: 1px solid var(--border); border-radius: 4px; color: var(--text-muted); background: transparent; font: 11px var(--font-mono); cursor: pointer; }
+.statusbar__vim-btn { height: 22px; padding: 0 6px; border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text-muted); background: transparent; font: var(--text-xs) var(--font-mono); cursor: pointer; }
 .statusbar__vim-btn.active { color: var(--text-primary); border-color: var(--accent-ink); }
 .statusbar__vim-btn:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
 
@@ -200,7 +200,7 @@
 /* Shortcut (⌘) button - left of font selector, hover shows tooltip; hidden on mobile */
 .statusbar__shortcut-wrap {
   position: relative;
-  margin-right: 4px;
+  margin-right: var(--space-1);
 }
 
 @media (max-width: 768px) {
@@ -217,7 +217,7 @@
   height: 22px;
   padding: 0;
   border: none;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--text-muted);
   cursor: pointer;
@@ -232,25 +232,25 @@
 }
 
 .statusbar__shortcut-icon {
-  font-size: 14px;
+  font-size: var(--text-base);
   font-weight: 600;
-  line-height: 1;
+  line-height: var(--leading-none);
 }
 
 .statusbar__shortcut-tooltip {
   position: absolute;
   bottom: 100%;
   left: 0;
-  margin-bottom: 12px;
-  padding: 8px 12px;
+  margin-bottom: var(--space-3);
+  padding: var(--space-2) var(--space-3);
   background: var(--bg-secondary);
   border: 1px solid var(--border);
-  border-radius: 6px;
-  font-size: 12px;
+  border-radius: var(--radius-control);
+  font-size: var(--text-sm);
   font-weight: 500;
   color: var(--text-primary);
   white-space: nowrap;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  box-shadow: var(--shadow-popover);
   visibility: hidden;
   opacity: 0;
   transition:
@@ -270,7 +270,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  margin-bottom: 4px;
+  margin-bottom: var(--space-1);
 }
 
 .statusbar__shortcut-row:last-child {
@@ -280,25 +280,25 @@
 .statusbar__shortcut-tooltip kbd {
   display: inline-block;
   padding: 2px 6px;
-  font-size: 11px;
+  font-size: var(--text-xs);
   font-family: var(--font-mono);
   background: var(--bg-tertiary);
   border: 1px solid var(--border);
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
 }
 
 .statusbar__snippets-btn {
   display: flex;
   align-items: center;
-  gap: 4px;
-  padding: 2px 8px 2px 6px;
-  font-size: 11px;
+  gap: var(--space-1);
+  padding: 2px var(--space-2) 2px 6px;
+  font-size: var(--text-xs);
   font-weight: 500;
   font-family: inherit;
   color: var(--text-muted);
   background: transparent;
   border: 1px solid transparent;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
   transition:
     background 0.15s,
@@ -315,15 +315,15 @@
 .statusbar__features-link {
   display: flex;
   align-items: center;
-  gap: 4px;
-  padding: 2px 8px 2px 6px;
-  font-size: 11px;
+  gap: var(--space-1);
+  padding: 2px var(--space-2) 2px 6px;
+  font-size: var(--text-xs);
   font-weight: 500;
   font-family: inherit;
   color: var(--text-muted);
   background: transparent;
   border: 1px solid transparent;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
   text-decoration: none;
   transition:
@@ -370,9 +370,9 @@
       "links metrics"
       "appearance appearance";
     height: auto;
-    padding: 8px 10px;
+    padding: var(--space-2) 10px;
     align-items: stretch;
-    gap: 6px 8px;
+    gap: 6px var(--space-2);
   }
 
   .statusbar__left {
@@ -392,14 +392,14 @@
     justify-content: flex-end;
     align-self: center;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-2);
     flex-wrap: wrap;
     max-width: 160px;
     min-height: 24px;
   }
 
   .statusbar__item {
-    font-size: 11px;
+    font-size: var(--text-xs);
     white-space: nowrap;
   }
 
@@ -407,13 +407,13 @@
   .statusbar__snippets-btn,
   .statusbar__features-link {
     height: 24px;
-    padding: 2px 8px;
+    padding: 2px var(--space-2);
     border: 1px solid var(--border);
     background: var(--bg-secondary);
   }
 
   .statusbar__btn-text {
-    line-height: 1;
+    line-height: var(--leading-none);
   }
 
   .statusbar__log-count {
@@ -436,7 +436,7 @@
     flex: 1;
     min-width: 0;
     height: 26px;
-    font-size: 12px;
+    font-size: var(--text-sm);
   }
 
   .statusbar__help-tooltip {

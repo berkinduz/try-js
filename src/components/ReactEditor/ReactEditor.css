@@ -8,7 +8,7 @@
 .react-editor__tabs {
   display: flex;
   gap: 0;
-  padding: 0 8px;
+  padding: 0 var(--space-2);
   height: 32px;
   align-items: stretch;
   background: var(--bg-secondary);
@@ -23,7 +23,7 @@
 
 .react-editor__tab {
   padding: 0 14px;
-  font-size: 12px;
+  font-size: var(--text-sm);
   font-weight: 600;
   font-family: var(--font-mono);
   color: var(--text-muted);
@@ -91,28 +91,28 @@
 
 .react-editor__placeholder-brand {
   font-family: var(--font-mono);
-  font-size: 18px;
+  font-size: var(--text-lead);
   font-weight: 800;
   color: var(--react-ink);
   letter-spacing: -0.5px;
 }
 
 .react-editor__placeholder-hero {
-  font-size: 13px;
+  font-size: var(--text-ui);
   color: var(--text-muted);
   font-family: var(--font-sans);
 }
 
 .react-editor__placeholder-btn {
-  margin-top: 4px;
-  padding: 6px 16px;
-  font-size: 12px;
+  margin-top: var(--space-1);
+  padding: 6px var(--space-4);
+  font-size: var(--text-sm);
   font-weight: 600;
   font-family: var(--font-sans);
   color: var(--text-primary);
   background: var(--bg-tertiary);
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: var(--radius-control);
   cursor: pointer;
   transition: background 0.15s, border-color 0.15s;
 }
