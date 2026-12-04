@@ -284,140 +284,88 @@ interface IdentifierLocation {
   name: string;
   from: number;
   to: number;
-  line: number;
 }
 
-/**
- * Find identifiers that look like they might be undefined and have
- * an import suggestion available.
- */
-function findUndefinedIdentifiers(source: string): IdentifierLocation[] {
-  const results: IdentifierLocation[] = [];
-
-  // Collect locally declared identifiers
-  const localDecls = new Set<string>();
-
-  // Match declarations: const/let/var name, function name, class name
-  const declRegex = /(?:const|let|var)\s+(?:\{([^}]+)\}|\[([^\]]+)\]|(\w+))|(?:function\*?\s+(\w+))|(?:class\s+(\w+))/g;
-  let declMatch: RegExpExecArray | null;
-  while ((declMatch = declRegex.exec(source)) !== null) {
-    // Destructured object
-    if (declMatch[1]) {
-      for (const part of declMatch[1].split(",")) {
-        const name = part.split(":").pop()!.split("=")[0].trim();
-        if (name) localDecls.add(name);
-      }
+function collectDeclarations(source: string, bindings: Set<string>) {
+  const declarations = /(?:const|let|var)\s+(?:\{([^}]+)\}|\[([^\]]+)\]|(\w+))|(?:function\*?\s+(\w+))|(?:class\s+(\w+))/g;
+  for (const [, object, array, variable, fn, className] of source.matchAll(declarations)) {
+    let names = [variable || fn || className];
+    if (object) {
+      names = object.split(",").map(part => part.split(":").pop()!.split("=")[0].trim());
+    } else if (array) {
+      names = array.split(",").map(part => part.split("=")[0].trim().replace("...", ""));
     }
-    // Destructured array
-    else if (declMatch[2]) {
-      for (const part of declMatch[2].split(",")) {
-        const name = part.split("=")[0].trim();
-        if (name && name !== "...") localDecls.add(name.replace("...", ""));
-      }
-    }
-    // Simple declaration or function/class name
-    else {
-      const name = declMatch[3] || declMatch[4] || declMatch[5];
-      if (name) localDecls.add(name);
-    }
+    for (const name of names) if (name) bindings.add(name);
   }
+}
 
-  // Match parameter names in arrow functions and function declarations
-  const paramRegex = /(?:\(([^)]*)\)\s*(?:=>|{))|(?:(\w+)\s*=>)/g;
-  let paramMatch: RegExpExecArray | null;
-  while ((paramMatch = paramRegex.exec(source)) !== null) {
-    const params = paramMatch[1] || paramMatch[2] || "";
-    for (const param of params.split(",")) {
-      // Handle destructured params, default values, type annotations
-      const cleaned = param.split(":")[0].split("=")[0].replace(/[{}[\].]/g, " ").trim();
+function collectParameters(source: string, bindings: Set<string>) {
+  const parameters = /(?:\(([^)]*)\)\s*(?:=>|{))|(?:(\w+)\s*=>)/g;
+  for (const [, group, single] of source.matchAll(parameters)) {
+    for (const parameter of (group || single || "").split(",")) {
+      // Match the editor's lightweight treatment of type annotations, defaults and destructuring.
+      const cleaned = parameter.split(":")[0].split("=")[0].replace(/[{}[\].]/g, " ").trim();
       for (const name of cleaned.split(/\s+/)) {
-        const n = name.replace("...", "");
-        if (n && /^\w+$/.test(n)) localDecls.add(n);
+        if (/^\w+$/.test(name)) bindings.add(name);
       }
     }
   }
+}
 
-  // Also collect import bindings
-  const importBindingRegex = /import\s+(?:(\w+)|(\*\s+as\s+(\w+))|(?:\{([^}]+)\}))\s+from/g;
-  let importMatch: RegExpExecArray | null;
-  while ((importMatch = importBindingRegex.exec(source)) !== null) {
-    if (importMatch[1]) localDecls.add(importMatch[1]);
-    if (importMatch[3]) localDecls.add(importMatch[3]);
-    if (importMatch[4]) {
-      for (const part of importMatch[4].split(",")) {
-        const asMatch = part.trim().match(/(?:\w+\s+as\s+)?(\w+)/);
-        if (asMatch?.[1]) localDecls.add(asMatch[1]);
-      }
+function collectImports(source: string, bindings: Set<string>) {
+  const imports = /import\s+(?:(\w+)|(\*\s+as\s+(\w+))|(?:\{([^}]+)\}))\s+from/g;
+  for (const [, defaultName, , namespace, named] of source.matchAll(imports)) {
+    if (defaultName) bindings.add(defaultName);
+    if (namespace) bindings.add(namespace);
+    if (!named) continue;
+    for (const part of named.split(",")) {
+      const name = part.trim().match(/(?:\w+\s+as\s+)?(\w+)/)?.[1];
+      if (name) bindings.add(name);
     }
   }
+}
 
-  // Now find identifier usages that could be undefined
-  // Match word boundaries but not after . (property access), not in strings/comments
-  const lines = source.split("\n");
-  let offset = 0;
+const IGNORED_LINE_PREFIXES = ["import ", "//", "/*", "*"];
+const DECLARATION_KEYWORDS = ["const", "let", "var", "function", "class", "type", "interface", "enum"];
+const QUOTE_MARKS = ["'", '"', "`"];
 
-  for (let lineIdx = 0; lineIdx < lines.length; lineIdx++) {
-    const line = lines[lineIdx];
-    const trimmed = line.trim();
-
-    // Skip import lines, comments
-    if (trimmed.startsWith("import ") || trimmed.startsWith("//") || trimmed.startsWith("/*") || trimmed.startsWith("*")) {
-      offset += line.length + 1;
-      continue;
-    }
-
-    // Find identifiers in this line
-    const identRegex = /\b([A-Z_$][\w$]*)\b/g;
-    let identMatch: RegExpExecArray | null;
-
-    while ((identMatch = identRegex.exec(line)) !== null) {
-      const name = identMatch[1];
-      const charBefore = identMatch.index > 0 ? line[identMatch.index - 1] : "";
-
-      // Skip if after a dot (property access)
-      if (charBefore === ".") continue;
-
-      // Skip if it's a declaration keyword position
-      const beforeText = line.slice(0, identMatch.index).trim();
-      if (beforeText.endsWith("const") || beforeText.endsWith("let") || beforeText.endsWith("var") ||
-          beforeText.endsWith("function") || beforeText.endsWith("class") || beforeText.endsWith("type") ||
-          beforeText.endsWith("interface") || beforeText.endsWith("enum")) continue;
-
-      // Skip standard globals, local declarations, and short names
-      if (STANDARD_GLOBALS.has(name)) continue;
-      if (localDecls.has(name)) continue;
-
-      // Check if we have an import suggestion for this identifier
-      if (!IMPORT_MAP[name]) continue;
-
-      // Skip if already imported
-      if (isAlreadyImported(source, name)) continue;
-
-      // Skip identifiers inside string literals (simple heuristic)
-      const beforeStr = line.slice(0, identMatch.index);
-      const singleQuotes = (beforeStr.match(/'/g) || []).length;
-      const doubleQuotes = (beforeStr.match(/"/g) || []).length;
-      const backticks = (beforeStr.match(/`/g) || []).length;
-      if (singleQuotes % 2 !== 0 || doubleQuotes % 2 !== 0 || backticks % 2 !== 0) continue;
-
-      results.push({
-        name,
-        from: offset + identMatch.index,
-        to: offset + identMatch.index + name.length,
-        line: lineIdx + 1,
-      });
-    }
-
-    offset += line.length + 1;
+function canSuggestImport(source: string, name: string, linePrefix: string, bindings: Set<string>): boolean {
+  if (!Object.prototype.hasOwnProperty.call(IMPORT_MAP, name) || STANDARD_GLOBALS.has(name) || bindings.has(name)) {
+    return false;
   }
+  if (linePrefix.endsWith(".") || isAlreadyImported(source, name)) return false;
 
-  // Deduplicate by name (only show first occurrence)
+  const trimmed = linePrefix.trimEnd();
+  if (DECLARATION_KEYWORDS.some(keyword => trimmed.endsWith(keyword))) return false;
+
+  // An unclosed quote on this line likely puts the identifier inside a string.
+  return QUOTE_MARKS.every(quote => linePrefix.split(quote).length % 2 === 1);
+}
+
+/** Find the first source occurrence of each unresolved identifier with a known import. */
+function findUndefinedIdentifiers(source: string): IdentifierLocation[] {
+  const bindings = new Set<string>();
+  collectDeclarations(source, bindings);
+  collectParameters(source, bindings);
+  collectImports(source, bindings);
+
+  const results: IdentifierLocation[] = [];
   const seen = new Set<string>();
-  return results.filter((r) => {
-    if (seen.has(r.name)) return false;
-    seen.add(r.name);
-    return true;
-  });
+  let offset = 0;
+  for (const line of source.split("\n")) {
+    const lineOffset = offset;
+    offset += line.length + 1;
+    const trimmed = line.trim();
+    if (IGNORED_LINE_PREFIXES.some(prefix => trimmed.startsWith(prefix))) continue;
+
+    for (const { 1: name, index } of line.matchAll(/\b([A-Z_$][\w$]*)\b/g)) {
+      if (seen.has(name) || !canSuggestImport(source, name, line.slice(0, index), bindings)) continue;
+      const from = lineOffset + index;
+      results.push({ name, from, to: from + name.length });
+      seen.add(name);
+    }
+  }
+  return results;
 }
 
 // ---------------------------------------------------------------------------
