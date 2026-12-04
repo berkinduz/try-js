@@ -296,7 +296,7 @@ export function FeaturesPage() {
             </a>
             <a href="/snippets">Examples</a>
             <a
-              href="https://github.com/berkinduz/try-js"
+              href="https://github.com/berkinduz/tryjs"
               target="_blank"
               rel="noopener noreferrer"
             >

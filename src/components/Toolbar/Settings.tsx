@@ -172,7 +172,7 @@ function Help({ openShortcuts }: { openShortcuts: () => void }) {
     <nav class="settings-help__links" aria-label="TryJS resources">
       <a href="/snippets">Examples</a>
       <a href="/features">Features</a>
-      <a href="https://github.com/berkinduz/try-js" target="_blank" rel="noopener noreferrer">GitHub <ExternalArrow /></a>
+      <a href="https://github.com/berkinduz/tryjs" target="_blank" rel="noopener noreferrer">GitHub <ExternalArrow /></a>
       <button class="settings-panel__desktop" type="button" onClick={openShortcuts}>Shortcuts</button>
       <a href="https://buymeacoffee.com/berkinduz" target="_blank" rel="noopener noreferrer"
         onClick={() => trackSupportClick("help")}>Buy Me a Coffee <ExternalArrow /></a>

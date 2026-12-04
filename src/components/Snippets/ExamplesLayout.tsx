@@ -35,7 +35,7 @@ export function ExamplesLayout({
             <a href="/web">Web</a>
             <a href="/react">React</a>
             <a
-              href="https://github.com/berkinduz/try-js"
+              href="https://github.com/berkinduz/tryjs"
               target="_blank"
               rel="noopener noreferrer"
             >

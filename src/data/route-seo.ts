@@ -193,9 +193,9 @@ export function getRouteSeo(pathname: string, { snippet, collection }: ContentDe
       browserRequirements: "Requires a modern browser with JavaScript enabled",
       isAccessibleForFree: true,
       offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-      license: "https://github.com/berkinduz/try-js/blob/main/LICENSE",
+      license: "https://github.com/berkinduz/tryjs/blob/main/LICENSE",
       featureList,
-      sameAs: ["https://github.com/berkinduz/try-js"],
+      sameAs: ["https://github.com/berkinduz/tryjs"],
     });
     webPage.mainEntity = { "@id": `${canonical}#application` };
   } else if (collection) {

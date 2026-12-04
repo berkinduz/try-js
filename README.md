@@ -162,7 +162,7 @@ tests/           Unit and browser tests
 
 Include the expected result and browser details when you open a bug report. For a code change, run `npm run check` before opening a pull request.
 
-[Open an issue](https://github.com/berkinduz/try-js/issues)
+[Open an issue](https://github.com/berkinduz/tryjs/issues)
 
 ## Support
 
