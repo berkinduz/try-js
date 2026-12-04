@@ -4,7 +4,7 @@ import { editor, shortcut, test } from "./browser-fixtures";
 async function openImportDiagnostics(page: Page, source: string) {
   await page.goto("/");
   await editor(page).fill(source);
-  await editor(page).press(`${shortcut}+Shift+m`);
+  await editor(page).press(`${shortcut}+Shift+KeyM`);
   return page.locator(".cm-panel-lint");
 }
 

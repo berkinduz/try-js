@@ -14,11 +14,15 @@ test("initial navigation downloads the active workspace entry", async ({ page })
   expect([...loaded]).toEqual(["JsPlayground"]);
 
   await page.getByRole("link", { name: "Web", exact: true }).click();
-  await expect(page.frameLocator('iframe[title="Web preview"]').locator("body")).toBeVisible();
+  const webPreview = page.locator('iframe[title="Web preview"]');
+  await expect(webPreview).toBeVisible();
+  await expect(webPreview).toHaveAttribute("srcdoc", /^<!doctype html>/i);
   expect([...loaded]).toEqual(["JsPlayground", "VanillaPlayground"]);
 
   await page.getByRole("link", { name: "React", exact: true }).click();
-  await expect(page.frameLocator('iframe[title="React preview"]').locator("body")).toBeVisible();
+  const reactPreview = page.locator('iframe[title="React preview"]');
+  await expect(reactPreview).toBeVisible();
+  await expect(reactPreview).toHaveAttribute("srcdoc", /^<!doctype html>/i);
   expect([...loaded]).toEqual(["JsPlayground", "VanillaPlayground", "ReactPlayground"]);
 });
 

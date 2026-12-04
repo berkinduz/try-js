@@ -10,7 +10,9 @@ test("a saved TypeScript preference only loads its worker in the active script p
   for (const path of ["/web", "/react"]) {
     await page.goto(path);
     await expect(editor(page)).toBeVisible();
-    await expect(page.frameLocator('iframe[title$="preview"]').locator("body")).toBeVisible();
+    const preview = page.locator('iframe[title$="preview"]');
+    await expect(preview).toBeVisible();
+    await expect(preview).toHaveAttribute("srcdoc", /^<!doctype html>/i);
     expect(workerRequests).toHaveLength(0);
   }
 
