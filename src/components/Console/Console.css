@@ -87,7 +87,6 @@
   color: var(--text-muted);
   font-size: 12px;
   user-select: none;
-  opacity: 0.6;
 }
 
 .console-empty__prompt {
@@ -95,7 +94,6 @@
   font-weight: 700;
   font-size: 13px;
   color: var(--text-muted);
-  opacity: 0.7;
   line-height: 1;
 }
 

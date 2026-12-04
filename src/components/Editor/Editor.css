@@ -141,13 +141,6 @@
   justify-content: center;
   z-index: 1;
   pointer-events: none;
-  opacity: 0.7;
-  transition: opacity 0.2s;
-}
-
-.editor-placeholder:hover,
-.editor-placeholder:focus-within {
-  opacity: 1;
 }
 
 .editor-placeholder__inner {
@@ -175,8 +168,9 @@
   transition: color 0.2s;
 }
 
-.editor-placeholder:hover .editor-placeholder__brand {
-  color: var(--accent);
+.editor-placeholder:hover .editor-placeholder__brand,
+.editor-placeholder:focus-within .editor-placeholder__brand {
+  color: var(--accent-ink);
 }
 
 .editor-placeholder__hero {
@@ -208,7 +202,7 @@
 
 .editor-placeholder__quick:focus-visible,
 .editor-placeholder__card:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-ink);
   outline-offset: 3px;
 }
 

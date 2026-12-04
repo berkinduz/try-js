@@ -40,8 +40,14 @@
 }
 
 .web-editor__tab.active {
-  color: var(--accent);
-  border-bottom-color: var(--accent);
+  color: var(--accent-ink);
+  border-bottom-color: var(--accent-ink);
+}
+
+.web-editor__tab:focus-visible,
+.web-editor__placeholder-btn:focus-visible {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: -2px;
 }
 
 .web-editor__body {
@@ -86,7 +92,7 @@
   font-family: var(--font-mono);
   font-size: 18px;
   font-weight: 800;
-  color: #e44d26;
+  color: var(--web-ink);
   letter-spacing: -0.5px;
 }
 

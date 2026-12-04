@@ -41,8 +41,14 @@
 }
 
 .react-editor__tab.active {
-  color: var(--accent);
-  border-bottom-color: var(--accent);
+  color: var(--accent-ink);
+  border-bottom-color: var(--accent-ink);
+}
+
+.react-editor__tab:focus-visible,
+.react-editor__placeholder-btn:focus-visible {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: -2px;
 }
 
 .react-editor__body {
@@ -87,7 +93,7 @@
   font-family: var(--font-mono);
   font-size: 18px;
   font-weight: 800;
-  color: #61dafb;
+  color: var(--react-ink);
   letter-spacing: -0.5px;
 }
 

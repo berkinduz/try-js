@@ -140,20 +140,18 @@
 
 @keyframes gallery-fade-in {
   from {
-    opacity: 0;
+    background-color: transparent;
   }
   to {
-    opacity: 1;
+    background-color: rgba(0, 0, 0, 0.5);
   }
 }
 
 @keyframes gallery-scale-in {
   from {
-    opacity: 0;
-    transform: scale(0.95);
+    transform: scale(0.985);
   }
   to {
-    opacity: 1;
     transform: scale(1);
   }
 }
@@ -234,7 +232,7 @@
 .gallery-modal button:focus-visible,
 .gallery-modal a:focus-visible,
 .gallery-modal select:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-ink);
   outline-offset: -3px;
 }
 @media (max-width: 600px) {

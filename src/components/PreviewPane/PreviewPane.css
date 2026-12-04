@@ -80,6 +80,15 @@
   transform: rotate(180deg);
 }
 
+:is(.web-preview__console-toggle, .react-preview__console-toggle):focus-visible {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: -2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.web-preview__console-chevron, .react-preview__console-chevron) { transition: none; }
+}
+
 :is(.web-preview__console-badge, .react-preview__console-badge) {
   font-size: 10px;
   font-weight: 700;
@@ -96,7 +105,7 @@
 
 :is(.web-preview__console-badge, .react-preview__console-badge).error {
   background: var(--error);
-  color: #fff;
+  color: var(--on-error);
 }
 
 :is(.web-preview__console-list, .react-preview__console-list) {

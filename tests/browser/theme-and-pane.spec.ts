@@ -1,0 +1,130 @@
+import { expect, type Locator } from "@playwright/test";
+import { test } from "./browser-fixtures";
+
+async function contrast(locator: Locator, property = "color") {
+  return locator.evaluate((element, property) => {
+    const context = document.createElement("canvas").getContext("2d")!;
+    const pixels = (value: string) => {
+      context.clearRect(0, 0, 1, 1);
+      context.fillStyle = value;
+      context.fillRect(0, 0, 1, 1);
+      return [...context.getImageData(0, 0, 1, 1).data];
+    };
+    const luminance = (pixels: number[]) => {
+      const colors = pixels.slice(0, 3).map((value) => {
+        const channel = value / 255;
+        return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * colors[0] + 0.7152 * colors[1] + 0.0722 * colors[2];
+    };
+    let background = [255, 255, 255, 255];
+    let opacity = 1;
+    const layers: number[][] = [];
+    for (let parent: Element | null = element; parent; parent = parent.parentElement) {
+      const style = getComputedStyle(parent);
+      opacity *= Number(style.opacity);
+      layers.unshift(pixels(style.backgroundColor));
+    }
+    const composite = (source: number[], destination: number[], alpha: number) => destination.map((value, index) => source[index] * alpha + value * (1 - alpha));
+    for (const layer of layers) background = composite(layer, background, layer[3] / 255);
+    const paint = pixels(getComputedStyle(element).getPropertyValue(property));
+    const visible = composite(paint, background, opacity * paint[3] / 255);
+    const light = luminance(visible);
+    const dark = luminance(background);
+    return (Math.max(light, dark) + 0.05) / (Math.min(light, dark) + 0.05);
+  }, property);
+}
+
+test("first-use text retains AA contrast across all six shipped themes", async ({ page }) => {
+  await page.goto("/");
+  const themes = page.getByRole("combobox", { name: "Syntax theme" });
+  const text = [
+    page.locator(".toolbar__logo--ts"),
+    page.locator(".editor-placeholder__quick-hint"),
+    page.locator(".console-empty__text"),
+  ];
+  for (const theme of ["one-dark", "one-light", "dracula", "github-light", "monokai", "solarized-dark"]) {
+    await themes.selectOption(theme);
+    for (const locator of text) {
+      await expect(locator).toBeVisible();
+      await expect.poll(() => contrast(locator), { message: `${theme}: ${(await locator.textContent())?.trim()}` }).toBeGreaterThanOrEqual(4.5);
+    }
+  }
+  await page.reload();
+  await expect(themes).toHaveValue("solarized-dark");
+});
+
+test("the active mobile tab has readable text and a high-contrast marker in a light theme", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.getByRole("combobox", { name: "Syntax theme" }).selectOption("github-light");
+  const tab = page.locator(".mobile-tab.active");
+  await expect.poll(() => contrast(tab)).toBeGreaterThanOrEqual(4.5);
+  await expect.poll(() => contrast(tab, "border-bottom-color")).toBeGreaterThanOrEqual(3);
+});
+
+test("editor syntax stays readable in both dark and light palettes", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("textbox").fill('// Readable comment\nconst message = "Hello";\nconsole.log(message, 42, /hello/);');
+  const theme = page.getByRole("combobox", { name: "Syntax theme" });
+  for (const value of ["one-dark", "one-light", "dracula", "github-light", "monokai", "solarized-dark"]) {
+    await theme.selectOption(value);
+    const tokens = ["// Readable comment", "const", '"Hello"', "42", "/hello/"];
+    for (const text of tokens) {
+      const token = page.locator(".cm-content").getByText(text, { exact: true });
+      await expect.poll(() => contrast(token), { message: `${value}: ${text}` }).toBeGreaterThanOrEqual(4.5);
+    }
+  }
+});
+
+test("reduced motion reveals the support label without a size transition", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const support = page.getByRole("link", { name: "Buy Me a Coffee" });
+  const label = support.locator(".toolbar__bmc-text");
+  await expect(label).toHaveCSS("transition-duration", "0s");
+  await support.hover();
+  expect((await label.boundingBox())?.width).toBeGreaterThan(60);
+});
+
+test("the separator resizes from the keyboard, clamps both panes and keeps the saved ratio", async ({ page }) => {
+  await page.goto("/");
+  const separator = page.getByRole("separator", { name: "Editor width" });
+  await expect(separator).toHaveAttribute("aria-orientation", "vertical");
+  await expect(separator).toHaveAttribute("aria-valuenow", "55");
+  await separator.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(separator).toHaveAttribute("aria-valuenow", "60");
+  await page.keyboard.press("ArrowLeft");
+  await expect(separator).toHaveAttribute("aria-valuenow", "55");
+
+  await page.keyboard.press("Home");
+  await expect(separator).toHaveAttribute("aria-valuenow", (await separator.getAttribute("aria-valuemin"))!);
+  expect((await page.locator(".split-pane__left").boundingBox())?.width).toBeGreaterThanOrEqual(199);
+  await page.keyboard.press("End");
+  const max = (await separator.getAttribute("aria-valuemax"))!;
+  await expect(separator).toHaveAttribute("aria-valuenow", max);
+  expect((await page.locator(".split-pane__right").boundingBox())?.width).toBeGreaterThanOrEqual(199);
+  await page.keyboard.press("ArrowRight");
+  await expect(separator).toHaveAttribute("aria-valuenow", max);
+  await page.reload();
+  await expect(separator).toHaveAttribute("aria-valuenow", max);
+});
+
+test("pointer dragging updates the separator value and restores it on reload", async ({ page }) => {
+  await page.goto("/web");
+  const separator = page.getByRole("separator", { name: "Editor width" });
+  await expect(separator).toHaveAttribute("aria-valuenow", "55");
+  const handle = (await separator.boundingBox())!;
+  const x = handle.x + handle.width / 2;
+  const y = handle.y + handle.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x - 128, y, { steps: 3 });
+  await page.mouse.up();
+  const ratio = Number(await separator.getAttribute("aria-valuenow"));
+  expect(ratio).toBeGreaterThan(40);
+  expect(ratio).toBeLessThan(50);
+  await page.reload();
+  await expect(separator).toHaveAttribute("aria-valuenow", String(ratio));
+});

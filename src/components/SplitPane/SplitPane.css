@@ -1,5 +1,7 @@
 .split-pane {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, var(--split-left)) auto minmax(0, var(--split-right));
+  grid-template-rows: minmax(0, 1fr);
   flex: 1;
   min-height: 0;
   overflow: hidden;
@@ -8,11 +10,11 @@
 .split-pane__left,
 .split-pane__right {
   min-width: 0;
+  min-height: 0;
   overflow: hidden;
 }
 
 .split-pane__divider {
-  flex-shrink: 0;
   width: 6px;
   cursor: col-resize;
   display: flex;
@@ -21,11 +23,29 @@
   background: var(--divider-bg);
   transition: background 0.15s;
   touch-action: none;
+  position: relative;
+  z-index: 6;
+}
+
+.split-pane__divider::before {
+  content: "";
+  position: absolute;
+  inset: 0 -4px;
+}
+
+.split-pane--resizing {
+  user-select: none;
+  cursor: col-resize;
 }
 
 .split-pane__divider:hover,
-.split-pane__divider:active {
+.split-pane--resizing .split-pane__divider {
   background: var(--divider-hover);
+}
+
+.split-pane__divider:focus-visible {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: 1px;
 }
 
 .split-pane__divider-line {
@@ -33,23 +53,17 @@
   height: 32px;
   border-radius: 1px;
   background: var(--divider-handle);
-  opacity: 0.5;
-  transition: opacity 0.15s;
 }
 
-.split-pane__divider:hover .split-pane__divider-line {
-  opacity: 1;
+@media (prefers-reduced-motion: reduce) {
+  .split-pane__divider { transition: none; }
 }
 
 /* Mobile: vertical stack */
 @media (max-width: 767px) {
   .split-pane {
-    flex-direction: column;
-  }
-
-  .split-pane__left,
-  .split-pane__right {
-    flex-basis: auto !important;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: repeat(2, minmax(0, 1fr));
   }
 
   .split-pane__divider {
