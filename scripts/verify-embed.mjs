@@ -3,18 +3,18 @@ import assert from "node:assert/strict";
 const baseUrl = new URL(process.argv[2] ?? process.env.EMBED_BASE_URL ?? "https://tryjs.app");
 const cacheBust = `verify=${Date.now()}`;
 
-async function fetchPage(pathname) {
+async function fetchPage(pathname, expectedStatus = 200) {
   const url = new URL(pathname, baseUrl);
   url.search = cacheBust;
   const response = await fetch(url, { redirect: "follow" });
-  assert.equal(response.status, 200, `${url.pathname} returned ${response.status}`);
+  assert.equal(response.status, expectedStatus, `${url.pathname} returned ${response.status}`);
   return { response, html: await response.text(), url };
 }
 
 const regularPages = await Promise.all([
   fetchPage("/"),
   fetchPage("/features"),
-  fetchPage("/embed/not-an-embed-route"),
+  fetchPage("/embed/not-an-embed-route", 404),
 ]);
 const embed = await fetchPage("/embed");
 
@@ -40,6 +40,7 @@ assert.equal(
   "frame-ancestors *",
   "the dedicated embed route must explicitly allow third-party framing",
 );
+assert.match(embed.response.headers.get("x-robots-tag") ?? "", /\bnoindex\b/, "the embed route must not be indexed");
 assert.ok(
   embed.html.includes('location.pathname.replace(/\\/+$/, "")'),
   "the embed document must detect embed mode from its dedicated path",

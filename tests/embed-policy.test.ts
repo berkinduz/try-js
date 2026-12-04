@@ -70,3 +70,39 @@ test("Vercel keeps regular pages same-origin while allowing the embed route", as
     "SAMEORIGIN",
   );
 });
+
+test("the embed verifier checks a 404 sibling and its frame policy", async (t) => {
+  const { createServer } = await import("node:http");
+  const { once } = await import("node:events");
+  const { execFile } = await import("node:child_process");
+  const { promisify } = await import("node:util");
+  const { fileURLToPath } = await import("node:url");
+  const script = fileURLToPath(new URL("../scripts/verify-embed.mjs", import.meta.url));
+  const run = promisify(execFile);
+
+  let siblingStatus = 404;
+  let siblingCanBeFramed = false;
+  const server = createServer((request, response) => {
+    const pathname = new URL(request.url ?? "/", "http://localhost").pathname;
+    const isEmbed = pathname === "/embed";
+    const isSibling = pathname === "/embed/not-an-embed-route";
+    response.statusCode = isSibling ? siblingStatus : 200;
+    const canBeFramed = isEmbed || (isSibling && siblingCanBeFramed);
+    response.setHeader("Content-Security-Policy", canBeFramed ? "frame-ancestors *" : "frame-ancestors 'self'");
+    if (!canBeFramed) response.setHeader("X-Frame-Options", "SAMEORIGIN");
+    if (isEmbed) response.setHeader("X-Robots-Tag", "noindex, follow");
+    response.end(isEmbed ? String.raw`location.pathname.replace(/\/+$/, "")` : "TryJS");
+  });
+  server.listen(0, "127.0.0.1");
+  t.after(() => server.close());
+  await once(server, "listening");
+  const address = server.address();
+  assert.ok(address && typeof address === "object");
+  const origin = "http://127.0.0.1:" + address.port;
+
+  await assert.doesNotReject(run(process.execPath, [script, origin]));
+  siblingCanBeFramed = true;
+  await assert.rejects(run(process.execPath, [script, origin]), /must keep X-Frame-Options/);
+  siblingStatus = 200;
+  await assert.rejects(run(process.execPath, [script, origin]), /returned 200/);
+});
