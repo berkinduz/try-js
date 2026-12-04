@@ -26,16 +26,23 @@ function analytics(hostname = "tryjs.app", pathname = "/", inline = false) {
     localStorage: { getItem: () => null, setItem() {} },
     sessionStorage: { getItem: (key: string) => session.get(key) ?? null, setItem: (key: string, value: string) => session.set(key, value) },
   };
-  const exports: Record<string, any> = {};
   const modules: Record<string, unknown> = {
     "@vercel/analytics": { track(name: string) { vercel.push(name); } }, "./analytics-policy": policy,
     "../data/example-ids": exampleIds,
     "./example-context": { isExampleEmbed: () => false, hasExampleContext: () => false, hasExampleEdit: () => false, reportExampleActivity: () => null },
     "./feature-demo-context": { isInlinePlayground: () => inline },
   };
-  vm.runInNewContext(transform(readFileSync(new URL("../src/utils/analytics.ts", import.meta.url), "utf8"), { transforms: ["typescript", "imports"] }).code, {
-    exports, window: browser, document: { getElementById: () => script }, require: (id: string) => modules[id],
-  });
+  const context = vm.createContext({ window: browser, document: { getElementById: () => script } });
+  function loadModule(name: string) {
+    const url = new URL(`../src/utils/${name}.ts`, import.meta.url);
+    const { code } = transform(readFileSync(url, "utf8"), { transforms: ["typescript", "imports"] });
+    const load = vm.runInContext(`(function (exports, require) { ${code}\n})`, context, { filename: url.pathname });
+    const exports: Record<string, any> = {};
+    load(exports, (id: string) => modules[id]);
+    return exports;
+  }
+  modules["./analytics-delivery"] = loadModule("analytics-delivery");
+  const exports = loadModule("analytics");
   return { api: exports, delivered, payloads, vercel, browser, listeners, deadlines,
     ready() { browser.umami = { track(name: string, props?: unknown) { delivered.push(name); payloads.push({ name, props }); } }; listeners.get("load")?.(); } };
 }
@@ -66,10 +73,24 @@ test("blocked tracker has bounded memory and clears listeners after one deadline
   }
 });
 
+test("a queued payload is a snapshot of the original event properties", () => {
+  const state = analytics();
+  const props = { surface: "javascript", trigger: "manual" };
+  state.api.trackEvent("successful_run", props);
+  props.surface = "typescript";
+
+  state.ready();
+  assert.deepEqual(state.vercel, ["successful_run"]);
+  assert.equal(JSON.stringify(state.payloads), JSON.stringify([
+    { name: "successful_run", props: { surface: "javascript", trigger: "manual" } },
+  ]));
+});
+
 test("local and preview checks do not pollute the production Umami report", () => {
   const state = analytics("localhost");
   state.ready(); state.api.trackEvent("playground_saved");
   assert.equal(state.delivered.length, 0);
+  assert.deepEqual(state.vercel, ["playground_saved"]);
   assert.equal(state.deadlines.size, 0);
 });
 
