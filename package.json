@@ -14,8 +14,9 @@
     "preview": "vite preview",
     "verify:embed": "node scripts/verify-embed.mjs",
     "verify:seo": "node scripts/verify-seo.mjs",
-    "lint": "oxlint --deny-warnings src tests scripts vite.config.ts",
-    "typecheck": "tsc --noEmit"
+    "lint": "oxlint --deny-warnings src tests scripts vite.config.ts playwright.config.ts",
+    "typecheck": "tsc --noEmit",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@codemirror/autocomplete": "^6.18.0",
@@ -43,10 +44,14 @@
     "sucrase": "^3.35.0"
   },
   "devDependencies": {
+    "@playwright/test": "1.61.1",
     "@preact/preset-vite": "^2.9.0",
     "@types/lz-string": "^1.3.34",
+    "axe-core": "4.14.1",
     "oxlint": "1.96.0",
     "preact-render-to-string": "6.8.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "typescript": "^5.7.0",
     "vite": "^6.4.4"
   }
