@@ -94,6 +94,13 @@ test("examples restore the search and filters on Back without changing the canon
   await expect(page).toHaveURL(/\/snippets$/);
 });
 
+test("the examples home link includes its visible brand text in its accessible name", async ({ page }) => {
+  for (const route of ["/snippets", "/snippets/destructuring"]) {
+    await page.goto(route);
+    await expect(page.getByRole("link", { name: "JS TryJS home", exact: true })).toHaveAttribute("href", "/");
+  }
+});
+
 test("the examples filter URL is preserved in the browser and redacted by both analytics integrations", async ({ page }) => {
   await page.goto("/snippets?q=private-search-fixture&technology=javascript&utm_source=sample");
   await expect(page.getByRole("searchbox")).toHaveValue("private-search-fixture");

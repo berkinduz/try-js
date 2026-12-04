@@ -15,8 +15,8 @@ export function ExamplesLayout({
     <main class="snippets-page examples-page">
       <div class="examples-shell">
         <header class="examples-header">
-          <a class="examples-brand" href="/" aria-label="TryJS home">
-            <span aria-hidden="true">JS</span>TryJS
+          <a class="examples-brand" href="/" aria-label="JS TryJS home">
+            <span aria-hidden="true">JS</span>{" "}TryJS
           </a>
           <nav aria-label="Main navigation">
             <a href="/snippets" aria-current={!detail ? "page" : undefined}>
