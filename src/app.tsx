@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
+import { effect } from "@preact/signals";
 import { Editor } from "./components/Editor/Editor";
 import { Console } from "./components/Console/Console";
 import { Toolbar } from "./components/Toolbar/Toolbar";
@@ -102,19 +103,19 @@ function JsPlayground() {
   }, []);
 
   const run = useCallback(() => {
+    clearTimeout(debounceRef.current);
     trackEvent("code_run", { language: language.value, trigger: "manual" });
     executeCode(code.value, language.value, "manual");
   }, []);
 
-  // Auto-run on code change
-  useEffect(() => {
-    clearTimeout(debounceRef.current);
-    debounceRef.current = setTimeout(() => {
-      executeCode(code.value, language.value, "auto");
-    }, autoRunDelay.value);
-
-    return () => clearTimeout(debounceRef.current);
-  }, [code.value, language.value]);
+  // Signal edits queue the timer synchronously, including edits followed by a keyboard Run.
+  useLayoutEffect(() => effect(() => {
+    const source = code.value;
+    const lang = language.value;
+    const timer = setTimeout(() => executeCode(source, lang, "auto"), autoRunDelay.peek());
+    debounceRef.current = timer;
+    return () => clearTimeout(timer);
+  }), []);
 
   // Save code to localStorage on change (debounced)
   useEffect(() => {
