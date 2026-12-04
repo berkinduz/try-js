@@ -6,7 +6,7 @@ import { PlaygroundLibrary } from "./components/Playgrounds/PlaygroundLibrary";
 import { PlaygroundLoading } from "./components/Playgrounds/PlaygroundLoading";
 import { galleryOpen, focusGalleryEditor } from "./components/Gallery/gallery-state";
 import { screenshot } from "./components/Screenshot/screenshot-state";
-import { draftStorageUnavailable, language, mode, playgroundVersion } from "./state/editor";
+import { draftStorageUnavailable, invalidSharedLink, language, mode, playgroundVersion } from "./state/editor";
 import { embedMode } from "./state/ui";
 import { trackPlaygroundEntered } from "./utils/analytics";
 import { getRouteSeo, normalizePath } from "./data/route-seo";
@@ -68,7 +68,7 @@ export function App() {
     {!isEmbed && <PlaygroundLibrary />}
     <WorkspaceDialogs />
     <ToastContainer />
-    <DraftStorageNotice />
+    <WorkspaceNotice />
   </>;
 }
 
@@ -102,10 +102,14 @@ function DialogLoadError({ name }: { name: string }) {
   return null;
 }
 
-function DraftStorageNotice() {
+function WorkspaceNotice() {
   const unavailable = draftStorageUnavailable.value;
+  const invalid = invalidSharedLink.value;
   useEffect(() => {
     if (unavailable) showToast("Autosave is unavailable in this browser. Download the playground (.json) to keep your work.", "warning", 7000);
   }, [unavailable]);
+  useEffect(() => {
+    if (invalid) showToast("This playground link is incomplete or invalid. Ask for a new share link or use a JSON backup.", "warning", 7000);
+  }, [invalid]);
   return null;
 }

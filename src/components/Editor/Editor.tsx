@@ -237,6 +237,7 @@ export function Editor({ navigation, onRun, onStop }: {
     });
     view.focus();
     trackQuickExampleLoaded(language.value);
+    showToast("Change the selected number to update the result.");
   };
 
   const handleExampleClick = (
@@ -374,7 +375,7 @@ export function Editor({ navigation, onRun, onStop }: {
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
           </svg>
         </button>
-        <ShareMenu label />
+        <ShareMenu />
         <button type="button" class={`ui-button editor-run ${running ? "" : "ui-button--primary"}`}
           onClick={running ? onStop : onRun} disabled={!running && !code.value.trim()}
           aria-label={running ? "Stop run" : "Run code"} aria-keyshortcuts={running ? undefined : "Control+Enter Meta+Enter"}

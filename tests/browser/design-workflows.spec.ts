@@ -41,3 +41,29 @@ test("editor shortcuts leave the workspace alone while a modal is active", async
   await page.keyboard.press("Escape");
   await expect(output(page)).toContainText("Keep this output");
 });
+
+test("the examples dialog makes the workspace inert and returns focus to its opener", async ({ page }) => {
+  await page.goto("/");
+  const trigger = page.getByRole("button", { name: "Browse examples", exact: true });
+  await trigger.press("Enter");
+  const library = page.getByRole("dialog", { name: "Examples", exact: true });
+  await expect(library.getByRole("searchbox")).toBeFocused();
+  const react = page.getByRole("link", { name: "React", exact: true });
+  await react.evaluate(element => (element as HTMLElement).focus());
+  await expect(library.getByRole("searchbox")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(library).toHaveCount(0);
+  await expect(trigger).toBeFocused();
+});
+
+test("overflowing code in an embed can receive keyboard scroll focus", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 500 });
+  await page.goto("/embed");
+  await editor(page).fill(Array.from({ length: 45 }, (_, index) => `// Line ${index + 1}`).join("\n"));
+  const scroller = page.locator(".cm-scroller");
+  await expect(scroller).toHaveAttribute("tabindex", "0");
+  await scroller.focus();
+  await page.keyboard.press("Home");
+  await page.keyboard.press("PageDown");
+  await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBeGreaterThan(0);
+});

@@ -147,7 +147,7 @@ export function ReactEditor() {
           App.css
         </button>
         <FormatButton />
-        {!embedMode.value && <ShareMenu label />}
+        {!embedMode.value && <ShareMenu />}
       </div>
       <div class="preview-editor__body">
         {currentJsx === "" && !editorFocused && activeTab === "jsx" && (

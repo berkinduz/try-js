@@ -46,7 +46,7 @@ test("a named playground reopens from the library after refresh", async ({ page 
 
   await library.click();
   const open = page.getByRole("dialog", { name: "My playgrounds" });
-  await open.getByRole("button", { name: "Open Saved smoke example", exact: true }).click();
+  await open.getByRole("button", { name: /^Open Saved smoke example\b/ }).click();
   await expect(editor(page)).toHaveText(source);
   await expect(output(page)).toContainText("saved playground smoke");
 });

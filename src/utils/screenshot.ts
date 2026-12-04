@@ -239,6 +239,10 @@ export function renderScreenshot(
   code: string,
   options: ScreenshotOptions
 ): HTMLCanvasElement {
+  const maxDimension = 4096;
+  if (code.length > 40_000 || code.split("\n", 185).length === 185) {
+    throw new Error("Select a shorter snippet to export as an image.");
+  }
   const normalized = code.replace(/\t/g, "  ");
   const colors = SCREENSHOT_THEMES[options.themeId];
   const lines = tokenize(normalized, colors);
@@ -274,7 +278,9 @@ export function renderScreenshot(
 
   // High-DPI canvas
   const canvas = document.createElement("canvas");
-  const dpr = window.devicePixelRatio || 2;
+  const longestSide = Math.max(canvasWidth, canvasHeight);
+  if (longestSide > maxDimension) throw new Error("Select a shorter snippet to export as an image.");
+  const dpr = Math.min(window.devicePixelRatio || 1, maxDimension / longestSide);
   canvas.width = Math.round(canvasWidth * dpr);
   canvas.height = Math.round(canvasHeight * dpr);
   canvas.style.width = `${canvasWidth}px`;

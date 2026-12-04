@@ -9,7 +9,7 @@ import { openScreenshotModal } from "../Screenshot/screenshot-state";
 import { showToast } from "../Toast/Toast";
 import "./Playgrounds.css";
 
-export function ShareMenu({ label = false }: { label?: boolean }) {
+export function ShareMenu() {
   const [open, setOpen] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -25,7 +25,7 @@ export function ShareMenu({ label = false }: { label?: boolean }) {
     const escape = (event: KeyboardEvent) => {
       if (event.key === "Escape") { event.stopPropagation(); setOpen(false); buttonRef.current?.focus(); }
     };
-    wrapperRef.current?.querySelector<HTMLButtonElement>(".playground-share-menu button")?.focus();
+    wrapperRef.current?.querySelector<HTMLButtonElement>(".playground-share-menu button:not(:disabled)")?.focus();
     document.addEventListener("pointerdown", closeOutside);
     document.addEventListener("keydown", escape);
     return () => {
@@ -33,6 +33,16 @@ export function ShareMenu({ label = false }: { label?: boolean }) {
       document.removeEventListener("keydown", escape);
     };
   }, [open]);
+
+  const download = (state = capturePlayground()) => {
+    try {
+      downloadText(exportBackup([newSavedPlayground("Untitled playground", state)]), "tryjs-playground.json");
+      trackEvent("playground_backup_exported", { scope: "current" });
+      showToast("Playground download started.");
+    } catch (cause) {
+      showToast(cause instanceof Error ? cause.message : "Could not export this playground.", "error");
+    }
+  };
 
   const share = async (scope: "document" | "selection" | "embed") => {
     setOpen(false);
@@ -52,17 +62,19 @@ export function ShareMenu({ label = false }: { label?: boolean }) {
         showToast(result.warning ?? (scope === "selection" ? "Selection link copied!" : "Link copied to clipboard!"), result.warning ? "warning" : "success", result.warning ? 5000 : 2500);
       }
     } catch (cause) {
-      showToast(cause instanceof Error && cause.message.includes("too large") ? cause.message : "Could not copy. Download the playground (.json) to share it as a file.", "error", 4500);
+      const message = cause instanceof Error && cause.message.includes("too large") ? cause.message :
+        "Clipboard unavailable. You can share a JSON backup.";
+      showToast(message, "error", 6500, { label: "Download JSON", onClick: () => download(state) });
     }
   };
 
   return <div class={`playground-share ${open ? "is-open" : ""}`} ref={wrapperRef}>
-    <button type="button" ref={buttonRef} class={label ? "ui-button ui-button--quiet pane-action" : "editor-action-btn"}
+    <button type="button" ref={buttonRef} class="ui-button ui-button--quiet pane-action"
       title="Share" aria-label="Share" aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => setOpen(!open)}>
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
         <circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" />
         <path d="m8.6 13.5 6.8 4m0-11-6.8 4" />
-      </svg>{label && <span>Share</span>}
+      </svg><span>Share</span>
     </button>
     {open && <div class="playground-share-menu" id={id}>
       <button type="button" onClick={() => { void share("document"); }}>Copy link</button>
@@ -71,10 +83,7 @@ export function ShareMenu({ label = false }: { label?: boolean }) {
       <button type="button" onClick={() => {
         setOpen(false);
         buttonRef.current?.focus();
-        try {
-          downloadText(exportBackup([newSavedPlayground("Untitled playground", capturePlayground())]), "tryjs-playground.json");
-          trackEvent("playground_backup_exported", { scope: "current" });
-        } catch (cause) { showToast(cause instanceof Error ? cause.message : "Could not export this playground.", "error"); }
+        download();
       }}>Download playground (.json)</button>
       {isScript && <button type="button" onClick={() => {
         setOpen(false); trackEvent("screenshot_export");

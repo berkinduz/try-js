@@ -168,7 +168,7 @@ export function WebEditor() {
           </button>
         ))}
         <FormatButton />
-        {!embedMode.value && <ShareMenu label />}
+        {!embedMode.value && <ShareMenu />}
       </div>
       <div class="preview-editor__body">
         {showPlaceholder && (

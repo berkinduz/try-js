@@ -1,26 +1,23 @@
-import { useEffect, useRef } from "preact/hooks";
+import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import type { Example } from "../../data/examples";
 import { exampleLabel } from "../../data/examples";
-import { applyPlayground } from "../../state/editor";
+import { applyPlayground, previousPlayground, restorePreviousDraft } from "../../state/editor";
 import { clearConsole } from "../../state/console";
 import { trackEvent, trackExampleActivity } from "../../utils/analytics";
 import { startGalleryExample } from "../../utils/example-context";
 import { showToast } from "../Toast/Toast";
 import { ExampleSearch, useExampleSearch } from "../Snippets/ExampleSearch";
 import "../Snippets/SnippetsPage.css";
-import { closeGallery, galleryOpen, requestGalleryEditorFocus } from "./gallery-state";
+import { closeGallery, galleryOpen, requestGalleryEditorFocus, restoreGalleryFocus } from "./gallery-state";
 import "./Gallery.css";
 
-function loadExample(example: Example) {
+function loadExample(example: Example, setError: (message: string) => void) {
+  const previous = previousPlayground.value;
   try {
     applyPlayground(example.state);
   } catch (cause) {
-    showToast(
-      cause instanceof Error
-        ? cause.message
-        : "This example could not be opened.",
-      "error",
-    );
+    setError(cause instanceof Error ? cause.message : "This example could not be opened.");
+
     return;
   }
   clearConsole();
@@ -30,52 +27,53 @@ function loadExample(example: Example) {
     language: example.language,
   });
   trackExampleActivity("loaded", example.slug, "gallery");
-  closeGallery();
   requestGalleryEditorFocus();
+  closeGallery();
+  const recovery = previousPlayground.value;
+  if (!recovery || recovery === previous) {
+    showToast("Example loaded.");
+    return;
+  }
+  showToast("Example loaded. Your previous code is in My playgrounds.", "success", 6500, {
+    label: "Restore code",
+    onClick() {
+      try {
+        if (previousPlayground.value !== recovery) throw new Error("Open My playgrounds to see the latest recovery copy.");
+        restorePreviousDraft();
+        showToast("Previous code restored.");
+      } catch (cause) {
+        showToast(cause instanceof Error ? cause.message : "Could not restore the previous code.", "error");
+      }
+    },
+  });
 }
 
 export function Gallery() {
   const isOpen = galleryOpen.value;
   const search = useExampleSearch();
-  const modalRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
+  const [error, setError] = useState("");
+  const modalRef = useRef<HTMLDialogElement>(null);
+  useLayoutEffect(() => {
     if (!isOpen) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        event.stopPropagation();
-        closeGallery();
-      }
-      if (event.key !== "Tab") return;
-      const items = Array.from(
-        modalRef.current?.querySelectorAll<HTMLElement>(
-          "button, input, select, a[href]",
-        ) ?? [],
-      ).filter((item) => item.getClientRects().length > 0);
-      const first = items[0],
-        last = items[items.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last?.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first?.focus();
-      }
+    const dialog = modalRef.current;
+    if (!dialog) return;
+    setError("");
+    dialog.showModal();
+    dialog.querySelector("input")?.focus();
+    return () => {
+      dialog.close();
+      restoreGalleryFocus();
     };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
   }, [isOpen]);
   if (!isOpen) return null;
   return (
-    <div class="gallery-backdrop" onClick={closeGallery}>
-      <div
-        class="gallery-modal"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="gallery-title"
-        ref={modalRef}
-        onClick={(event) => event.stopPropagation()}
-      >
+    <dialog class="gallery-modal" aria-labelledby="gallery-title" ref={modalRef}
+      onCancel={event => { event.preventDefault(); closeGallery(); }}
+      onClick={event => {
+        if (event.target !== event.currentTarget) return;
+        const { left, top, right, bottom } = event.currentTarget.getBoundingClientRect();
+        if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) closeGallery();
+      }}>
         <div class="gallery-header">
           <h2 id="gallery-title" class="gallery-title">
             Examples
@@ -92,6 +90,7 @@ export function Gallery() {
         <div class="gallery-search">
           <ExampleSearch search={search} compact autoFocus />
         </div>
+        {error && <p class="gallery-error" role="alert">{error}</p>}
         <div class="gallery-body">
           {search.results.length ? (
             <div class="gallery-grid">
@@ -100,7 +99,7 @@ export function Gallery() {
                   <button
                     type="button"
                     class="gallery-card"
-                    onClick={() => loadExample(example)}
+                    onClick={() => loadExample(example, setError)}
                   >
                     <span class="gallery-card-title">{example.title}</span>
                     <span class="gallery-card-desc">{example.description}</span>
@@ -130,7 +129,6 @@ export function Gallery() {
         <div class="gallery-footer">
           <a href="/snippets">Explore the example library ↗</a>
         </div>
-      </div>
-    </div>
+    </dialog>
   );
 }

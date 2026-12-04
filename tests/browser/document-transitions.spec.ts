@@ -24,7 +24,7 @@ test("a named working copy survives fast reloads without overwriting the saved v
   await page.getByRole("button", { name: "Close playground", exact: true }).click();
   await page.getByRole("button", { name: "Close without saving" }).click();
   await page.getByRole("button", { name: "My playgrounds", exact: true }).click();
-  await page.getByRole("button", { name: "Open Quick reload", exact: true }).click();
+  await page.getByRole("button", { name: /^Open Quick reload\b/ }).click();
   await expect(editor(page)).toHaveText(original);
 });
 

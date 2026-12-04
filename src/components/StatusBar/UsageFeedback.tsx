@@ -79,6 +79,7 @@ export function UsageFeedback() {
     if (isHidden || open || inviteVisible || !inviteAllowed()) return;
     let timer: ReturnType<typeof setTimeout> | undefined;
     let waitingForDialog: MutationObserver | undefined;
+    const editing = () => document.activeElement?.matches(".cm-content") === true;
     const appRoot = document.getElementById("app") ?? document.body;
     const dialogOpen = () => Array.from(appRoot.querySelectorAll<HTMLElement>('[role="dialog"], dialog[open], .gallery-modal, .screenshot-modal'))
       .some((element) => {
@@ -91,7 +92,7 @@ export function UsageFeedback() {
     };
     const show = () => {
       timer = undefined;
-      if (!inviteAllowed() || document.visibilityState !== "visible") return;
+      if (!inviteAllowed() || document.visibilityState !== "visible" || editing()) return;
       if (dialogOpen()) {
         waitingForDialog = new MutationObserver(() => {
           if (dialogOpen()) return;
@@ -107,12 +108,20 @@ export function UsageFeedback() {
       if (timer !== undefined || waitingForDialog || document.visibilityState !== "visible" || !inviteAllowed()) return;
       timer = setTimeout(show, 10_000);
     };
-    const onVisibilityChange = () => { if (document.hidden) cancel(); else schedule(); };
+    const onVisibilityChange = () => { if (document.hidden) cancel(); else if (!editing()) schedule(); };
+    const onFocus = () => { if (editing()) cancel(); else schedule(); };
+    const onBlur = (event: FocusEvent) => {
+      if ((event.target as HTMLElement).matches(".cm-content")) schedule();
+    };
     document.addEventListener("visibilitychange", onVisibilityChange);
-    schedule();
+    document.addEventListener("focusin", onFocus);
+    document.addEventListener("focusout", onBlur);
+    if (!editing()) schedule();
     return () => {
       cancel();
       document.removeEventListener("visibilitychange", onVisibilityChange);
+      document.removeEventListener("focusin", onFocus);
+      document.removeEventListener("focusout", onBlur);
     };
   }, [isHidden, open, inviteVisible]);
 

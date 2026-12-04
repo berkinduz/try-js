@@ -21,6 +21,7 @@ const path = window.location.pathname.replace(/\/+$/, "");
 const isEmbed = path === "/embed";
 const persistence = createEditorPersistence(isEmbed);
 const incoming = decodeFromHash(window.location.hash);
+export const invalidSharedLink = signal(Boolean(window.location.hash && !incoming));
 const routeMode = modeForPath(path);
 const storedLanguage = persistence.readLanguage();
 const initial = persistence.loadWorkspace(routeMode === "js" ? storedLanguage : routeMode);
@@ -334,6 +335,7 @@ export function restorePreviousDraft(): void {
 /** Consume the new hash once, including browsers that emit both popstate and hashchange. */
 function openSharedPlayground(): boolean {
   const next = decodeFromHash(window.location.hash);
+  invalidSharedLink.value = Boolean(window.location.hash && !next);
   if (!next) return false;
   if (isEmbed) {
     applyEmbeddedPlayground(next);

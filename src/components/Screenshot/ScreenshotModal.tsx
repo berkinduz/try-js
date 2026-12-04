@@ -31,6 +31,7 @@ export function ScreenshotModal() {
   const [frame, setFrame] = useState<ScreenshotFrame>("safari");
   const [background, setBackground] = useState<ScreenshotBackground>("sunset");
   const [feedback, setFeedback] = useState("");
+  const [pending, setPending] = useState(false);
   const fontFamily = EDITOR_FONTS.find((font) => font.id === editorFont.value)?.fontFamily ?? '"Geist Mono", monospace';
   const options = useMemo(() => ({ themeId: previewTheme, padding, frame, background, fontFamily, fontSize: 14 }), [previewTheme, padding, frame, background, fontFamily]);
 
@@ -39,6 +40,7 @@ export function ScreenshotModal() {
     if (!session || !dialog) return;
     setPreviewTheme(syntaxTheme.value);
     setFeedback("");
+    setPending(false);
     dialog.showModal();
     closeRef.current?.focus();
   }, [session]);
@@ -54,7 +56,9 @@ export function ScreenshotModal() {
       canvas.style.height = "auto";
       preview.replaceChildren(canvas);
     }).catch(() => {
-      if (current) setFeedback("Could not show the image preview. Try exporting a smaller selection.");
+      if (!current) return;
+      preview.replaceChildren();
+      setFeedback("Could not show the image preview. Try exporting a smaller selection.");
     });
     return () => { current = false; };
   }, [session, options]);
@@ -73,25 +77,39 @@ export function ScreenshotModal() {
   });
 
   const handleDownload = async () => {
+    if (pending) return;
+    setPending(true);
+    report("Preparing PNG…");
     trackEvent("screenshot_download", { theme: previewTheme, background });
     try {
-      downloadBlob(await createPng(), "tryjs-snippet.png");
+      const png = await createPng();
+      if (screenshot.value !== session) return;
+      downloadBlob(png, "tryjs-snippet.png");
+      trackEvent("screenshot_export_completed", { method: "download" });
       report("Image download started.");
     } catch {
       report("Could not save the image. Try exporting a smaller selection.");
+    } finally {
+      if (screenshot.value === session) setPending(false);
     }
   };
 
   const handleCopy = async () => {
+    if (pending) return;
+    setPending(true);
+    report("Preparing PNG…");
     trackEvent("screenshot_copy", { theme: previewTheme, background });
     try {
       if (typeof ClipboardItem === "undefined" || !navigator.clipboard?.write) throw new Error("Image clipboard unavailable");
       // Pass the image promise immediately so the write retains the click's user activation.
       const png = createPng();
       await Promise.all([navigator.clipboard.write([new ClipboardItem({ "image/png": png })]), png]);
+      trackEvent("screenshot_export_completed", { method: "clipboard" });
       report("Image copied to clipboard.");
     } catch {
-      report("Could not copy the image. Use Download PNG to save it.");
+      report("Could not copy the image. Use Download PNG or try a smaller selection.");
+    } finally {
+      if (screenshot.value === session) setPending(false);
     }
   };
 
@@ -231,10 +249,11 @@ export function ScreenshotModal() {
             </label>
           </div>
 
-          <div class="screenshot-actions">
+          <div class="screenshot-actions" aria-busy={pending}>
             <button
               type="button"
-              class="screenshot-btn screenshot-btn--primary"
+              class="ui-button ui-button--primary screenshot-btn"
+              aria-disabled={pending}
               onClick={handleDownload}
             >
               <svg
@@ -253,7 +272,7 @@ export function ScreenshotModal() {
               </svg>
               Download PNG
             </button>
-            <button type="button" class="screenshot-btn" ref={copyRef} onClick={handleCopy}>
+            <button type="button" class="ui-button screenshot-btn" ref={copyRef} aria-disabled={pending} onClick={handleCopy}>
               <svg
                 width="14"
                 height="14"

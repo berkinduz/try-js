@@ -178,38 +178,9 @@
   gap: var(--space-2);
 }
 
-.screenshot-btn {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: var(--space-2) 14px;
-  font-size: var(--text-ui);
-  font-weight: 600;
-  font-family: var(--font-sans);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-control);
-  background: var(--bg-secondary);
-  color: var(--text-primary);
-  cursor: pointer;
-  transition:
-    background 0.15s,
-    border-color 0.15s;
-}
-
-.screenshot-btn:hover {
-  background: var(--bg-tertiary);
-}
-
-.screenshot-btn--primary {
-  background: var(--accent);
-  color: var(--on-accent);
-  border-color: var(--accent);
-}
-
-.screenshot-btn--primary:hover {
-  background: var(--accent-hover);
-  border-color: var(--accent-hover);
-}
+.screenshot-btn { min-width: 0; white-space: normal; }
+.screenshot-btn[aria-disabled="true"] { cursor: wait; }
+.screenshot-btn svg { flex: none; }
 
 .screenshot-feedback {
   color: var(--text-secondary);

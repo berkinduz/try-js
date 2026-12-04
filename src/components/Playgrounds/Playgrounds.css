@@ -6,16 +6,11 @@
 .playground-identity__status.is-unsaved { color: var(--text-primary); }
 .playground-identity__status.is-unsaved::before { content: ""; display: inline-block; width: 5px; height: 5px; margin-right: 5px; vertical-align: 1px; border-radius: 50%; background: var(--accent); }
 .playground-context__actions { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-2); margin-left: auto; }
-.playgrounds-button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 32px; padding: 6px 10px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: transparent; color: var(--text-primary); font: var(--text-sm) var(--font-sans); cursor: pointer; white-space: nowrap; }
-.playgrounds-button:hover:not(:disabled) { background: var(--bg-tertiary); }
-.playgrounds-button:disabled { cursor: default; color: var(--text-muted); }
-.playgrounds-button--primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 600; }
-.playgrounds-button--primary:hover:not(:disabled) { background: var(--accent-hover); }
-.playgrounds-button--primary:disabled { background: var(--bg-tertiary); border-color: var(--border); color: var(--text-secondary); }
+.playgrounds-button { white-space: normal; text-align: center; }
 .playgrounds-button--danger { color: var(--error); }
 .playgrounds-trigger:focus-visible, .playgrounds-button:focus-visible, .playgrounds-dialog button:focus-visible,
 .playground-share button:focus-visible, .playgrounds-dialog input:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
-.playgrounds-dialog { width: min(440px, calc(100vw - 32px)); max-height: min(85dvh, 720px); margin: auto; padding: 0; border: 1px solid var(--border); border-radius: var(--radius); color: var(--text-primary); background: var(--bg-primary); box-shadow: var(--shadow-dialog); overflow: hidden; z-index: 80; }
+.playgrounds-dialog { width: min(440px, calc(100vw - 32px)); max-height: min(85dvh, 45rem); margin: auto; padding: 0; border: 1px solid var(--border); border-radius: var(--radius); color: var(--text-primary); background: var(--bg-primary); box-shadow: var(--shadow-dialog); overflow: hidden; z-index: 80; }
 .playgrounds-dialog--panel { position: fixed; inset: 64px 14px auto auto; margin: 0; width: min(420px, calc(100vw - 28px)); max-height: calc(100dvh - 80px); }
 .playgrounds-dialog::backdrop { background: var(--scrim); }
 .playgrounds-shell { display: flex; flex-direction: column; max-height: inherit; }
@@ -47,8 +42,8 @@
 .playgrounds-entry { display: block; flex: 1; min-width: 0; }
 .playgrounds-entry strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-primary); font: 500 var(--text-ui)/var(--leading-body) var(--font-sans); }
 .playgrounds-entry > span { display: block; margin-top: 2px; color: var(--text-secondary); font: var(--text-xs)/var(--leading-body) var(--font-sans); }
-.playgrounds-open-label { color: var(--text-secondary); font: var(--text-sm) var(--font-sans); }
-.playgrounds-open:hover .playgrounds-open-label { color: var(--text-primary); }
+.playgrounds-open-arrow { flex: none; color: var(--text-secondary); }
+.playgrounds-open:hover .playgrounds-open-arrow { color: var(--text-primary); }
 .playgrounds-more { align-self: stretch; min-width: 32px; padding: var(--space-1); border: 0; border-radius: var(--radius-sm); color: var(--text-secondary); background: transparent; font: var(--text-badge) var(--font-sans); letter-spacing: 1px; cursor: pointer; }
 .playgrounds-more:hover, .playgrounds-more[aria-expanded="true"] { background: var(--bg-tertiary); color: var(--text-primary); }
 .playgrounds-row-actions { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 var(--space-1) var(--space-3); }
@@ -87,3 +82,8 @@
   .playground-share > button { min-width: 44px; min-height: 44px; }
   .playground-share-menu button { min-height: 44px; }
 }
+
+.playground-share-menu button:disabled { color: var(--text-muted); cursor: default; }
+.playground-share-menu button:disabled:hover { background: transparent; }
+
+@media (max-width: 767px) { .playgrounds-save-draft { display: none; } }

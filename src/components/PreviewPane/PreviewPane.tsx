@@ -3,7 +3,7 @@ import { useEffect, useId, useRef, useState } from "preact/hooks";
 import type { PreviewSurface } from "../../sandbox/preview-console-bootstrap";
 import { readPreviewMessage } from "../../sandbox/preview-messages";
 import { autoRunDelay } from "../../state/settings";
-import { isSuccessfulRunEligible, trackSuccessfulRun } from "../../utils/analytics";
+import { isSuccessfulRunEligible, trackSuccessfulRun, trackEvent } from "../../utils/analytics";
 import { CopyOutputButton } from "../Console/CopyOutputButton";
 import "./PreviewPane.css";
 
@@ -41,6 +41,7 @@ export function PreviewPane({ surface, empty, output, consoleOpen, buildDocument
       const message = readPreviewMessage(event, iframeRef.current?.contentWindow, surface, generation);
       if (!message) return;
       if (message.type === "preview-retry") {
+        trackEvent("preview_retry_requested", { surface });
         setRetryCount((count) => count + 1);
       } else if (message.type === "preview-success") {
         const eligible = eligibleGenerationRef.current === generation;

@@ -11,7 +11,10 @@ export function openGallery() {
 
 export function closeGallery() {
   galleryOpen.value = false;
-  opener?.focus({ preventScroll: true });
+}
+
+export function restoreGalleryFocus() {
+  if (!editorFocusRequested) opener?.focus({ preventScroll: true });
   opener = null;
 }
 

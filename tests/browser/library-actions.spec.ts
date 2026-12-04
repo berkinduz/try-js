@@ -47,7 +47,7 @@ test("a downloaded playground backup can be imported with its name and code", as
     mimeType: "application/json",
     buffer,
   });
-  const imported = dialog.getByRole("button", { name: "Open Unicode backup", exact: true });
+  const imported = dialog.getByRole("button", { name: /^Open Unicode backup\b/ });
   await expect(imported).toHaveCount(2);
   await imported.first().click();
   await expect(editor(page)).toHaveText(source);

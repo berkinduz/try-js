@@ -32,6 +32,7 @@ import {
   lineNumbers,
   rectangularSelection,
   EditorView,
+  ViewPlugin,
 } from "@codemirror/view";
 import type { ViewUpdate } from "@codemirror/view";
 import type { Language } from "../../utils/playground";
@@ -82,6 +83,29 @@ export function getThemeExtension(uiTheme: UiTheme, syntaxThemeId: SyntaxThemeId
   return getEditorTheme(uiTheme, syntaxThemeId);
 }
 
+// Safari needs its own keyboard stop on overflowing code regions in embedded editors.
+const keyboardScroll = ViewPlugin.define(view => {
+  const measure = {
+    read({ scrollDOM }: EditorView) {
+      return scrollDOM.scrollHeight > scrollDOM.clientHeight + 1 || scrollDOM.scrollWidth > scrollDOM.clientWidth + 1;
+    },
+    write(scrollable: boolean, { scrollDOM }: EditorView) {
+      scrollDOM.tabIndex = scrollable ? 0 : -1;
+    },
+  };
+  const update = () => view.requestMeasure(measure);
+  const observer = new ResizeObserver(update);
+  observer.observe(view.scrollDOM);
+  observer.observe(view.contentDOM);
+  update();
+  return {
+    update(change: ViewUpdate) {
+      if (change.docChanged || change.geometryChanged) update();
+    },
+    destroy() { observer.disconnect(); },
+  };
+});
+
 export function createExtensions(
   dialect: EditorDialect,
   uiTheme: UiTheme,
@@ -99,6 +123,7 @@ export function createExtensions(
     // Theme (UI + syntax)
     themeCompartment.of(getThemeExtension(uiTheme, syntaxThemeId)),
     // Core
+    keyboardScroll,
     lineNumbers(),
     highlightActiveLineGutter(),
     highlightSpecialChars(),
@@ -111,7 +136,7 @@ export function createExtensions(
     closeBrackets(),
     autocompletion({
       activateOnTyping: true,
-      maxRenderedOptions: 40,
+      maxRenderedOptions: 9,
       icons: true,
       defaultKeymap: true,
       optionClass: (completion: { type?: string }) => {

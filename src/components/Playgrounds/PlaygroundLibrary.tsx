@@ -57,15 +57,15 @@ function SaveForm({ view }: { view: SaveView }) {
     <p id="playground-save-help" class="playgrounds-help">{renaming
       ? "Your code stays as it is."
       : "Open it again from My playgrounds in this browser. No account needed."}</p>
-    {error && <div class="playgrounds-error" role="alert"><p>{error}</p><button type="button" class="playgrounds-button" onClick={() => {
+    {error && <div class="playgrounds-error" role="alert"><p>{error}</p><button type="button" class="ui-button playgrounds-button" onClick={() => {
       try {
         const state = view.kind !== "rename" && view.next ? captureSavedPlayground()! : capturePlayground();
         downloadPlayground(newSavedPlayground(name || "Untitled playground", state));
       } catch (cause) { setError(message(cause)); }
     }}>Download playground (.json)</button></div>}
     <div class="playgrounds-form-actions">
-      <button type="button" class="playgrounds-button" onClick={cancel}>Cancel</button>
-      <button type="submit" class="playgrounds-button playgrounds-button--primary" disabled={!name.trim()}>{renaming ? "Rename" : view.kind === "copy" ? "Save copy" : "Save playground"}</button>
+      <button type="button" class="ui-button playgrounds-button" onClick={cancel}>Cancel</button>
+      <button type="submit" class="ui-button ui-button--primary playgrounds-button" disabled={!name.trim()}>{renaming ? "Rename" : view.kind === "copy" ? "Save copy" : "Save playground"}</button>
     </div>
   </form>;
 }
@@ -87,12 +87,12 @@ function SaveBeforeLeaving({ view }: { view: Extract<PlaygroundDialog, { kind: "
       : `Save your changes before you ${leaving}?`}</p>
     {error && <p class="playgrounds-error" role="alert">{error}</p>}
     <div class="playgrounds-leave-actions">
-      <button type="button" class="playgrounds-button playgrounds-button--primary" onClick={() => {
+      <button type="button" class="ui-button ui-button--primary playgrounds-button" onClick={() => {
         if (conflict) playgroundDialog.value = { kind: "copy", next: view.next };
         else complete(true);
       }}>{conflict ? "Save a copy…" : view.next.kind === "close" ? "Save and close" : "Save and open"}</button>
-      <button type="button" class="playgrounds-button" onClick={() => complete(false)}>{view.next.kind === "close" ? "Close without saving" : "Open without saving"}</button>
-      <button type="button" class="playgrounds-button" onClick={() => { playgroundDialog.value = null; }}>Keep editing</button>
+      <button type="button" class="ui-button playgrounds-button" onClick={() => complete(false)}>{view.next.kind === "close" ? "Close without saving" : "Open without saving"}</button>
+      <button type="button" class="ui-button playgrounds-button" onClick={() => { playgroundDialog.value = null; }}>Keep editing</button>
     </div>
   </div>;
 }
@@ -163,7 +163,7 @@ export function PlaygroundLibrary() {
       const count = await importPlaygroundBackup(file);
       setQuery(""); setError("");
       showToast(`Imported ${count} playground${count === 1 ? "" : "s"}.`);
-    } catch (cause) { setError(message(cause)); }
+    } catch (cause) { setError(`${message(cause)} Choose a JSON backup exported from TryJS.`); }
     if (importRef.current) importRef.current.value = "";
   };
 
@@ -184,7 +184,7 @@ export function PlaygroundLibrary() {
           {(error || libraryError.value) && <p class="playgrounds-error" role="alert">{error || libraryError.value}</p>}
           {deletion && <p class="playgrounds-notice" role="status">Deleted “{deletion.name}”. <button type="button" onClick={deletion.undo}>Undo</button></p>}
           <div class="playgrounds-create">
-            <button type="button" class="playgrounds-button playgrounds-button--primary" disabled={!canSavePlayground.value} onClick={() => beginPlaygroundSave(Boolean(activePlayground.value))}>
+            <button type="button" class="ui-button ui-button--primary playgrounds-button" disabled={!canSavePlayground.value} onClick={() => beginPlaygroundSave(Boolean(activePlayground.value))}>
               {activePlayground.value ? "Save a copy…" : "Save current code…"}
             </button>
             {!canSavePlayground.value && <span>Write some code first.</span>}
@@ -196,21 +196,23 @@ export function PlaygroundLibrary() {
           {entries.length > 0 && <ul class="playgrounds-list" aria-label="Saved playgrounds">
             {matching.map(entry => <li key={entry.id}>
               <div class="playgrounds-row">
-                <button type="button" class="playgrounds-open" aria-label={`Open ${entry.name}`} onClick={() => attempt(() => { requestPlaygroundTransition({ kind: "open", id: entry.id }); })}>
+                <button type="button" class="playgrounds-open" onClick={() => attempt(() => { requestPlaygroundTransition({ kind: "open", id: entry.id }); })}>
                   <span class={`playgrounds-mode playgrounds-mode--${playgroundSurface(entry.state)}`} aria-hidden="true">{entry.state.mode === "web" ? "</>" : entry.state.mode === "react" ? "JSX" : entry.state.language === "typescript" ? "TS" : "JS"}</span>
-                  <span class="playgrounds-entry"><strong>{entry.name}</strong><span>{playgroundLabel(entry.state)}</span></span>
-                  <span class="playgrounds-open-label">Open</span>
+                  <span class="sr-only">Open </span><span class="playgrounds-entry"><strong>{entry.name}</strong><span>{playgroundLabel(entry.state)}</span></span>
+                  <svg class="playgrounds-open-arrow" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true">
+                    <path d="M3 8h9m-4-4 4 4-4 4" />
+                  </svg>
                 </button>
                 <button type="button" class="playgrounds-more" aria-label={`Actions for ${entry.name}`} aria-expanded={expandedId === entry.id} aria-controls={`playground-actions-${entry.id}`}
                   onClick={() => setExpandedId(expandedId === entry.id ? null : entry.id)}>•••</button>
               </div>
               {expandedId === entry.id && <div class="playgrounds-row-actions" id={`playground-actions-${entry.id}`}>
-                <button type="button" class="playgrounds-button" onClick={() => { playgroundDialog.value = { kind: "rename", id: entry.id }; }}>Rename</button>
-                <button type="button" class="playgrounds-button" onClick={() => attempt(() => {
+                <button type="button" class="ui-button playgrounds-button" onClick={() => { playgroundDialog.value = { kind: "rename", id: entry.id }; }}>Rename</button>
+                <button type="button" class="ui-button playgrounds-button" onClick={() => attempt(() => {
                   duplicateSavedPlayground(entry.id); setExpandedId(null); showToast("Playground duplicated.");
                 })}>Duplicate</button>
-                <button type="button" class="playgrounds-button" onClick={() => attempt(() => downloadPlayground(entry))}>Download (.json)</button>
-                <button type="button" class="playgrounds-button playgrounds-button--danger" onClick={() => remove(entry.id)}>Delete</button>
+                <button type="button" class="ui-button playgrounds-button" onClick={() => attempt(() => downloadPlayground(entry))}>Download (.json)</button>
+                <button type="button" class="ui-button playgrounds-button playgrounds-button--danger" onClick={() => remove(entry.id)}>Delete</button>
               </div>}
             </li>)}
           </ul>}

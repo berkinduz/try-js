@@ -25,6 +25,7 @@ export function StatusBar() {
     [`${modifierLabel}+L`, "Clear console"],
     [`${modifierLabel}+S`, "Save playground"],
     [formatShortcutLabel, "Format code"],
+    ["Esc, then Tab", "Leave editor"],
   ];
 
   useLayoutEffect(() => {
@@ -59,6 +60,7 @@ export function StatusBar() {
           <strong>Quick guide</strong>
           <ul>
             <li>Type or paste code. The console or preview updates automatically.</li>
+            <li>Press Escape, then Tab to move focus out of the editor.</li>
             <li>Use a package name in an import to try a browser-compatible npm package.</li>
             <li><b>My playgrounds</b> stores named copies in this browser. Use JSON to keep a backup.</li>
             <li><b>Share</b> copies a link, embed code, or downloads the current playground.</li>
