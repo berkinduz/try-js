@@ -5,13 +5,20 @@ import { fileURLToPath } from "node:url";
 import { chromium, expect } from "@playwright/test";
 import gifenc from "gifenc";
 import sharp from "sharp";
+import { chooseSetting } from "../tests/browser/browser-fixtures.ts";
 import { serveReactRuntime } from "../tests/browser/react-runtime.ts";
 import { writeSocialPreview } from "./readme-social-preview.mjs";
 
 const { GIFEncoder, applyPalette, quantize } = gifenc;
 const origin = "http://127.0.0.1:4175";
-const viewport = { width: 1440, height: 900 };
+const viewport = { width: 1120, height: 640 };
+const deviceScaleFactor = 2;
+const readmeWidth = 880;
 const images = new URL("../docs/images/", import.meta.url);
+// Settings controls the editor size. Console and diagnostic text use separate UI tokens.
+const captureTypography = `
+  .console-panel, .cm-tooltip-lint { --text-ui: 15px; --text-sm: 15px; }
+`;
 const screenshotStyle = `
   :focus, :focus-visible, .gallery-search .examples-search:focus-within {
     outline: none !important;
@@ -20,42 +27,97 @@ const screenshotStyle = `
   .cm-cursorLayer, .toast-container { visibility: hidden !important; }
 `;
 const captureOptions = { caret: "hide", style: screenshotStyle };
+const workspaceText = [
+  ".cm-line",
+  ".cm-lineNumbers .cm-gutterElement",
+  ".console-entry .console-content",
+  ".console-location",
+  ".cm-tooltip-lint .cm-diagnostic",
+].join(", ");
 
 const coffeeCode = `const bags = 12;
 const pricePerBag = 14;
 
-const order = {
-  blend: "House roast",
-  bags,
-  total: bags * pricePerBag,
-  inStock: bags <= 20,
-};
+function prepareOrder(bags, stock = 20) {
+  return {
+    blend: "House roast",
+    bags,
+    total: bags * pricePerBag,
+    inStock: bags <= stock,
+  };
+}
+
+const order = prepareOrder(bags);
+const message = order.inStock
+  ? "Ready to pack"
+  : "Restock needed";
 
 console.log(order);
 console.log(order.total);
-console.log(order.inStock ? "Ready to pack" : "Restock needed");`;
+console.log(message);`;
+
+const runtimeCode = `const parcels = [
+  { id: "A12", weight: 1.4 },
+  { id: "B07", weight: 2.1 },
+  { id: "C18", weight: 0.8 },
+];
+
+function getWeight(id) {
+  const parcel = parcels.find(item => item.id === id);
+
+  if (!parcel) {
+    throw new Error("Unknown parcel: " + id);
+  }
+
+  return parcel.weight;
+}
+
+const weight = getWeight("A12");
+console.log("A12 weighs", weight, "kg");
+
+console.log(getWeight("D24"));`;
 
 const typeCode = `interface InventoryItem {
+  sku: string;
   name: string;
   stock: number;
 }
 
 const coffee: InventoryItem = {
+  sku: "RB-01",
   name: "House roast",
   stock: "12",
 };
 
-console.log(coffee.stock);`;
+function shouldRestock(item: InventoryItem) {
+  return item.stock < 10;
+}
+
+if (shouldRestock(coffee)) {
+  console.log("Order more", coffee.name);
+} else {
+  console.log("In stock", coffee.name);
+}`;
 
 const webHtml = `<main>
   <p class="label">Color study</p>
   <h1>Coastal palette</h1>
+
   <div class="swatches" aria-label="Color swatches">
-    <div data-color="#214E66"><span>Deep sea</span></div>
-    <div data-color="#58968C"><span>Sea glass</span></div>
-    <div data-color="#F0C081"><span>Warm sand</span></div>
+    <div data-color="#214E66">
+      <span>Deep sea</span>
+    </div>
+    <div data-color="#58968C">
+      <span>Sea glass</span>
+    </div>
+    <div data-color="#F0C081">
+      <span>Warm sand</span>
+    </div>
   </div>
-  <button type="button">Reverse palette</button>
+
+  <button type="button">
+    Reverse palette
+  </button>
 </main>`;
 
 const webCss = `
@@ -70,7 +132,7 @@ const webCss = `
     width: min(100% - 5rem, 32rem);
     margin: 5rem auto 0;
   }
-  .label { text-transform: uppercase; letter-spacing: .18em; font-size: 12px; }
+  .label { text-transform: uppercase; letter-spacing: .18em; font-size: 14px; }
   h1 { font-size: clamp(2rem, 6vw, 3rem); line-height: 1; margin: .4em 0 .7em; }
   .swatches {
     display: grid;
@@ -106,7 +168,6 @@ const reactCode = `import { useState } from "react";
 
 export default function FocusTimer() {
   const [minutes, setMinutes] = useState(25);
-
   return (
     <main className="timer">
       <p>Focus session</p>
@@ -142,7 +203,7 @@ const reactCss = `
     border-radius: 20px;
   }
   .timer p { margin: .6rem 1rem; }
-  .timer p:first-child { text-transform: uppercase; letter-spacing: .16em; font-size: 12px; }
+  .timer p:first-child { text-transform: uppercase; letter-spacing: .16em; font-size: 14px; }
   h1 { font-size: clamp(3rem, 13vw, 5rem); line-height: 1; margin: .2em 0; }
   .controls { display: flex; gap: .5rem; justify-content: center; padding-top: .7rem; }
   button {
@@ -178,19 +239,36 @@ async function openPlayground(page, path, theme) {
   await page.goto(new URL(path, origin).href);
   await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
   await expect(editor(page)).toBeVisible();
+  await page.addStyleTag({ content: captureTypography });
 }
 
-async function writeScreenshot(page, scene, theme) {
+async function verifyTextSize(page, scene, selector, captureWidth, displayWidth) {
+  const sizes = await page.locator(selector).evaluateAll((elements) => elements.flatMap((element) => {
+    const style = getComputedStyle(element);
+    if (!element.textContent?.trim() || !element.getClientRects().length || style.visibility !== "visible") return [];
+    return [Number.parseFloat(style.fontSize)];
+  }));
+  const smallest = Math.min(...sizes) * displayWidth / captureWidth;
+  expect(sizes.length, `${scene} must have measurable text`).toBeGreaterThan(0);
+  expect(smallest, `${scene} smallest text at ${displayWidth}px README width`).toBeGreaterThanOrEqual(11);
+  console.log(`${scene}: minimum ${smallest.toFixed(2)}px at ${displayWidth}px README width.`);
+}
+
+async function writeScreenshot(page, scene, theme, {
+  target, clip, text = workspaceText, outputWidth = 1600, displayWidth = readmeWidth,
+} = {}) {
   await page.evaluate(() => document.fonts.ready);
-  const screenshot = await page.screenshot({ animations: "disabled", ...captureOptions });
-  const webp = await sharp(screenshot).resize({ width: 1600 }).webp({ quality: 90 }).toBuffer();
   const name = `${scene}-${theme}.webp`;
+  const captureWidth = clip?.width ?? (target ? (await target.boundingBox()).width : viewport.width);
+  await verifyTextSize(page, name, text, captureWidth, displayWidth);
+  const options = { animations: "disabled", ...captureOptions };
+  const screenshot = target ? await target.screenshot(options) : await page.screenshot({ ...options, clip });
+  const webp = await sharp(screenshot).resize({ width: outputWidth }).webp({ quality: 90 }).toBuffer();
   if (webp.length > 300_000) throw new Error(`${name} exceeds 300 KB.`);
   await writeFile(imagePath(name), webp);
 }
 
-async function prepareHero(page, theme) {
-  await openPlayground(page, "/", theme);
+async function prepareHero(page) {
   await editor(page).fill(coffeeCode);
   await expect(output(page).getByText("168", { exact: true })).toBeVisible();
   await button(page, "Expand object").click();
@@ -207,12 +285,41 @@ async function selectBagCount(page) {
   await page.keyboard.press("Shift+ArrowLeft");
 }
 
+async function captureShare(page, theme) {
+  await selectBagCount(page);
+  await button(page, "Share").click();
+  await expect(button(page, "Copy selection link")).toBeVisible();
+  await page.mouse.move(1, 1);
+  const [menu, bar] = await Promise.all([
+    page.locator(".playground-share-menu").boundingBox(),
+    page.locator(".editor-actions").boundingBox(),
+  ]);
+  const width = 240;
+  const y = Math.floor(bar.y);
+  const clip = {
+    x: Math.ceil(menu.x + menu.width + 14) - width,
+    y,
+    width,
+    height: Math.ceil(menu.y + menu.height + 14) - y,
+  };
+  const displayWidth = width * deviceScaleFactor;
+  await writeScreenshot(page, "share", theme, {
+    clip,
+    text: ".playground-share-menu button, .playground-share-menu__group > p",
+    outputWidth: displayWidth,
+    displayWidth,
+  });
+  await page.keyboard.press("Escape");
+}
+
 async function writeGif(page, context) {
   await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin });
-  await prepareHero(page, "dark");
+  await openPlayground(page, "/", "dark");
+  await prepareHero(page);
+  await verifyTextSize(page, "hero-demo-dark.gif", workspaceText, viewport.width, readmeWidth);
 
   const width = 960;
-  const height = 600;
+  const height = Math.round(width * viewport.height / viewport.width);
   const steps = new Map([
     [19, () => selectBagCount(page)],
     [25, () => page.keyboard.insertText("2")],
@@ -231,7 +338,7 @@ async function writeGif(page, context) {
   for (let index = 0; index < 100; index++) {
     await steps.get(index)?.();
     const screenshot = await page.screenshot(captureOptions);
-    frames.push(await sharp(screenshot).resize(width, height).ensureAlpha().raw().toBuffer());
+    frames.push(await sharp(screenshot).resize({ width }).ensureAlpha().raw().toBuffer());
   }
 
   const clipboard = await page.evaluate(() => navigator.clipboard.readText());
@@ -263,39 +370,47 @@ async function writeGif(page, context) {
 }
 
 async function captureTheme(browser, theme) {
-  const context = await browser.newContext({ viewport, deviceScaleFactor: 2, colorScheme: theme, reducedMotion: "reduce" });
+  const context = await browser.newContext({ viewport, deviceScaleFactor, colorScheme: theme, reducedMotion: "reduce" });
   try {
     await context.addInitScript(() => {
       if (window.top !== window) return;
-      localStorage.setItem("jspark:editorFontSize", "18");
       sessionStorage.setItem("tryjs:usage-feedback:shown", "true");
     });
     await context.route("https://**/*", (route) => route.abort());
     const page = await context.newPage();
+    const workspace = { target: page.locator(".split-pane") };
 
-    await prepareHero(page, theme);
+    await openPlayground(page, "/", theme);
+    await button(page, "Settings").click();
+    await chooseSetting(page, "Editor font size", "15 px");
+    await button(page, "Close settings").click();
+    await expect(editor(page)).toHaveCSS("font-size", "15px");
+    await prepareHero(page);
     await writeScreenshot(page, "hero", theme);
-
-    await selectBagCount(page);
-    await button(page, "Share").click();
-    await expect(button(page, "Copy selection link")).toBeVisible();
-    await page.mouse.move(1, 1);
-    await writeScreenshot(page, "share", theme);
-    await page.keyboard.press("Escape");
+    await captureShare(page, theme);
 
     await button(page, "Browse examples").click();
     const examples = page.getByRole("dialog", { name: "Examples", exact: true });
     await expect(examples).toBeVisible();
     await button(examples, "All").click();
     await page.mouse.move(1, 1);
-    await writeScreenshot(page, "examples", theme);
+    await writeScreenshot(page, "examples", theme, { target: examples, text: ".gallery-card-code code" });
+    await page.keyboard.press("Escape");
+
+    await editor(page).fill(runtimeCode);
+    await expect(output(page)).toContainText("Unknown parcel: D24");
+    const location = output(page).getByRole("button", { name: /^Go to line 11, column / });
+    await expect(location).toBeVisible();
+    await location.click();
+    await page.mouse.move(1, 1);
+    await writeScreenshot(page, "javascript", theme, workspace);
 
     await openPlayground(page, "/typescript", theme);
     await editor(page).fill(typeCode);
     await expect(output(page)).toContainText("Type 'string' is not assignable to type 'number'.");
     await page.locator(".cm-lintRange-error").first().hover();
     await expect(page.locator(".cm-tooltip-lint")).toContainText("Type 'string' is not assignable to type 'number'.");
-    await writeScreenshot(page, "typescript", theme);
+    await writeScreenshot(page, "typescript", theme, workspace);
 
     await openPlayground(page, "/web", theme);
     await editor(page).fill(webHtml);
@@ -309,7 +424,7 @@ async function captureTheme(browser, theme) {
     await web.getByRole("button", { name: "Reverse palette" }).click();
     await expect(web.locator(".swatches span").first()).toHaveText("Warm sand");
     await page.mouse.move(1, 1);
-    await writeScreenshot(page, "web", theme);
+    await writeScreenshot(page, "web", theme, workspace);
 
     // Reuse the browser tests' real React runtime through a deterministic local CDN fixture.
     await serveReactRuntime(context);
@@ -323,7 +438,7 @@ async function captureTheme(browser, theme) {
     await react.getByRole("button", { name: "+5 min" }).click();
     await expect(react.getByRole("heading", { name: "30:00" })).toBeVisible();
     await page.mouse.move(1, 1);
-    await writeScreenshot(page, "react", theme);
+    await writeScreenshot(page, "react", theme, workspace);
 
     if (theme === "dark") {
       await page.emulateMedia({ reducedMotion: "no-preference" });

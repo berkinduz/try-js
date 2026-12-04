@@ -30,44 +30,41 @@
 
 ## Four playgrounds
 
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-dark.webp">
-        <img src="docs/images/hero-light.webp" alt="JavaScript editor and console with colored values" width="480">
-      </picture><br>
-      <strong><a href="https://tryjs.app/">JavaScript</a></strong><br>
-      Run a snippet and inspect the result in the console.
-    </td>
-    <td width="50%" valign="top">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/images/typescript-dark.webp">
-        <img src="docs/images/typescript-light.webp" alt="TypeScript editor showing a type error and a hover tooltip" width="480">
-      </picture><br>
-      <strong><a href="https://tryjs.app/typescript">TypeScript</a></strong><br>
-      Run TypeScript with live type checks, completions and hover hints.
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/images/web-dark.webp">
-        <img src="docs/images/web-light.webp" alt="Web playground with HTML, CSS and JavaScript tabs beside a live preview" width="480">
-      </picture><br>
-      <strong><a href="https://tryjs.app/web">Web</a></strong><br>
-      Edit HTML, CSS and JavaScript in separate tabs and see the page update.
-    </td>
-    <td width="50%" valign="top">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/images/react-dark.webp">
-        <img src="docs/images/react-light.webp" alt="React component code beside its rendered preview" width="480">
-      </picture><br>
-      <strong><a href="https://tryjs.app/react">React</a></strong><br>
-      Try JSX, hooks and CSS with an interactive React 19 preview.
-    </td>
-  </tr>
-</table>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/javascript-dark.webp">
+  <img src="docs/images/javascript-light.webp" alt="JavaScript editor and console with a runtime error and its source location" width="960">
+</picture>
+
+### [JavaScript](https://tryjs.app/)
+
+Run a snippet and inspect the result in the console.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/typescript-dark.webp">
+  <img src="docs/images/typescript-light.webp" alt="TypeScript editor showing a type error and a hover tooltip" width="960">
+</picture>
+
+### [TypeScript](https://tryjs.app/typescript)
+
+Run TypeScript with live type checks, completions and hover hints.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/web-dark.webp">
+  <img src="docs/images/web-light.webp" alt="Web playground with HTML, CSS and JavaScript tabs beside a live preview" width="960">
+</picture>
+
+### [Web](https://tryjs.app/web)
+
+Edit HTML, CSS and JavaScript in separate tabs and see the page update.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/react-dark.webp">
+  <img src="docs/images/react-light.webp" alt="React component code beside its rendered preview" width="960">
+</picture>
+
+### [React](https://tryjs.app/react)
+
+Try JSX, hooks and CSS with an interactive React 19 preview.
 
 ## Features
 
@@ -93,10 +90,14 @@
   </tr>
 </table>
 
+## Runnable examples
+
+[Browse the example library](https://tryjs.app/snippets) to find a snippet you can run and edit.
+
 <p align="center">
   <a href="https://tryjs.app/snippets"><picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/examples-dark.webp">
-    <img src="docs/images/examples-light.webp" alt="Examples modal with search and filters for runnable snippets" width="680">
+    <img src="docs/images/examples-light.webp" alt="Examples modal with search and filters for runnable snippets" width="960">
   </picture></a>
 </p>
 
@@ -104,7 +105,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/share-dark.webp">
-  <img src="docs/images/share-light.webp" alt="Share menu with link, embed and image export actions" width="680">
+  <img src="docs/images/share-light.webp" alt="Share menu with link, embed and image export actions" width="480">
 </picture>
 
 Use **Share** to copy a snapshot of your playground. Select code to copy a link with just that selection in the active tab. **Copy embed code** gives you an iframe with the editor and its output.

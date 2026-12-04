@@ -14,6 +14,10 @@ const siteHostname = new URL(SITE_URL).hostname;
 const render = process.argv.includes("--render");
 const checkExternal = process.argv.includes("--external");
 const screenshots = join(root, "reports", "readme");
+const contentWidth = 880;
+const shareWidth = 480;
+const fullScreenshotHeight = Math.round(1600 * 640 / 1120);
+const workspaceScenes = new Set(["javascript", "typescript", "web", "react"]);
 const localImageTypes = new Map([
   ["svg", "image/svg+xml"],
   ["gif", "image/gif"],
@@ -44,7 +48,7 @@ const markup = `<!doctype html>
     @media (prefers-color-scheme: dark) { body, article { background-color: #0d1117; } }
     article.markdown-body {
       box-sizing: border-box;
-      max-width: 980px;
+      max-width: ${contentWidth + 66}px;
       margin: 0 auto;
       padding: 32px;
       border: 1px solid var(--borderColor-default);
@@ -175,14 +179,22 @@ async function verifyImageBudget() {
     if (/\.(?:jpe?g|webp)$/i.test(file.name)) {
       assert.ok(size <= 300_000, `${file.name} exceeds 300 KB`);
       const { width, height } = await sharp(path).metadata();
-      assert.ok(width === 1600 && height === 1000, `${file.name} must be 1600×1000`);
+      const scene = file.name.replace(/-(?:dark|light)\.[^.]+$/, "");
+      assert.equal(width, scene === "share" ? shareWidth : 1600, `${file.name} image width`);
+      if (scene === "hero") {
+        assert.equal(height, fullScreenshotHeight, `${file.name} image height`);
+      }
+      if (scene === "share" || workspaceScenes.has(scene)) {
+        assert.ok(height < fullScreenshotHeight, `${file.name} must be cropped`);
+      }
     }
     if (/\.gif$/i.test(file.name)) {
       assert.ok(size <= 4_000_000, `${file.name} exceeds 4 MB`);
-      const { width, pages, delay } = await sharp(path, { animated: true }).metadata();
+      const { width, pageHeight, pages, delay } = await sharp(path, { animated: true }).metadata();
       const duration = (delay ?? []).reduce((sum, milliseconds) => sum + milliseconds, 0) / 1000;
       const fps = pages / duration;
       assert.equal(width, 960, `${file.name} must be 960 px wide`);
+      assert.equal(pageHeight, Math.round(960 * 640 / 1120), `${file.name} frame height`);
       assert.ok(duration >= 6 && duration <= 10, `${file.name} must be 6–10 seconds long`);
       assert.ok(fps >= 12, `${file.name} must be at least 12 fps`);
       console.log(`Verified ${file.name} (${size} bytes, ${duration.toFixed(2)} s, ${fps.toFixed(2)} fps).`);
@@ -196,18 +208,18 @@ async function verifyImageBudget() {
 }
 
 async function captureReport(page, colorScheme) {
-  const broken = await page.locator("img").evaluateAll(async (images, theme) => {
-    const failures = [];
-    const expectedSuffix = new RegExp(`-${theme}\\.[a-z]+$`, "i");
-    await Promise.all(images.map(async (image) => {
-      const decoded = await image.decode().then(() => true, () => false);
-      const source = image.currentSrc || image.src;
-      const themeMismatch = image.closest("picture") && !expectedSuffix.test(new URL(source).pathname);
-      if (!decoded || themeMismatch) failures.push(source);
-    }));
-    return failures;
-  }, colorScheme);
-  assert.equal(broken.length, 0, `Broken ${colorScheme} images: ${broken.join(", ")}`);
+  const images = await page.locator("img").evaluateAll((elements) => Promise.all(elements.map(async (image) => ({
+    decoded: await image.decode().then(() => true, () => false),
+    isPicture: Boolean(image.closest("picture")),
+    name: new URL(image.currentSrc || image.src).pathname.split("/").at(-1),
+    width: image.getBoundingClientRect().width,
+  }))));
+  for (const { decoded, isPicture, name, width } of images) {
+    assert.ok(decoded, `Broken image: ${name}`);
+    if (!isPicture) continue;
+    assert.match(name, new RegExp(`-${colorScheme}\\.[a-z]+$`, "i"), "Picture theme");
+    assert.equal(width, name.startsWith("share-") ? shareWidth : contentWidth, `${name} display width`);
+  }
   const path = join(screenshots, `readme-${colorScheme}.png`);
   await page.screenshot({ path, fullPage: true, animations: "disabled" });
   console.log(`Wrote reports/readme/readme-${colorScheme}.png.`);
