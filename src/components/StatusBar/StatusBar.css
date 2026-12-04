@@ -13,13 +13,26 @@
   line-height: var(--leading-control);
 }
 
-.statusbar__details, .statusbar__automatic {
+.statusbar__start, .statusbar__details, .statusbar__automatic {
   display: flex;
   align-items: center;
   gap: var(--space-2);
   min-width: 0;
   font-variant-numeric: tabular-nums;
 }
+.statusbar__start { gap: var(--space-3); }
+.statusbar__support {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex: none;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.statusbar__support:is(:hover, :focus-visible) { color: var(--text-primary); }
+.statusbar__support:hover svg { color: var(--accent); }
 .statusbar__details { flex-wrap: wrap; }
 .statusbar__elapsed { font-family: var(--font-mono); white-space: nowrap; }
 .statusbar__errors { color: var(--error); }
@@ -32,4 +45,5 @@
 }
 @media (max-width: 767px) {
   .statusbar { padding-inline: var(--space-2); }
+  .statusbar__support { display: none; }
 }

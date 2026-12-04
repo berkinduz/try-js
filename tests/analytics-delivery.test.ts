@@ -266,6 +266,8 @@ test("example conversions are bounded and deduplicated independently of the main
   state.api.trackExampleActivity("viewed", "deduplicate-objects", "private placement");
   state.api.trackSupportClick("example", "deduplicate-objects");
   state.api.trackSupportClick("example", "private-data");
-  assert.deepEqual(state.delivered, ["example_viewed", "example_activated", "example_loaded", "support_clicked"]);
+  state.api.trackSupportClick("footer");
+  assert.deepEqual(state.delivered, ["example_viewed", "example_activated", "example_loaded", "support_clicked", "support_clicked"]);
   assert.equal(JSON.stringify(state.payloads[3].props), JSON.stringify({ provider: "buy_me_a_coffee", placement: "example", example: "deduplicate-objects" }));
+  assert.equal(JSON.stringify(state.payloads[4].props), JSON.stringify({ provider: "buy_me_a_coffee", placement: "footer" }));
 });

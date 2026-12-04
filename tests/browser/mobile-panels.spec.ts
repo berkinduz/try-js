@@ -10,6 +10,7 @@ test("an empty first visit keeps the editor and footer in place", async ({ page 
   await expect(editor(page)).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
   const footer = page.locator(".statusbar");
+  await expect(footer.getByRole("link", { name: "Support TryJS" })).toHaveCount(0);
   const initialHeight = (await footer.boundingBox())?.height;
   await new Promise((resolve) => setTimeout(resolve, 1400));
   expect((await footer.boundingBox())?.height).toBe(initialHeight);
