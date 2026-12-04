@@ -113,9 +113,20 @@ test("switching language after opening a shared link preserves edits and the oth
   assert.equal(values.get("jspark:code:javascript"), 'console.log("edited")');
 });
 
-test("root URL stays in JS mode even when the previous visit used React", () => {
-  assert.equal(editorState("", "/", [["jspark:mode", "react"]]).editor.mode.value, "js");
+test("explicit routes override the last surface and reopen a legacy named TypeScript document", () => {
+  const previous: [string, string][] = [["jspark:mode", "react"], ["jspark:language", "typescript"]];
+  assert.equal(editorState("", "/", previous).editor.currentSurface.value, "javascript");
+  assert.equal(editorState("", "/typescript").editor.currentSurface.value, "typescript");
   assert.equal(editorState("", "/react").editor.mode.value, "react");
+
+  const typed = "const legacy: number = 42;";
+  const named = savedEntry("old-typescript", "typescript");
+  const migrated = editorState("", "/", previous, [["tryjs:saved-workspace:v1", JSON.stringify({
+    saved: named, working: { ...named.state, code: typed }, returnSurface: "typescript",
+  })]]);
+  assert.equal(migrated.editor.activeSavedPlayground.value.id, named.id);
+  assert.equal(migrated.editor.code.value, typed);
+  assert.equal(migrated.location.pathname, "/typescript");
 });
 
 test("same-tab shared hashes start a new document and preserve the draft they replace", () => {

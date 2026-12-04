@@ -88,7 +88,8 @@ export function PlaygroundLoading({ path, failed = false, preview = path === "/w
             about TryJS or browse the examples.
           </p>
           <nav aria-label="TryJS pages">
-            <a href="/">JavaScript / TypeScript</a>
+            <a href="/">JavaScript</a>
+            <a href="/typescript">TypeScript</a>
             <a href="/web">Web</a>
             <a href="/react">React</a>
             <a href="/features">Features</a>

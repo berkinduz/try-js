@@ -3,6 +3,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { build } from "vite";
 import preact from "@preact/preset-vite";
+import { isEditorPath } from "../src/data/route-seo.ts";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const dist = join(root, "dist");
@@ -34,6 +35,7 @@ const appEntry = manifest["src/app.tsx"] ? "src/app.tsx" : Object.keys(manifest)
 if (!appEntry) throw new Error("Editor shell is missing from the Vite manifest");
 const workspaceEntries = {
   "/": "src/components/JsPlayground/JsPlayground.tsx",
+  "/typescript": "src/components/JsPlayground/JsPlayground.tsx",
   "/web": "src/components/WebPlayground/VanillaPlayground.tsx",
   "/react": "src/components/WebPlayground/ReactPlayground.tsx",
 };
@@ -50,7 +52,7 @@ function pageAssets(path) {
             : appEntry;
   const styles = new Set();
   const modules = new Set();
-  const editor = ["/", "/web", "/react", "/embed"].includes(path);
+  const editor = isEditorPath(path);
   const visited = new Set();
   function collect(key) {
     if (visited.has(key)) return;

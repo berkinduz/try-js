@@ -7,6 +7,7 @@ import { readLocal, readSession, writeLocal, writeSession } from "../utils/stora
 
 const LEGACY_ACTIVE_KEY = "tryjs:active-playgrounds:v1";
 const SAVED_WORKSPACE_KEY = "tryjs:saved-workspace:v1";
+const ROUTE_MIGRATION_KEY = "tryjs:typescript-route:v1";
 export const PREVIOUS_PLAYGROUND_KEY = "jspark:previous-playground:v1";
 const SURFACES: readonly PlaygroundSurface[] = ["javascript", "typescript", "web", "react"];
 
@@ -128,12 +129,14 @@ export function createEditorPersistence(embedded: boolean) {
     }
   }
 
-  function readLanguage(): Language {
-    return !embedded && readLocal("jspark:language") === "typescript" ? "typescript" : "javascript";
+  function readLegacyLanguage(): Language {
+    if (embedded || readSession(ROUTE_MIGRATION_KEY) === "1") return "javascript";
+    writeSession(ROUTE_MIGRATION_KEY, "1");
+    return readLocal("jspark:language") === "typescript" ? "typescript" : "javascript";
   }
 
   return {
     loadWorkspace, readScratch, writeScratch, writeWorkspace, clearWorkspaceBeforeReplacement,
-    retryWorkspace, readRecovery, writeRecovery, readLanguage,
+    retryWorkspace, readRecovery, writeRecovery, readLegacyLanguage,
   };
 }

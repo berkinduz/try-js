@@ -106,14 +106,17 @@ test("axe checks editor language names, empty-state controls and theme contrast"
   }
 });
 
-test("the Settings footer contains the Buy Me a Coffee widget", async ({ page }) => {
+test("Help offers the Buy Me a Coffee link below Getting started", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  await page.getByRole("button", { name: "Help", exact: true }).click();
-  await expect(page.getByRole("link", { name: "Buy Me a Coffee" })).toHaveCount(0);
   await page.getByRole("button", { name: "Settings", exact: true }).click();
   const settings = page.getByRole("dialog", { name: "Settings", exact: true });
-  const support = settings.locator("footer").getByRole("link", { name: "Buy Me a Coffee" });
+  await expect(settings.getByRole("link", { name: "Buy Me a Coffee" })).toHaveCount(0);
+  await settings.getByRole("button", { name: "Help", exact: true }).click();
+  const help = page.getByRole("dialog", { name: "Help", exact: true });
+  await expect(help.getByRole("heading", { name: "Getting started" })).toBeVisible();
+  await expect(help.getByRole("listitem")).toHaveCount(3);
+  const support = help.getByRole("link", { name: "Buy Me a Coffee" });
   await expect(support).toBeVisible();
   await expect(support).toHaveAttribute("href", "https://buymeacoffee.com/berkinduz");
   await expect(support).toHaveAttribute("target", "_blank");
@@ -122,17 +125,17 @@ test("the Settings footer contains the Buy Me a Coffee widget", async ({ page })
 
 test("the active workspace and file tabs share a neutral underline", async ({ page }) => {
   const modes = [
-    { name: "JavaScript", role: "button" },
-    { name: "TypeScript", role: "button" },
-    { name: "Web", role: "link", file: "CSS" },
-    { name: "React", role: "link", file: "App.css" },
+    { name: "JavaScript" },
+    { name: "TypeScript" },
+    { name: "Web", file: "CSS" },
+    { name: "React", file: "App.css" },
   ] as const;
   await page.goto("/");
   const navigation = page.getByRole("navigation", { name: "Playground modes" });
   for (const mode of modes) {
-    const tab = navigation.getByRole(mode.role, { name: mode.name, exact: true });
+    const tab = navigation.getByRole("link", { name: mode.name, exact: true });
     await tab.click();
-    const active = navigation.locator('[aria-pressed="true"], [aria-current="page"]');
+    const active = navigation.locator('[aria-current="page"]');
     await expect(active).toHaveCount(1);
     await expect(active).toHaveAccessibleName(mode.name);
     const color = await active.evaluate((element) => {
@@ -144,7 +147,7 @@ test("the active workspace and file tabs share a neutral underline", async ({ pa
       return color;
     });
     expect(await active.evaluate(element => getComputedStyle(element).boxShadow)).toContain(color);
-    for (const other of await navigation.locator('.toolbar__logo:not([aria-pressed="true"]):not([aria-current="page"])').all()) {
+    for (const other of await navigation.locator('.toolbar__logo:not([aria-current="page"])').all()) {
       await expect(other).toHaveCSS("box-shadow", "none");
     }
     if ("file" in mode) {

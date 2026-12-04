@@ -61,14 +61,14 @@ test("the TypeScript starter opens the language without replacing a draft", asyn
 
   const draft = 'const draft: string = "keep this";';
   await editor(page).fill(draft);
-  await page.getByRole("button", { name: "JavaScript", exact: true }).click();
+  await page.getByRole("link", { name: "JavaScript", exact: true }).click();
   await starter.click();
   await expect(editor(page)).toHaveText(draft);
 });
 
 test("the TypeScript editor runs code with a type annotation", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "TypeScript", exact: true }).click();
+  await page.getByRole("link", { name: "TypeScript", exact: true }).click();
   await editor(page).fill('const score: number = 21;\nconsole.log(`TypeScript score: ${score * 2}`)');
   await expect(output(page)).toContainText("TypeScript score: 42");
 });

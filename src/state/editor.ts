@@ -4,12 +4,12 @@ import { SYNTAX_THEMES, getUiModeForSyntax, type SyntaxThemeId, type UiTheme } f
 import { decodeFromHash } from "../utils/share";
 import { trackEvent } from "../utils/analytics";
 import { readLocal, writeLocal } from "../utils/storage";
-import { playgroundPath, playgroundSurface, samePlayground } from "../utils/playground";
+import { PLAYGROUND_PATHS, playgroundPath, playgroundSurface, playgroundSurfaceForPath, samePlayground } from "../utils/playground";
 import type { AppMode, Language, PlaygroundState, PlaygroundSurface } from "../utils/playground";
 import { clearGalleryExample } from "../utils/example-context";
 import type { SavedPlayground } from "../utils/library";
 import {
-  attachSavedPlayground, defaultPlayground, draftForRecovery, modeForPath,
+  attachSavedPlayground, defaultPlayground, draftForRecovery,
   planPlaygroundReplacement, planSharedReplacement, workspaceOnSurface, type SavedWorkspace,
 } from "./editor-document";
 import { createEditorPersistence } from "./editor-persistence";
@@ -22,9 +22,13 @@ const isEmbed = path === "/embed";
 const persistence = createEditorPersistence(isEmbed);
 const incoming = decodeFromHash(window.location.hash);
 export const invalidSharedLink = signal(Boolean(window.location.hash && !incoming));
-const routeMode = modeForPath(path);
-const storedLanguage = persistence.readLanguage();
-const initial = persistence.loadWorkspace(routeMode === "js" ? storedLanguage : routeMode);
+const routeSurface = playgroundSurfaceForPath(path);
+const routeMode = routeSurface === "web" || routeSurface === "react" ? routeSurface : "js";
+// Older versions kept the active TypeScript document on the JavaScript URL.
+const legacyLanguage = persistence.readLegacyLanguage();
+const legacyTypeScript = !path && legacyLanguage === "typescript";
+const initial = persistence.loadWorkspace(legacyTypeScript ? "typescript" : routeSurface);
+const migrateNamedTypeScript = legacyTypeScript && initial.workspace?.working.language === "typescript";
 export const previousPlayground = signal(persistence.readRecovery());
 const startupShare = incoming && !isEmbed ? planStartupShare(incoming, initial.workspace) : null;
 const initialDocument = startupShare?.document ?? incoming;
@@ -51,7 +55,7 @@ const getStoredSyntaxTheme = (): SyntaxThemeId => {
   return "one-dark";
 };
 
-export const language = signal<Language>(initialDocument?.language ?? storedLanguage);
+export const language = signal<Language>(initialDocument?.language ?? (routeSurface === "typescript" || migrateNamedTypeScript ? "typescript" : "javascript"));
 export const code = signal<string>(
   initialDocument && (initialDocument.mode === "js" || !initialDocument.mode)
     ? initialDocument.code
@@ -61,26 +65,31 @@ export const draftStorageUnavailable = signal(!initial.persisted || startupShare
 export const syntaxTheme = signal<SyntaxThemeId>(getStoredSyntaxTheme());
 
 // Keep embed hashes so reload and back/forward can reopen the selected example.
-if (initialDocument && !isEmbed) {
-  history.replaceState(null, "", playgroundPath(initialDocument) + window.location.search);
+if (!isEmbed && (initialDocument || migrateNamedTypeScript)) {
+  const destination = initialDocument ? playgroundPath(initialDocument) : PLAYGROUND_PATHS.typescript;
+  history.replaceState(history.state, "", destination + window.location.search);
 }
 
 /** Site UI theme (light/dark) derived from syntax theme so they stay in sync. */
 export const theme = computed<UiTheme>(() => getUiModeForSyntax(syntaxTheme.value));
 
 export function setLanguage(lang: Language) {
+  if (mode.peek() === "js") {
+    navigatePlayground(lang);
+    return;
+  }
   if (lang === language.value) return;
   clearGalleryExample();
-  trackEvent("language_switch", { language: lang });
-  // Save current code for current language
   saveDraft();
-  // Switch language
-  language.value = lang;
+  selectLanguage(lang);
+}
+
+function selectLanguage(lang: Language) {
   if (!isEmbed) writeLocal("jspark:language", lang);
-  // Load code for new language
+  if (lang === language.value) return;
+  trackEvent("language_switch", { language: lang });
+  language.value = lang;
   code.value = getStoredCode(lang);
-  // Pre-load TS compiler so type-checking is fast when the user runs code
-  if (mode.peek() === "js" && lang === "typescript") preloadTypeScript();
 }
 
 export function setCode(newCode: string) {
@@ -154,24 +163,31 @@ export function setReactCss(newCss: string) {
 }
 
 export function setMode(m: AppMode) {
-  clearGalleryExample();
-  saveDraft();
-  trackEvent("mode_switch", { mode: m });
-  mode.value = m;
-  if (!isEmbed) writeLocal("jspark:mode", m);
+  navigatePlayground(m === "js" ? language.peek() : m);
 }
 
 /** Switch modes without replacing the working draft of either mode. */
 export function navigatePlayground(surface: PlaygroundSurface) {
+  const path = PLAYGROUND_PATHS[surface];
+  if (!isEmbed && window.location.pathname !== path) history.pushState(null, "", path);
+  activateSurface(surface);
+}
+
+function activateSurface(surface: PlaygroundSurface) {
+  if (currentSurface.peek() === surface) return;
   const next = surface === "web" || surface === "react" ? surface : "js";
-  const previous = mode.value;
-  if (previous === next && (next !== "js" || language.value === surface)) return;
-  const path = next === "js" ? "/" : `/${next}`;
-  if (window.location.pathname !== path) window.history.pushState(null, "", path);
+  const previous = mode.peek();
+  clearGalleryExample();
+  saveDraft();
   batch(() => {
-    if (previous !== next) setMode(next);
-    if (surface === "javascript" || surface === "typescript") setLanguage(surface);
+    if (previous !== next) {
+      trackEvent("mode_switch", { mode: next });
+      mode.value = next;
+      if (!isEmbed) writeLocal("jspark:mode", next);
+    }
+    if (surface === "javascript" || surface === "typescript") selectLanguage(surface);
   });
+  if (surface === "typescript") preloadTypeScript();
   if (previous !== "js" && next !== "js") {
     trackEvent("web_submode_switch", { from: previous === "web" ? "vanilla" : "react", to: next === "web" ? "vanilla" : "react" });
   }
@@ -363,9 +379,7 @@ window.addEventListener("pagehide", saveDraft);
 window.addEventListener("popstate", () => {
   // Embedded examples follow hashchange; the /embed path does not identify their mode.
   if (isEmbed || openSharedPlayground()) return;
-  clearGalleryExample();
-  saveDraft();
-  mode.value = modeForPath(window.location.pathname.replace(/\/+$/, ""));
+  activateSurface(playgroundSurfaceForPath(window.location.pathname));
 });
 
 window.addEventListener("hashchange", openSharedPlayground);

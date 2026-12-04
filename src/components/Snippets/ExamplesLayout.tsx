@@ -30,7 +30,8 @@ export function ExamplesLayout({
             .
           </p>
           <nav aria-label="Footer navigation">
-            <a href="/">JavaScript / TypeScript</a>
+            <a href="/">JavaScript</a>
+            <a href="/typescript">TypeScript</a>
             <a href="/web">Web</a>
             <a href="/react">React</a>
             <a

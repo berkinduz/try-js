@@ -1,3 +1,5 @@
+import { PLAYGROUND_PATHS } from "../utils/playground.ts";
+
 export const SITE_URL = "https://tryjs.app";
 export const SEO_SCHEMA_ID = "tryjs-schema";
 export const SOCIAL_IMAGE = {
@@ -20,19 +22,25 @@ export interface PageSeo {
 }
 
 const PAGES = {
-  "/": {
-    title: "JavaScript & TypeScript Playground Online | TryJS",
+  [PLAYGROUND_PATHS.javascript]: {
+    title: "JavaScript Playground Online | TryJS",
     description:
-      "Run JavaScript and TypeScript instantly in your browser. Try npm imports, format code, inspect console output and share runnable examples. No signup.",
-    heading: "JavaScript and TypeScript playground",
+      "Run JavaScript instantly in your browser. Try npm imports, format code, inspect console output and share runnable examples. No signup.",
+    heading: "JavaScript playground",
   },
-  "/web": {
+  [PLAYGROUND_PATHS.typescript]: {
+    title: "TypeScript Playground with Type Checking | TryJS",
+    description:
+      "Run TypeScript in your browser with live type checking, completions and source-linked errors. Try npm packages, format code and share runnable examples.",
+    heading: "TypeScript playground",
+  },
+  [PLAYGROUND_PATHS.web]: {
     title: "HTML, CSS & JavaScript Playground | TryJS",
     description:
       "Try HTML, CSS and JavaScript together with a live browser preview and console. Format each tab, import npm packages and share your example. No setup.",
     heading: "HTML, CSS and JavaScript playground",
   },
-  "/react": {
+  [PLAYGROUND_PATHS.react]: {
     title: "React Playground — JSX, Hooks & Live Preview | TryJS",
     description:
       "Try React 19 components, JSX, hooks and CSS with a live preview. Import npm packages, format code and share a runnable example from your browser. No signup.",
@@ -57,6 +65,11 @@ export function normalizePath(pathname: string): string {
 }
 
 export const INDEXABLE_PAGES = Object.keys(PAGES);
+const workspacePaths = new Set<string>(Object.values(PLAYGROUND_PATHS));
+
+export function isEditorPath(path: string): boolean {
+  return workspacePaths.has(path) || path === "/embed";
+}
 
 export function needsContentMetadata(path: string): boolean {
   return path === "/features" || path === "/snippets" || path.startsWith("/snippets/");
@@ -138,16 +151,17 @@ export function getRouteSeo(pathname: string, { snippet, collection }: ContentDe
     schema.push(breadcrumbs(path, snippet?.title ?? heading));
     webPage.breadcrumb = { "@id": `${canonical}#breadcrumbs` };
   }
-  if (path === "/" || path === "/web" || path === "/react") {
+  if (workspacePaths.has(path)) {
+    const typescript = path === PLAYGROUND_PATHS.typescript;
     const featureList =
-      path === "/"
+      path === PLAYGROUND_PATHS.javascript || typescript
         ? [
-            "JavaScript and TypeScript with automatic execution",
-            "Type-aware TypeScript completions, hover information and diagnostics",
+            typescript ? "TypeScript with automatic execution" : "JavaScript with automatic execution",
+            ...(typescript ? ["Type-aware completions, hover information and diagnostics"] : []),
             "Browser-compatible npm imports via esm.sh",
             "Code formatting with Prettier",
             "Inspectable console output with copy actions",
-            "Source navigation from JavaScript and TypeScript errors",
+            "Source navigation from syntax and runtime errors",
             "Optional browser-local saves and JSON import and export",
             "Shareable links, iframe embeds and code image export",
             "Optional Vim keybindings, syntax themes and editor fonts",
@@ -165,11 +179,13 @@ export function getRouteSeo(pathname: string, { snippet, collection }: ContentDe
       "@type": "WebApplication",
       "@id": `${canonical}#application`,
       name:
-        path === "/"
+        path === PLAYGROUND_PATHS.javascript
           ? "TryJS"
-          : path === "/web"
-            ? "TryJS Web Playground"
-            : "TryJS React Playground",
+          : typescript
+            ? "TryJS TypeScript Playground"
+            : path === PLAYGROUND_PATHS.web
+              ? "TryJS Web Playground"
+              : "TryJS React Playground",
       url: canonical,
       description,
       applicationCategory: "DeveloperApplication",

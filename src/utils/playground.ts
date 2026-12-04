@@ -2,6 +2,21 @@ export type Language = "javascript" | "typescript";
 export type AppMode = "js" | "web" | "react";
 export type PlaygroundSurface = Language | "web" | "react";
 
+export const PLAYGROUND_PATHS = {
+  javascript: "/",
+  typescript: "/typescript",
+  web: "/web",
+  react: "/react",
+} as const satisfies Record<PlaygroundSurface, string>;
+
+export function playgroundSurfaceForPath(pathname: string): PlaygroundSurface {
+  const path = pathname.replace(/\/+$/, "") || "/";
+  if (path === PLAYGROUND_PATHS.typescript) return "typescript";
+  if (path === PLAYGROUND_PATHS.web) return "web";
+  if (path === PLAYGROUND_PATHS.react) return "react";
+  return "javascript";
+}
+
 export type PlaygroundState =
   | { mode?: "js"; code: string; language: Language }
   | {
@@ -42,7 +57,7 @@ export function playgroundText(state: PlaygroundState): string {
 }
 
 export function playgroundPath(state: PlaygroundState): string {
-  return state.mode === "web" ? "/web" : state.mode === "react" ? "/react" : "/";
+  return PLAYGROUND_PATHS[playgroundSurface(state)];
 }
 
 export function playgroundLabel(state: PlaygroundState): string {

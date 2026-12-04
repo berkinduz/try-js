@@ -9,9 +9,7 @@ test("automatic runs stay out of the action bar and manual mode keeps a Run butt
   await editor(page).fill('console.log("Runs automatically")');
   await expect(output(page)).toContainText("Runs automatically");
 
-  await page.getByRole("button", { name: "Settings", exact: true }).click();
-  await page.getByRole("checkbox", { name: "Run automatically", exact: true }).uncheck();
-  await page.keyboard.press("Escape");
+  await page.getByRole("switch", { name: "Auto-run", exact: true }).uncheck();
   await page.getByRole("button", { name: "Clear console" }).click();
   await editor(page).fill("const result = 42;");
   await expect(output(page)).toContainText("No output yet");
@@ -31,13 +29,18 @@ test("React is reachable from the script workspace in one action", async ({ page
   await expect(editor(page)).toContainText("Keep this draft");
 });
 
-test("Help and shortcut disclosures dismiss with Escape and restore focus", async ({ page }) => {
+test("Settings, Help and keyboard shortcuts dismiss with Escape and return focus to the gear", async ({ page }) => {
   await page.goto("/");
-  for (const name of ["Help", "Keyboard shortcuts"]) {
-    const trigger = page.getByRole("button", { name, exact: true });
+  const trigger = page.getByRole("button", { name: "Settings", exact: true });
+  for (const name of ["Settings", "Help", "Keyboard shortcuts"]) {
     await trigger.press("Enter");
     await expect(trigger).toHaveAttribute("aria-expanded", "true");
+    const settings = page.getByRole("dialog", { name: "Settings", exact: true });
+    if (name !== "Settings") await settings.getByRole("button", { name, exact: true }).press("Enter");
+    const panel = page.getByRole("dialog", { name, exact: true });
+    await expect(panel).toBeVisible();
     await page.keyboard.press("Escape");
+    await expect(panel).toBeHidden();
     await expect(trigger).toHaveAttribute("aria-expanded", "false");
     await expect(trigger).toBeFocused();
   }

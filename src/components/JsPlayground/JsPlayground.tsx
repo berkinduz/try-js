@@ -4,6 +4,7 @@ import { Editor } from "../Editor/Editor";
 import { Console } from "../Console/Console";
 import { Toolbar } from "../Toolbar/Toolbar";
 import { StatusBar } from "../StatusBar/StatusBar";
+import { noteWorkspaceRun } from "../StatusBar/UsageFeedback";
 import { SplitPane } from "../SplitPane/SplitPane";
 import { code, language, mode, saveDraft, playgroundVersion } from "../../state/editor";
 import { addConsoleEntry, addErrorEntry, beginConsoleRun, clearConsole, consoleOutput, editorErrors, executionTime, isLoadingModules, isRunning, locateConsoleError, typeCheckStatus } from "../../state/console";
@@ -28,12 +29,16 @@ export function JsPlayground() {
   const [navigation, setNavigation] = useState<SourceLocation | null>(null);
   const debounceRef = useRef<ReturnType<typeof setTimeout>>();
   const runner = useMemo(() => createExecutor({
-    addConsoleEntry, addErrorEntry, locateError: locateConsoleError, beginRun: beginConsoleRun,
+    addConsoleEntry, addErrorEntry, locateError: locateConsoleError,
+    beginRun: () => {
+      beginConsoleRun();
+      if (!isEmbed) noteWorkspaceRun();
+    },
     setRunning: (running) => { isRunning.value = running; },
     setTime: (ms) => { executionTime.value = ms; },
     setLoadingModules: (loading) => { isLoadingModules.value = loading; },
     setTypeCheckStatus: (status) => { typeCheckStatus.value = status; },
-  }), []);
+  }), [isEmbed]);
   const currentSource = { code: code.value, language: language.value, version: playgroundVersion.value };
   const navigateToError = useCallback((location: SourceLocation) => {
     const current = mode.value === "js" ? { code: code.value, language: language.value, version: playgroundVersion.value } : null;

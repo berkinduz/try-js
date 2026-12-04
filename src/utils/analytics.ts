@@ -116,7 +116,7 @@ export function trackFeaturesPlaygroundClick(
   href: string | undefined,
   placement: "navigation" | "hero" | "use-case" | "mode" | "faq" | "closing" | "footer",
 ) {
-  const target = href === "/" ? "js-ts" : href === "/web" ? "web" : href === "/react" ? "react" : null;
+  const target = href === "/" || href === "/typescript" ? "js-ts" : href === "/web" ? "web" : href === "/react" ? "react" : null;
   if (!target) return;
   trackEvent("features_playground_clicked", { target, placement });
 }
@@ -194,7 +194,7 @@ export function trackEmbedCopied(surface: AnalyticsSurface) {
   trackEvent("embed_copied", { surface });
 }
 
-export function trackSupportClick(placement: "toolbar" | "settings" | "examples" | "example", slug?: string) {
+export function trackSupportClick(placement: "toolbar" | "help" | "settings" | "examples" | "example", slug?: string) {
   if (placement === "example" && !isExampleId(slug)) return;
   trackEvent("support_clicked", { provider: "buy_me_a_coffee", placement, ...(placement === "example" ? { example: slug! } : {}) });
 }

@@ -16,7 +16,8 @@ for (const state of states) {
   test(`share round-trip preserves ${state.mode}/${state.language} including empty tabs`, () => {
     assert.deepEqual(decodeFromHash(encodeToHash(state)), state);
     const url = shareUrl(state, "https://tryjs.app");
-    assert.equal(new URL(url).pathname, state.mode === "web" ? "/web" : state.mode === "react" ? "/react" : "/");
+    const expectedPath = state.mode === "web" || state.mode === "react" ? `/${state.mode}` : state.language === "typescript" ? "/typescript" : "/";
+    assert.equal(new URL(url).pathname, expectedPath);
     assert.match(generateEmbedCode(state), /https:\/\/tryjs.app\/embed#/);
   });
 }

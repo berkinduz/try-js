@@ -6,6 +6,7 @@ import { PlaygroundLoading } from "../src/components/Playgrounds/PlaygroundLoadi
 import startupStyles from "../src/components/Playgrounds/PlaygroundLoading.css?inline";
 import { NotFoundPage } from "../src/components/NotFoundPage";
 import { getIndexablePaths, getPageSeo, SITE_URL } from "../src/data/seo";
+import { isEditorPath } from "../src/data/route-seo";
 import { escapeHtml, renderSeoHead } from "../src/utils/seo";
 
 export { getPageSeo };
@@ -27,7 +28,7 @@ export function renderPage(template: string, path: string): string {
     ) : (
       <PlaygroundLoading path={path} />
     );
-  const startup = ["/", "/web", "/react", "/embed"].includes(path);
+  const startup = isEditorPath(path);
   return template
     .replace(
       "</head>",

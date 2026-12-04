@@ -9,7 +9,7 @@ import { renderSeoHead, serializeSchema } from "../src/utils/seo.ts";
 test("only real public pages are indexable, with unique descriptions and canonical URLs", () => {
   const paths = getIndexablePaths();
   assert.equal(new Set(paths).size, paths.length);
-  assert.equal(paths.length, 5 + getAllSnippets().length);
+  assert.equal(paths.length, 6 + getAllSnippets().length);
   const pages = paths.map(getPageSeo);
   assert.equal(new Set(pages.map((page) => page.title)).size, paths.length);
   assert.equal(
@@ -141,7 +141,7 @@ test("Features schema follows the visible narrative and links to each section", 
 });
 
 test("editor and 404 metadata match the build without loading the content catalogue", () => {
-  for (const path of ["/", "/web", "/react", "/embed", "/404", "/missing"]) {
+  for (const path of ["/", "/typescript", "/web", "/react", "/embed", "/404", "/missing"]) {
     assert.equal(needsContentMetadata(path), false);
     assert.deepEqual(getRouteSeo(path), getPageSeo(path));
   }

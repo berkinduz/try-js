@@ -132,13 +132,14 @@ test("activation starts once per tab at the first playground surface, including 
 
 test("Features clicks send only an enumerated destination and placement", () => {
   const state = analytics(); state.ready();
-  for (const href of ["/", "/web", "/react"]) state.api.trackFeaturesPlaygroundClick(href, "hero");
+  for (const href of ["/", "/typescript", "/web", "/react"]) state.api.trackFeaturesPlaygroundClick(href, "hero");
   for (const href of [undefined, "/snippets", "https://example.com/private", "/#code=secret"]) {
     state.api.trackFeaturesPlaygroundClick(href, "footer");
   }
-  assert.deepEqual(state.delivered, Array(3).fill("features_playground_clicked"));
+  assert.deepEqual(state.delivered, Array(4).fill("features_playground_clicked"));
   assert.equal(JSON.stringify(state.payloads.map(item => item.props)), JSON.stringify([
-    { target: "js-ts", placement: "hero" }, { target: "web", placement: "hero" }, { target: "react", placement: "hero" },
+    { target: "js-ts", placement: "hero" }, { target: "js-ts", placement: "hero" },
+    { target: "web", placement: "hero" }, { target: "react", placement: "hero" },
   ]));
 });
 

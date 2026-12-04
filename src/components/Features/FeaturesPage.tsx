@@ -71,7 +71,7 @@ export function FeaturesPage() {
             </div>
             <div class="features-intro__action">
               <a
-                class="ui-button ui-button--primary features-open"
+                class="ui-button features-open"
                 href="/"
                 onClick={() => trackFeaturesPlaygroundClick("/", "hero")}
               >
@@ -259,7 +259,7 @@ export function FeaturesPage() {
           <section class="features-start" aria-labelledby="start-heading">
             <h2 id="start-heading">Have something to try?</h2>
             <a
-              class="ui-button ui-button--primary features-open"
+              class="ui-button features-open"
               href="/"
               onClick={() => trackFeaturesPlaygroundClick("/", "closing")}
             >
@@ -274,7 +274,13 @@ export function FeaturesPage() {
               href="/"
               onClick={() => trackFeaturesPlaygroundClick("/", "footer")}
             >
-              JS / TS
+              JavaScript
+            </a>
+            <a
+              href="/typescript"
+              onClick={() => trackFeaturesPlaygroundClick("/typescript", "footer")}
+            >
+              TypeScript
             </a>
             <a
               href="/web"

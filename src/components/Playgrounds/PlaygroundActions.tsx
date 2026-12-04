@@ -25,7 +25,7 @@ function save() {
 
 export function PlaygroundActions() {
   useKeyboard([{ key: "s", mod: true, handler: save }]);
-  return <button id="playground-library" type="button" class="ui-button ui-button--quiet playgrounds-trigger"
+  return <button id="playground-library" type="button" class="ui-button ui-button--quiet playgrounds-trigger" title="My playgrounds"
     onClick={() => playgroundDialog.value ? playgroundDialog.value = null : openLibrary()}
     aria-haspopup="dialog" aria-expanded={playgroundDialog.value !== null} aria-label="My playgrounds" aria-controls={playgroundDialog.value ? "playground-dialog" : undefined}>
     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10H3z" /></svg>

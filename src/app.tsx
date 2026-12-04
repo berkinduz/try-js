@@ -11,6 +11,7 @@ import { embedMode } from "./state/ui";
 import { trackPlaygroundEntered } from "./utils/analytics";
 import { getRouteSeo, normalizePath } from "./data/route-seo";
 import { applySeo } from "./utils/seo";
+import { PLAYGROUND_PATHS } from "./utils/playground";
 
 import "./components/Playgrounds/PlaygroundLoading.css";
 
@@ -50,7 +51,7 @@ export function App() {
     return <Suspense fallback={null}><NotFoundPage /></Suspense>;
   }
 
-  const workspacePath = currentMode === "js" ? "/" : `/${currentMode}`;
+  const workspacePath = PLAYGROUND_PATHS[surface];
   const heading = getRouteSeo(workspacePath).heading;
   const loadingProps = { path: isEmbed ? "/embed" : workspacePath, preview: currentMode !== "js" };
   const Workspace = workspaces[currentMode];

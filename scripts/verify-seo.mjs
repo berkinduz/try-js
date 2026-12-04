@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 import { getIndexablePaths, getPageSeo } from "../src/data/seo.ts";
-import { SITE_URL, SOCIAL_IMAGE } from "../src/data/route-seo.ts";
+import { isEditorPath, SITE_URL, SOCIAL_IMAGE } from "../src/data/route-seo.ts";
 import { escapeHtml, serializeSchema } from "../src/utils/seo.ts";
 import { FEATURES, FEATURE_IMAGES } from "../src/data/features.ts";
 
@@ -79,7 +79,7 @@ for (const path of paths) {
     head.includes(`<title>${escapeHtml(page.title)}</title>`),
     `${path}: correct title`,
   );
-  const editorRoute = ["/", "/web", "/react", "/embed"].includes(path);
+  const editorRoute = isEditorPath(path);
   const hasEditorPreload = tags(head, "link").some(
     (tag) =>
       attribute(tag, "rel") === "modulepreload" &&
@@ -326,9 +326,11 @@ if (base) {
   }
   for (const [path, destination] of [
     ["/web/", "/web"],
+    ["/typescript/", "/typescript"],
     ["/react/", "/react"],
     ["/index.html", "/"],
     ["/web/index.html", "/web"],
+    ["/typescript/index.html", "/typescript"],
     ["/for-teachers", "/"],
     ["/regex/example", "/"],
   ]) {

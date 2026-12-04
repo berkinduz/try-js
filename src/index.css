@@ -269,8 +269,7 @@ button:disabled {
 #app dialog:modal .ui-button--primary,
 #app:not(:has(dialog:modal)) dialog[open] .ui-button--primary,
 #app:not(:has(dialog[open])) :is(.editor-run, .reading-header__open).ui-button--primary,
-#app:not(:has(dialog[open], .editor-run.ui-button--primary:not(:disabled, [hidden] *))) :is([data-brand-action="starter"], .preview-editor__placeholder-btn).ui-button--primary,
-#app:not(:has(dialog[open], .reading-header__open.ui-button--primary)) :is(.features-intro, .not-found__actions) .ui-button--primary {
+#app:not(:has(dialog[open], .editor-run.ui-button--primary:not(:disabled, [hidden] *))) :is([data-brand-action="starter"], .preview-editor__placeholder-btn).ui-button--primary {
   --primary-fill: var(--brand-fill);
   --primary-text: var(--brand-text);
 }
@@ -303,40 +302,6 @@ button:disabled {
   line-height: var(--leading-control);
 }
 
-.reading-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  min-height: var(--toolbar-height);
-  padding-block: var(--space-2);
-  border-bottom: 1px solid var(--border);
-}
-
-.reading-header nav {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: var(--space-2) var(--space-4);
-}
-
-.reading-header__link {
-  color: var(--text-secondary);
-  font-weight: 550;
-  font-size: var(--text-ui);
-  text-decoration: none;
-}
-
-.reading-header__link:hover, .reading-header__link[aria-current] {
-  color: var(--text-primary);
-  text-decoration: underline;
-  text-underline-offset: 0.32em;
-  text-decoration-color: currentColor;
-}
-
-.reading-header__open { border-color: var(--border); }
-
 .reading-skip {
   position: fixed;
   z-index: 10;
@@ -350,12 +315,6 @@ button:disabled {
   transform: translateY(-150%);
 }
 .reading-skip:focus { transform: none; }
-
-@media (max-width: 600px) {
-  .reading-header nav { gap: var(--space-2); }
-  .reading-header__link, .reading-header__open { font-size: var(--text-sm); }
-  .reading-header__open { padding-inline: var(--space-2); }
-}
 
 .editor-fold-marker {
   display: inline-block;

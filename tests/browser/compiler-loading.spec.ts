@@ -19,10 +19,9 @@ test("plain JavaScript runs without downloading the compiler or type worker", as
 });
 
 test("TypeScript loads its compiler and worker when code needs them", async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem("jspark:language", "typescript"));
   const compilerRequest = page.waitForRequest(compiler);
   const workerRequest = page.waitForRequest(worker);
-  await page.goto("/");
+  await page.goto("/typescript");
   await editor(page).fill('const answer: number = 42; console.log("typed answer " + answer);');
   await expect(output(page)).toContainText("typed answer 42");
   await Promise.all([compilerRequest, workerRequest]);
@@ -46,11 +45,11 @@ test("a JavaScript syntax error loads the parser and links to the invalid line",
 test("a blocked compiler reports a TypeScript failure without disabling JavaScript", async ({ page }) => {
   await page.route(compiler, (route) => route.abort());
   await page.goto("/");
-  await page.getByRole("button", { name: "TypeScript", exact: true }).click();
+  await page.getByRole("link", { name: "TypeScript", exact: true }).click();
   await editor(page).fill("const value: number = 1;");
   await expect(output(page)).toContainText("Could not load the TypeScript compiler");
 
-  await page.getByRole("button", { name: "JavaScript", exact: true }).click();
+  await page.getByRole("link", { name: "JavaScript", exact: true }).click();
   await editor(page).fill('console.log("JavaScript still runs")');
   await expect(output(page)).toContainText("JavaScript still runs");
 });
@@ -65,7 +64,7 @@ test("a delayed compiler cannot run code from a replaced document", async ({ pag
   try {
     await page.goto("/");
     const compilerRequest = page.waitForRequest(compiler);
-    await page.getByRole("button", { name: "TypeScript", exact: true }).click();
+    await page.getByRole("link", { name: "TypeScript", exact: true }).click();
     await editor(page).fill('const marker: string = "stale TypeScript output"; console.log(marker);');
     await compilerRequest;
 

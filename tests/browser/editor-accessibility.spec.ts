@@ -11,24 +11,24 @@ async function openBlankReactWorkspace(page: Page) {
 
 test("the mode picker names include the visible language labels", async ({ page }) => {
   await page.goto("/");
-  const javascript = page.getByRole("button", { name: "JavaScript", exact: true });
-  const typescript = page.getByRole("button", { name: "TypeScript", exact: true });
+  const javascript = page.getByRole("link", { name: "JavaScript", exact: true });
+  const typescript = page.getByRole("link", { name: "TypeScript", exact: true });
 
   await expect(javascript.getByText("JavaScript", { exact: true })).toBeVisible();
   await expect(typescript.getByText("TypeScript", { exact: true })).toBeVisible();
   await typescript.click();
-  await expect(typescript).toHaveAttribute("aria-pressed", "true");
-  await expect(javascript).toHaveAttribute("aria-pressed", "false");
+  await expect(typescript).toHaveAttribute("aria-current", "page");
+  await expect(javascript).not.toHaveAttribute("aria-current", "page");
 });
 
 test("the script editor is named for the selected language", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("textbox", { name: "JavaScript code editor" })).toBeVisible();
 
-  await page.getByRole("button", { name: "TypeScript", exact: true }).click();
+  await page.getByRole("link", { name: "TypeScript", exact: true }).click();
   await expect(page.getByRole("textbox", { name: "TypeScript code editor" })).toBeVisible();
 
-  await page.getByRole("button", { name: "JavaScript", exact: true }).click();
+  await page.getByRole("link", { name: "JavaScript", exact: true }).click();
   await expect(page.getByRole("textbox", { name: "JavaScript code editor" })).toBeVisible();
 });
 

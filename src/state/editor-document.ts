@@ -4,16 +4,12 @@ import {
 } from "../utils/constants.ts";
 import type { SavedPlayground } from "../utils/library";
 import { parsePlayground, playgroundSurface, playgroundText, samePlayground } from "../utils/playground.ts";
-import type { AppMode, PlaygroundState, PlaygroundSurface } from "../utils/playground";
+import type { PlaygroundState, PlaygroundSurface } from "../utils/playground";
 
 export interface SavedWorkspace {
   saved: SavedPlayground;
   working: PlaygroundState;
   returnSurface: PlaygroundSurface;
-}
-
-export function modeForPath(path: string): AppMode {
-  return path === "/web" ? "web" : path === "/react" ? "react" : "js";
 }
 
 export function defaultPlayground(surface: PlaygroundSurface): PlaygroundState {

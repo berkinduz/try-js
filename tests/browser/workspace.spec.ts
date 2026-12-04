@@ -1,5 +1,27 @@
 import { expect } from "@playwright/test";
+import { encodeToHash } from "../../src/utils/share";
 import { editor, output, shortcut, test } from "./browser-fixtures";
+
+test("/typescript opens TypeScript directly and restores it after history or reload", async ({ page }) => {
+  const typed = page.getByRole("textbox", { name: "TypeScript code editor" });
+  const response = await page.goto("/typescript");
+  expect(response?.status()).toBe(200);
+  await expect(typed).toBeVisible();
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://tryjs.app/typescript");
+  await expect(page.getByRole("link", { name: "TypeScript", exact: true })).toHaveAttribute("aria-current", "page");
+  await page.getByRole("link", { name: "JavaScript", exact: true }).click();
+  await expect(page.getByRole("textbox", { name: "JavaScript code editor" })).toBeVisible();
+  await page.goBack();
+  await expect(typed).toBeVisible();
+  await page.reload();
+  await expect(typed).toBeVisible();
+
+  const code = "const legacy: number = 42;";
+  const legacyHash = encodeToHash({ code, language: "typescript" }).replace("#v=2&", "#");
+  await page.goto(`/${legacyHash}`);
+  await expect(page).toHaveURL(/\/typescript$/);
+  await expect(typed).toHaveText(code);
+});
 
 test("JavaScript and TypeScript restore separate drafts after refresh", async ({ page }) => {
   await page.goto("/");
@@ -7,13 +29,13 @@ test("JavaScript and TypeScript restore separate drafts after refresh", async ({
   await editor(page).fill(javascriptDraft);
   await expect(output(page)).toContainText("JavaScript draft");
 
-  const typescript = page.getByRole("button", { name: "TypeScript", exact: true });
+  const typescript = page.getByRole("link", { name: "TypeScript", exact: true });
   await typescript.click();
   const typescriptDraft = 'const draft: string = "TypeScript draft";\nconsole.log(draft)';
   await editor(page).fill(typescriptDraft);
   await expect(output(page)).toContainText("TypeScript draft");
 
-  const javascript = page.getByRole("button", { name: "JavaScript", exact: true });
+  const javascript = page.getByRole("link", { name: "JavaScript", exact: true });
   await javascript.click();
   await page.reload();
   await expect(editor(page)).toHaveText(javascriptDraft);
