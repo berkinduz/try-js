@@ -169,20 +169,25 @@ button:disabled {
   white-space: nowrap;
 }
 
-.tryjs-brand::after {
-  content: "";
+.tryjs-brand__dot {
   flex: none;
   width: var(--space-1-5);
   height: var(--space-1-5);
   margin-inline-start: var(--space-1);
   border-radius: var(--space-0-5);
-  background: var(--brand-fill);
+  background: var(--text-secondary);
+  transition: background-color 200ms ease;
 }
 
 .tryjs-brand:hover { color: var(--text-secondary); }
 
-#app:has(.ui-button--primary:not(:disabled, [hidden], [hidden] *)) .tryjs-brand::after {
-  background: var(--text-primary);
+.tryjs-brand__dot[data-mode="javascript"] { background: var(--mode-dot-js); }
+.tryjs-brand__dot[data-mode="typescript"] { background: var(--mode-dot-ts); }
+.tryjs-brand__dot[data-mode="web"] { background: var(--mode-dot-web); }
+.tryjs-brand__dot[data-mode="react"] { background: var(--mode-dot-react); }
+
+@media (prefers-reduced-motion: reduce) {
+  .tryjs-brand__dot { transition: none; }
 }
 
 :root:is([data-cursor-shape="block"], [data-cursor-shape="underline"]) .cm-editor .cm-cursor {
@@ -247,17 +252,6 @@ button:disabled {
   color: var(--text-secondary);
 }
 
-#app {
-  --brand-fill: var(--accent);
-  --brand-text: var(--on-accent);
-}
-
-/* A focused control takes the accent in dark mode. Embeds use the neutral fill. */
-[data-theme="dark"] #app:has(:focus-visible), [data-embed] #app {
-  --brand-fill: var(--text-primary);
-  --brand-text: var(--bg-primary);
-}
-
 .ui-button--primary {
   --primary-fill: var(--text-primary);
   --primary-text: var(--bg-primary);
@@ -265,15 +259,6 @@ button:disabled {
   border-color: transparent;
   color: var(--primary-text);
   font-weight: 650;
-}
-
-/* The current dialog or the main workspace action owns the single brand fill. */
-#app dialog:modal .ui-button--primary,
-#app:not(:has(dialog:modal)) dialog[open] .ui-button--primary,
-#app:not(:has(dialog[open])) :is(.editor-run, .reading-header__open).ui-button--primary,
-#app:not(:has(dialog[open], .editor-run.ui-button--primary:not(:disabled, [hidden] *))) [data-brand-action="starter"].ui-button--primary {
-  --primary-fill: var(--brand-fill);
-  --primary-text: var(--brand-text);
 }
 
 .ui-button--primary:is(:hover, [aria-expanded="true"]):not(:disabled) {

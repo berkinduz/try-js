@@ -82,7 +82,6 @@
   --gray-1000: #101010;
 
   --accent: #f0d000;
-  --on-accent: var(--gray-1000);
   --on-solid: var(--gray-0);
   --error-light: #ad262d;
   --error-dark: #ff888e;
@@ -90,6 +89,7 @@
   --warning-dark: #efad6c;
 
   --workspace-ink: var(--text-primary);
+  --focus-ring: var(--text-primary);
   --preview-canvas: var(--gray-0);
   --scrim: color-mix(in srgb, var(--gray-1000) 54%, transparent);
   --shadow-color: color-mix(in srgb, var(--gray-1000) 24%, transparent);
@@ -127,8 +127,10 @@
   --text-secondary: var(--gray-700);
   --text-muted: var(--gray-600);
 
-  --accent-ink: #604b00;
-  --focus-ring: var(--accent-ink);
+  --mode-dot-js: #b89a00;
+  --mode-dot-ts: #2f6fb8;
+  --mode-dot-web: #c4461b;
+  --mode-dot-react: #0f7f9c;
 
   /* Borders */
   --border: var(--gray-300);
@@ -182,8 +184,10 @@
   --text-secondary: var(--gray-300);
   --text-muted: var(--gray-400);
 
-  --accent-ink: var(--text-primary);
-  --focus-ring: var(--accent);
+  --mode-dot-js: #f0d000;
+  --mode-dot-ts: #4b8fd6;
+  --mode-dot-web: #ec6a3c;
+  --mode-dot-react: #58c4dc;
 
   /* Borders */
   --border: var(--gray-700);

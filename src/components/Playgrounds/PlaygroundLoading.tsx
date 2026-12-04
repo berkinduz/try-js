@@ -1,5 +1,6 @@
 import { getRouteSeo } from "../../data/route-seo";
 import { reloadEditor } from "../../utils/reload-editor";
+import { playgroundSurfaceForPath } from "../../utils/playground";
 
 /** Initial editor geometry; no user code or temporary marketing screen. */
 export function PlaygroundLoading({ path, failed = false, preview = path === "/web" || path === "/react" }: {
@@ -25,7 +26,7 @@ export function PlaygroundLoading({ path, failed = false, preview = path === "/w
         {!embed && (
           <header class="startup__toolbar">
             <div class="startup__modes">
-              <strong class="tryjs-brand">TryJS</strong>
+              <strong class="tryjs-brand">TryJS<span class="tryjs-brand__dot" data-mode={playgroundSurfaceForPath(path)} aria-hidden="true" /></strong>
               <span class="startup__mode" data-active={path === "/"}>
                 <span class="startup__long-label">JavaScript</span><span class="startup__short-label">JS</span>
               </span>

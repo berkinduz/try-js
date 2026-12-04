@@ -191,6 +191,28 @@ test("the active workspace and file tabs share a neutral underline", async ({ pa
   }
 });
 
+test("the logo dot identifies the mode in both themes and stays neutral on reading pages", async ({ page }) => {
+  const modes = ["JavaScript", "TypeScript", "Web", "React"];
+  const palettes = {
+    light: ["rgb(184, 154, 0)", "rgb(47, 111, 184)", "rgb(196, 70, 27)", "rgb(15, 127, 156)"],
+    dark: ["rgb(240, 208, 0)", "rgb(75, 143, 214)", "rgb(236, 106, 60)", "rgb(88, 196, 220)"],
+  } as const;
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+    await page.goto("/");
+    const navigation = page.getByRole("navigation", { name: "Playground modes" });
+    const dot = page.locator(".toolbar .tryjs-brand__dot");
+    await expect(dot).toHaveAttribute("aria-hidden", "true");
+    await expect(dot).toHaveCSS("transition-duration", "0s");
+    for (const [index, mode] of modes.entries()) {
+      await navigation.getByRole("link", { name: mode, exact: true }).click();
+      await expect(dot).toHaveCSS("background-color", palettes[colorScheme][index]);
+    }
+  }
+  await page.goto("/features");
+  await expect(page.locator(".tryjs-brand__dot")).not.toHaveAttribute("data-mode");
+});
+
 test("the separator resizes from the keyboard, clamps both panes and keeps the saved ratio", async ({ page }) => {
   await page.goto("/");
   const separator = page.getByRole("separator", { name: "Editor width" });

@@ -128,8 +128,8 @@
   padding: var(--space-2-5) var(--space-4);
   border: 0;
   border-radius: var(--radius-control);
-  color: var(--on-accent);
-  background: var(--accent);
+  color: var(--bg-primary);
+  background: var(--text-primary);
   cursor: pointer;
   font: inherit;
 }

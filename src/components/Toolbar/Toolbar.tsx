@@ -28,6 +28,7 @@ export function Toolbar() {
   return <>
     <Header
       navigationLabel="Playground modes"
+      surface={active}
       onHome={(event) => followWorkspace(event, "javascript")}
       navigation={tabs.map(({ surface, className, label, shortLabel }) => (
         <a key={surface} class={`toolbar__logo ${className}`} href={PLAYGROUND_PATHS[surface]} title={dirty === surface ? `${label} · Unsaved changes` : label}
