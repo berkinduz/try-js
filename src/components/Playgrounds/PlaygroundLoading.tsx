@@ -9,6 +9,7 @@ export function PlaygroundLoading({ path, failed = false, preview = path === "/w
 }) {
   const seo = getRouteSeo(path);
   const embed = path === "/embed";
+  const filename = path === "/typescript" ? "main.ts" : path === "/react" ? "App.jsx" : path === "/web" ? "index.html" : "main.js";
   return (
     <main
       class="startup"
@@ -25,10 +26,14 @@ export function PlaygroundLoading({ path, failed = false, preview = path === "/w
           <header class="startup__toolbar">
             <div class="startup__modes">
               <strong class="tryjs-brand">TryJS</strong>
-              <span>JS</span>
-              <span>TS</span>
-              <span>Web</span>
-              <span>React</span>
+              <span class="startup__mode" data-active={path === "/"}>
+                <span class="startup__long-label">JavaScript</span><span class="startup__short-label">JS</span>
+              </span>
+              <span class="startup__mode" data-active={path === "/typescript"}>
+                <span class="startup__long-label">TypeScript</span><span class="startup__short-label">TS</span>
+              </span>
+              <span class="startup__mode" data-active={path === "/web"}>Web</span>
+              <span class="startup__mode" data-active={path === "/react"}>React</span>
             </div>
             <div class="startup__tools">
               <i />
@@ -46,7 +51,7 @@ export function PlaygroundLoading({ path, failed = false, preview = path === "/w
         <div class="startup__panes">
           <section class="startup__editor">
             <div class="startup__pane-head">
-              <span>{preview ? "Editor" : "Code"}</span>
+              <span>{filename}</span>
               <i />
             </div>
             <div class="startup__lines">

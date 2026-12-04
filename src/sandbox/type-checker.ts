@@ -37,10 +37,6 @@ function getWorker(): Worker {
   return instance;
 }
 
-export function preloadTypeScript(): void {
-  try { getWorker(); } catch { /* Editing and execution remain available without workers. */ }
-}
-
 export function requestTypes<T>(kind: TypeRequest["kind"], source: string, pos?: number, jsx = false): Promise<T> {
   return new Promise((resolve, reject) => {
     const instance = getWorker();

@@ -3,6 +3,7 @@ import { mode } from "../../state/editor";
 import { activePlayground, hasUnsavedChanges, savedElsewhere } from "../../state/playgrounds";
 import { previewConsoles, previewRunStatus } from "../../state/preview-console";
 import { autoRunEnabled, setAutoRunEnabled } from "../../state/settings";
+import { ToastContainer } from "../Toast/Toast";
 import { UsageFeedback } from "./UsageFeedback";
 import "./StatusBar.css";
 
@@ -23,6 +24,7 @@ export function StatusBar() {
   const saved = activePlayground.value && !hasUnsavedChanges.value && !savedElsewhere.value;
 
   return <>
+    <ToastContainer />
     <UsageFeedback />
     <footer class="statusbar" aria-label="Workspace status">
       <div class="statusbar__details" role="status">

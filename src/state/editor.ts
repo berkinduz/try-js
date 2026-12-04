@@ -1,5 +1,4 @@
 import { signal, computed, batch } from "@preact/signals";
-import { preloadTypeScript } from "../sandbox/type-checker";
 import { decodeFromHash } from "../utils/share";
 import { trackEvent } from "../utils/analytics";
 import { writeLocal } from "../utils/storage";
@@ -88,8 +87,6 @@ export function setCode(newCode: string) {
 }
 
 export const mode = signal<AppMode>(initialDocument ? initialDocument.mode ?? "js" : routeMode);
-// A remembered TypeScript tab does not make a Web or React document need diagnostics.
-if (mode.value === "js" && language.value === "typescript") preloadTypeScript();
 
 const working = savedWorkspace.peek()?.working;
 const webDraft = initialDocument?.mode === "web" ? initialDocument : working?.mode === "web" ? working : persistence.readScratch("web");
@@ -164,7 +161,6 @@ function activateSurface(surface: PlaygroundSurface) {
     }
     if (surface === "javascript" || surface === "typescript") selectLanguage(surface);
   });
-  if (surface === "typescript") preloadTypeScript();
   if (previous !== "js" && next !== "js") {
     trackEvent("web_submode_switch", { from: previous === "web" ? "vanilla" : "react", to: next === "web" ? "vanilla" : "react" });
   }
@@ -221,7 +217,6 @@ function setPlaygroundState(next: PlaygroundState): void {
   } else {
     language.value = next.language;
     code.value = next.code;
-    if (next.language === "typescript") preloadTypeScript();
   }
   mode.value = next.mode ?? "js";
 }

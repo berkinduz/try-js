@@ -1,13 +1,11 @@
 .toast-container {
-  position: fixed;
-  bottom: 40px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 1000;
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  pointer-events: none;
+  align-items: flex-end;
+  flex: none;
+  gap: var(--space-1-5);
+  padding: var(--space-2) var(--space-4);
+  background: var(--bg-primary);
 }
 
 .toast {
@@ -22,12 +20,11 @@
   font-size: var(--text-ui);
   font-weight: 500;
   font-family: var(--font-sans);
-  max-width: min(26rem, calc(100vw - 2 * var(--space-4)));
+  max-width: min(26rem, 100%);
   width: max-content;
   white-space: normal;
   box-shadow: var(--shadow-popover);
   animation: toast-in 0.2s ease-out;
-  pointer-events: auto;
 }
 
 .toast button { flex-shrink: 0; border: 0; border-radius: var(--radius-sm); padding: var(--space-1); background: transparent; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }

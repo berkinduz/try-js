@@ -1,7 +1,7 @@
 import { Component, type ComponentChildren } from "preact";
 import { lazy, Suspense } from "preact/compat";
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
-import { ToastContainer, showToast } from "./components/Toast/Toast";
+import { showToast } from "./components/Toast/Toast";
 import { PlaygroundLibrary } from "./components/Playgrounds/PlaygroundLibrary";
 import { PlaygroundLoading } from "./components/Playgrounds/PlaygroundLoading";
 import { galleryOpen, focusGalleryEditor } from "./components/Gallery/gallery-state";
@@ -68,7 +68,6 @@ export function App() {
     </LoadBoundary>
     {!isEmbed && <PlaygroundLibrary />}
     <WorkspaceDialogs />
-    <ToastContainer />
     <WorkspaceNotice />
   </>;
 }

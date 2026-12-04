@@ -59,6 +59,8 @@ button:disabled {
   cursor: default;
 }
 
+:where(button:not(.ui-button):enabled):active { opacity: 0.78; }
+
 /* Scrollbar */
 ::-webkit-scrollbar {
   width: 8px;

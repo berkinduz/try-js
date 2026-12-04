@@ -192,6 +192,12 @@ export function PlaygroundLibrary() {
   const { title, description } = dialogCopy(view.kind, view.kind === "confirm" ? openedSavedPlayground.value?.name : undefined);
   return <dialog id="playground-dialog" class={`surface-panel playgrounds-dialog${view.kind === "browse" ? " playgrounds-dialog--panel" : " playgrounds-dialog--save"}`}
     ref={dialogRef} aria-labelledby="playgrounds-title" aria-describedby="playgrounds-description"
+    onKeyDown={event => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      event.stopPropagation();
+      playgroundDialog.value = null;
+    }}
     onCancel={event => { event.preventDefault(); playgroundDialog.value = null; }}
     onClick={event => { if (event.target === event.currentTarget) playgroundDialog.value = null; }}>
     <div class="playgrounds-shell">

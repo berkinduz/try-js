@@ -29,7 +29,6 @@ export function editorState(
   const listeners = new Map<string, ((event?: unknown) => void)[]>();
   const modules: Record<string, unknown> = {
     "@preact/signals": { signal, computed, batch, effect }, "../utils/constants.ts": constants, "../utils/constants": constants,
-    "../sandbox/type-checker": { preloadTypeScript() {} },
     "../data/themes": themes,
     "../utils/share": sharing, "../utils/playground": playground, "../utils/playground.ts": playground, "../utils/library": library,
     "../utils/analytics": { trackEvent() {} },

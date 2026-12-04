@@ -24,11 +24,13 @@
   align-items: center;
   gap: var(--space-1);
 }
-.startup__modes span {
+.startup__mode {
   padding: var(--space-1) var(--space-2);
   font: 550 var(--text-ui)/var(--leading-none) var(--font-sans);
   color: var(--text-muted);
 }
+.startup__mode[data-active="true"] { color: var(--text-primary); box-shadow: inset 0 -2px var(--workspace-ink); }
+.startup__short-label { display: none; }
 .startup__modes .tryjs-brand { margin-inline-end: var(--space-2); }
 .startup__tools {
   gap: var(--space-2);
@@ -144,6 +146,8 @@
   color: var(--text-primary);
 }
 @media (max-width: 767px) {
+  .startup__long-label { display: none; }
+  .startup__short-label { display: inline; }
   .startup__mobile-tabs {
     display: flex;
     height: 36px;

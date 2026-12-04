@@ -180,7 +180,9 @@ export function PreviewPane({ surface, empty, output, consoleOpen, source, onNav
       run();
       return;
     }
-    const timeout = setTimeout(run, autoRunDelay.peek());
+    const timeout = setTimeout(() => {
+      if (previewRunRequests[surface].peek() === request && (embedMode.peek() || autoRunEnabled.peek())) run();
+    }, autoRunDelay.peek());
     return () => clearTimeout(timeout);
   }, [output, buildDocument, source, empty, request, retryCount, automatic, surface, finishRun]);
 
@@ -262,7 +264,7 @@ export function PreviewPane({ surface, empty, output, consoleOpen, source, onNav
           style={{ colorScheme: scheme }}
           onLoad={() => {
             syncScheme();
-            if (documentRef.current) finishRun();
+            if (surface === "web" && documentRef.current) finishRun();
           }}
           title={surface === "react" ? "React preview" : "Web preview"}
         />
