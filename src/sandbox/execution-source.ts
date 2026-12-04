@@ -1,9 +1,9 @@
 import { TraceMap, originalPositionFor } from "@jridgewell/trace-mapping";
 import { hasImports, rewriteImportsWithMapping } from "./module-imports.ts";
-import { syntaxErrorPosition } from "./transpiler.ts";
 import type { TranspileResult } from "./transpiler.ts";
 import { sourceOffset } from "./source-location.ts";
 import type { SourcePosition } from "./source-location.ts";
+import { EXECUTION_TIMEOUT } from "../utils/constants.ts";
 
 export interface ExecutionError {
   stack?: string;
@@ -12,6 +12,30 @@ export interface ExecutionError {
   colno?: number;
   errorName?: string;
   evalError?: boolean;
+}
+
+export async function loadTranspiler() {
+  let deadline: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      import("./transpiler.ts"),
+      new Promise<never>((_, reject) => {
+        deadline = setTimeout(() => reject(new Error("The compiler did not load in time.")), EXECUTION_TIMEOUT);
+      }),
+    ]);
+  } finally {
+    clearTimeout(deadline);
+  }
+}
+
+/** Use the parser only after a real browser syntax error has no trusted coordinates. */
+export async function locateSyntaxError(source: string): Promise<SourcePosition | undefined> {
+  try {
+    const { syntaxErrorPosition } = await loadTranspiler();
+    return syntaxErrorPosition(source);
+  } catch {
+    return undefined;
+  }
 }
 
 /** Keep the existing REPL evaluation, with the expression's original coordinates. */
@@ -124,7 +148,6 @@ if (typeof __jspark_result !== "undefined") {
       const position = originalPosition(scriptName, error.lineno!, error.colno!);
       if (position) return position;
     }
-    if (error.errorName === "SyntaxError") return syntaxErrorPosition(source);
   }
 
   return { code, module, locate };

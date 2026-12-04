@@ -1,7 +1,7 @@
 import { SANDBOX_BOOTSTRAP, SANDBOX_BOOTSTRAP_MODULE } from "./sandbox-bootstrap";
-import { transpile } from "./transpiler";
-import { prepareExecution, moduleLoader } from "./execution-source";
+import { prepareExecution, moduleLoader, loadTranspiler, locateSyntaxError } from "./execution-source";
 import type { ExecutionError } from "./execution-source";
+import type { TranspileResult } from "./transpiler";
 import { readExecutionMessage } from "./execution-messages";
 import type { SourceLocation, SourceSnapshot } from "./source-location";
 import { sourceLocation } from "./source-location";
@@ -124,9 +124,9 @@ export function createExecutor(output: ExecutionOutput) {
     output.setLoadingModules(false);
   }
 
-  function reportRuntimeError(error: Extract<ExecutionMessage, { type: "error" }>) {
-    executionHadError = true;
-    const location = errorLocation(error);
+  type RuntimeError = Extract<ExecutionMessage, { type: "error" }>;
+
+  function appendRuntimeError(error: RuntimeError, location?: SourceLocation) {
     const stack = error.stack && !/__jspark|postMessage|about:srcdoc|tryjs-run-|blob:/.test(error.stack)
       ? error.stack : undefined;
     let message = error.message;
@@ -136,6 +136,19 @@ export function createExecutor(output: ExecutionOutput) {
       message += " Source location is unavailable in this browser.";
     }
     output.addErrorEntry(error.errorType, message, stack, location?.line, location?.column, location);
+  }
+
+  function reportRuntimeError(error: RuntimeError) {
+    executionHadError = true;
+    const execution = currentExecution;
+    const location = errorLocation(error);
+    if (!location && execution && error.errorName === "SyntaxError") {
+      void locateSyntaxError(execution.source.code).then((position) => {
+        if (execution === currentExecution) appendRuntimeError(error, sourceLocation(execution.source, position));
+      });
+      return;
+    }
+    appendRuntimeError(error, location);
   }
 
   function completeExecution(duration: number) {
@@ -198,6 +211,7 @@ export function createExecutor(output: ExecutionOutput) {
 
   function executeCode(snapshot: SourceSnapshot, trigger: RunTrigger = "auto") {
     const { code: source, language: lang } = snapshot;
+    const executionId = ++nextExecutionId;
     window.addEventListener("message", handleMessage);
     cleanup();
     clearOnNextOutput = true; // clear on first output (avoids empty-console flicker)
@@ -230,27 +244,49 @@ export function createExecutor(output: ExecutionOutput) {
       runningIndicatorId = null;
     }, RUNNING_INDICATOR_DELAY);
 
-    // Transpile if needed
-    const result = transpile(source, lang);
+    if (lang === "javascript") {
+      startExecution(snapshot, { code: source, error: null }, executionId);
+    } else {
+      void transpileAndExecute(snapshot, executionId);
+    }
+  }
 
-    if (result.error !== null) {
-      executionHadError = true;
-      activeRun = null;
-      output.clearConsole();
-      const location = sourceLocation(snapshot, result.location);
-      output.addErrorEntry("error", `Transpilation Error: ${result.error}`, undefined, location?.line, location?.column, location);
-      clearOnNextOutput = false;
-      executionDone = true;
-      if (runningIndicatorId) {
-        clearTimeout(runningIndicatorId);
-        runningIndicatorId = null;
+  async function transpileAndExecute(snapshot: SourceSnapshot, executionId: number) {
+    let compiler: Awaited<ReturnType<typeof loadTranspiler>>;
+    try {
+      compiler = await loadTranspiler();
+    } catch {
+      if (executionId === nextExecutionId) {
+        failBeforeExecution("Could not load the TypeScript compiler. Check your connection and reload the editor to try again.");
       }
-      output.setRunning(false);
-      void flushTypeErrors();
       return;
     }
+    if (executionId !== nextExecutionId) return;
 
-    currentExecution = { ...prepareExecution(source, result, ++nextExecutionId), source: snapshot };
+    const result = compiler.transpile(snapshot.code, "typescript");
+    if (result.error !== null) {
+      const location = sourceLocation(snapshot, result.location);
+      failBeforeExecution(`Transpilation Error: ${result.error}`, location);
+      return;
+    }
+    startExecution(snapshot, result, executionId);
+  }
+
+  function failBeforeExecution(message: string, location?: SourceLocation) {
+    executionHadError = true;
+    activeRun = null;
+    output.clearConsole();
+    output.addErrorEntry("error", message, undefined, location?.line, location?.column, location);
+    clearOnNextOutput = false;
+    executionDone = true;
+    clearTimeout(runningIndicatorId ?? undefined);
+    runningIndicatorId = null;
+    output.setRunning(false);
+    void flushTypeErrors();
+  }
+
+  function startExecution(snapshot: SourceSnapshot, result: TranspileResult, executionId: number) {
+    currentExecution = { ...prepareExecution(snapshot.code, result, executionId), source: snapshot };
     if (currentExecution.module) {
       executeModuleCode(currentExecution.code);
     } else {
@@ -323,6 +359,7 @@ export function createExecutor(output: ExecutionOutput) {
   }
 
   function stopExecution() {
+    ++nextExecutionId;
     window.removeEventListener("message", handleMessage);
     cleanup();
     ++typeCheckRunId;

@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import vm from "node:vm";
 import { transpile } from "../src/sandbox/transpiler.ts";
-import { prepareExecution } from "../src/sandbox/execution-source.ts";
+import { prepareExecution, locateSyntaxError } from "../src/sandbox/execution-source.ts";
 import { isCurrentLocation, sourceLocation, sourceOffset } from "../src/sandbox/source-location.ts";
 
 function prepare(source: string, language: "javascript" | "typescript" = "javascript", id = 7) {
@@ -106,12 +106,14 @@ test("an npm stack maps the nearest user call site, and dependency-only stacks h
   assert.equal(execution.locate({ stack: "Error: package\n    at https://esm.sh/example.js:4:8" }), undefined);
 });
 
-test("browser syntax errors can use parser locations without pre-validating valid new JavaScript", () => {
-  assert.deepEqual(prepare("const value = ;").locate({ errorName: "SyntaxError" }), { line: 1, column: 15 });
+test("browser syntax errors can use parser locations after native coordinates are exhausted", async () => {
+  const source = "const value = ;";
+  assert.equal(prepare(source).locate({ errorName: "SyntaxError" }), undefined);
+  assert.deepEqual(await locateSyntaxError(source), { line: 1, column: 15 });
   const result = transpile("const value: = 1;", "typescript");
   assert.notEqual(result.error, null);
   assert.deepEqual(result.error !== null && result.location, { line: 1, column: 14 });
-  assert.equal(prepare("JSON.parse('invalid');").locate({ errorName: "SyntaxError" }), undefined);
+  assert.equal(await locateSyntaxError("JSON.parse('invalid');"), undefined);
 });
 
 test("generated wrappers, import URLs, unknown scripts and absent coordinates never become links", () => {
